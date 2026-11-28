@@ -243,7 +243,7 @@ $(document).ready(function() {
 		maxNativeZoom: 14,
 		attribution: '&copy; <a href="http://openstreetmap.org">OpenStreetMap</a> bidragsgivare, Imagery &copy; <a href="http://skoterleder.org">Skoterleder.org</a>, <a href="http://creativecommons.org/licenses/by-sa/2.0/">CC-BY-SA</a>'
 	});
-	var topografisk = new L.tileLayer('https://skoterleder.org/inc/lm-proxy.php?z={z}&y={y}&x={x}', {
+	var topografisk = new L.tileLayer('https://test.skoterleder.org/inc/lm-proxy.php?z={z}&y={y}&x={x}', {
 		maxZoom: 16,
 		maxNativeZoom: 15,
 		attribution: 'Karta från Lantmäteriet '
@@ -862,7 +862,7 @@ $(document).ready(function() {
 			var form = " \
 			<form action='#' id ='changeMarkerForm'> \
 			<label for='ctitle'>Rubrik</label> \
-			<input type='text' name='title' id='ctitle' value='"+decodeEntities(data.title) + "'> \
+			<input type='text' name='title' id='ctitle'> \
 			<label for='cdescription'>Beskrivning</label> \
 			<textarea name='description' id='cdescription' rows='6'></textarea> \
 			<input type='hidden' name='id' id='cid' value='" + id + "'> \
@@ -874,6 +874,7 @@ $(document).ready(function() {
 			";
 			$(form).appendTo(div);
 			
+			$("#ctitle").val(decodeEntities(data.title));	// Set via .val(), not in the HTML string (prevents XSS)
 			$("#cdescription").val(decodeEntities(data.description).replace(/(\r\n|\r|\n)/g, '\r\n'));
 			
 			$("<div>").addClass("clearboth").appendTo(div);

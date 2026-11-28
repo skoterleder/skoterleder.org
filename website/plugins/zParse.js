@@ -25,28 +25,23 @@
 var zParse = {
   //Function which does all the nasty job
   Parse: function(text){
-    var search = Array(/\[b\](.*?)\[\/b\]/gi,
-         /\[i\](.*?)\[\/i\]/gi,
-         /\[u\](.*?)\[\/u\]/gi,
-         /\[h\](.*?)\[\/h\]/gi,
-         /\[img\](.*?)\[\/img\]/gi,
-         /\[url\](.*?)\[\/url\]/gi,
-         /\[url=(.*?)\](.*?)\[\/url\]/gi,
-         /\[quote\](.*?)\[\/quote\]/gi
-        );
-    var replace = Array('<b>$1</b>',
-                      '<i>$1</i>',
-                      '<u>$1</u>',
-                      '<h3>$1</h3>',
-                      '<img src="$1" alt="image" class="maxwidthImg">',
-                      '<a href="$1" target="_blank">$1</a>',
-                      '<a href="$1" target="_blank">$2</a>',
-                      '<blockquote>$1</blockquote>'
-                     );
-    for(i in search)
-    {
-      text = text.replace(search[i],replace[i]);
-    }
+    // Only http/https allowed in links and images (blocks javascript: XSS)
+    function ok(u){ return /^https?:\/\//i.test(u) ? u : '#'; }
+
+    text = text.replace(/\[b\](.*?)\[\/b\]/gi, '<b>$1</b>')
+               .replace(/\[i\](.*?)\[\/i\]/gi, '<i>$1</i>')
+               .replace(/\[u\](.*?)\[\/u\]/gi, '<u>$1</u>')
+               .replace(/\[h\](.*?)\[\/h\]/gi, '<h3>$1</h3>')
+               .replace(/\[img\](.*?)\[\/img\]/gi, function(m, u){
+                 return '<img src="' + ok(u) + '" alt="image" class="maxwidthImg">';
+               })
+               .replace(/\[url\](.*?)\[\/url\]/gi, function(m, u){
+                 return '<a href="' + ok(u) + '" target="_blank" rel="noopener">' + u + '</a>';
+               })
+               .replace(/\[url=(.*?)\](.*?)\[\/url\]/gi, function(m, u, t){
+                 return '<a href="' + ok(u) + '" target="_blank" rel="noopener">' + t + '</a>';
+               })
+               .replace(/\[quote\](.*?)\[\/quote\]/gi, '<blockquote>$1</blockquote>');
     return text;
   },
   CleanCode: function(text){

@@ -1,6 +1,4 @@
 <?php
-header("Access-Control-Allow-Origin: *");
-
 include_once 'database_config.php';
 include_once 'functions.php';
 

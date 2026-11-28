@@ -39,7 +39,7 @@ if ($identifier) {
 			'title' => $title,
 			'hash' => substr($hash,0,8),
 			'flag' => $flag,
-			'filename' => $filename,
+			'filename' => htmlspecialchars($filename ?? '', ENT_QUOTES, 'UTF-8'),
 		);
 		array_push($jsonData["comment"], $array);
 	}

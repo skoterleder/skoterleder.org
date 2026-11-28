@@ -363,7 +363,7 @@ function expandMarkerListItem(data,index){
 	var form = " \
 			<form action='#' id ='changeMarkerForm'> \
 			<h3>Rubrik</h3> \
-			<input type='text' name='title' id='ctitle' value='" + decodeEntities(title) + "'> \
+			<input type='text' name='title' id='ctitle'> \
 			<h3>Beskrivning</h3> \
 			<textarea name='description' id='cdescription' rows='6'>" + description + "</textarea> \
 			<input type='hidden' name='id' id='cid' value='" + id + "'> \
@@ -398,6 +398,7 @@ function expandMarkerListItem(data,index){
 			<p class='linkButtonLong closeMarkerBox closeExpandMarker'><a href='#' class='closeMarkerBox'>Stäng</a></p> \
 	";
 	$(form).appendTo("#markerContent");
+	$("#ctitle").val(decodeEntities(title));	// Set via .val(), not in the HTML string (prevents XSS)
 
 	$('.icon-'+type).addClass("iconSelected");
 	$(".iconText").html($('.icon-'+type).attr("title"));

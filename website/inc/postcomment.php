@@ -42,7 +42,8 @@ if ($action == "") {
 			exit;
 		}
 
-		$fileName = basename($_FILES["file"]["name"]);
+		// Sanitize filename: only safe characters allowed (prevents XSS via filename)
+		$fileName = preg_replace('/[^A-Za-z0-9._-]/', '_', basename($_FILES["file"]["name"]));
 		$imageFileType = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
 		$allowedExtensions = array("jpg", "jpeg", "png");
 
@@ -72,7 +73,7 @@ if ($action == "") {
 	if (isset($_FILES["file"]) && $_FILES["file"]["error"] == 0) {
 		$tmpName = newRandomHash();	// Eget namn så att $hash (markörens nyckel) inte skrivs över
 		$targetDir = UPLOADPATH;
-		$fileName = basename($_FILES["file"]["name"]);
+		$fileName = preg_replace('/[^A-Za-z0-9._-]/', '_', basename($_FILES["file"]["name"]));
 		$targetTmpFilePath = $targetDir . $tmpName;
 		$targetFilePath = $targetDir.$fileName;
 

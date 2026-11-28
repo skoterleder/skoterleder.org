@@ -12,6 +12,12 @@ if(isset($_GET['height'])) $height = $_GET["height"];
 if(isset($_GET['width'])) $width = $_GET["width"];
 if(isset($_GET['icon'])) $icon = $_GET["icon"];
 
+if ($zoom < 4) exit;
+if ($zoom > 16) exit;
+if ($height > 6000) exit;
+if ($width > 6000) exit;
+
+
 // Icons from http://mapicons.nicolasmollet.com/
 
 $icons[1] = '../images/icons/snowmobile-green.png';
@@ -47,8 +53,9 @@ for ($yy = floor($yStart); $yy < $yEnd; $yy++) {
 	$firstcol=0;
 	$firstcolInv=1;
 	for ($xx = floor($xStart); $xx < $xEnd; $xx++) {
-		$tile = imagecreatefrompng(TILESPATH.$zoom.'/'.$xx.'/'.$yy.'.png');
-		imagecopy($mapImage, $tile, ($col*256-$xoffset)*$firstcol, ($row*256-$yoffset)*$firstrow, $xoffset*$firstcolInv, $yoffset*$firstrowInv, 256, 256);
+		$tile = "";
+		if (file_exists(TILESPATH.$zoom.'/'.$xx.'/'.$yy.'.png')) $tile = imagecreatefrompng(TILESPATH.$zoom.'/'.$xx.'/'.$yy.'.png');
+		if ($tile) imagecopy($mapImage, $tile, ($col*256-$xoffset)*$firstcol, ($row*256-$yoffset)*$firstrow, $xoffset*$firstcolInv, $yoffset*$firstrowInv, 256, 256);
 		$col++;
 		$firstcolInv=0;
 		$firstcol=1;
