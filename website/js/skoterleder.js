@@ -703,7 +703,7 @@ $(document).ready(function() {
 				$("#displayInfo").append("<h4>Skickar...</h4>");
 
 				$.ajax({
-					type: "GET",
+					type: "POST",
 					url: "inc/flag.php",
 					data: $("#flagMarker").serialize(), // serializes the form's elements.
 					success: function(data)
@@ -874,7 +874,7 @@ $(document).ready(function() {
 			";
 			$(form).appendTo(div);
 			
-			$("#ctitle").val(decodeEntities(data.title));	// Set via .val(), not in the HTML string (prevents XSS)
+			$("#ctitle").val(decodeEntities(data.title));
 			$("#cdescription").val(decodeEntities(data.description).replace(/(\r\n|\r|\n)/g, '\r\n'));
 			
 			$("<div>").addClass("clearboth").appendTo(div);
@@ -951,7 +951,7 @@ $(document).ready(function() {
 				$(".error").html("Sparar... <img src='images/ajax-loader.gif' width='16' height='16'>");
 				
 				$.ajax({
-					type: "GET",
+					type: "POST",
 					url: "inc/updatemarker.php",
 					data: $("#changeMarkerForm").serialize(), // serializes the form's elements.
 					success: function(data)
@@ -998,8 +998,9 @@ $(document).ready(function() {
 	function ajaxUpdateMarker(id, hash,action) {
 
 		$.ajax({
-			type: "GET",
-			url: "inc/updatemarker.php?id="+id+"&hash="+hash+"&action="+action ,
+			type: "POST",
+			url: "inc/updatemarker.php",
+			data: { id: id, hash: hash, action: action },
 			success: function(data)
 			{
 				// console.log(data);
@@ -1285,7 +1286,7 @@ $(document).ready(function() {
 		$(".error").html("Sparar... <img src='images/ajax-loader.gif' width='16' height='16'>");
 		
 		$.ajax({
-			type: "GET",
+			type: "POST",
 			url: "inc/savemarker.php",
 			data: $("#addMarkerForm").serialize(), // serializes the form's elements.
 			success: function(data)

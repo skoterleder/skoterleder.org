@@ -2,13 +2,11 @@
 include_once 'database_config.php';
 include_once 'functions.php';
 
-$debug = "";
-$id = "";
-if(isset($_GET['id'])) $id = $_GET["id"];
-if(isset($_GET['debug'])) $debug = $_GET["debug"];
+$id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+$debug = !empty($_GET['debug']);
 
 $isUser = "";
-$agent = $_SERVER['HTTP_USER_AGENT'];
+$agent = $_SERVER['HTTP_USER_AGENT'] ?? '';
 
 if( stristr( $agent, "FacebookExternalHit" ) ) $isUser = "fb";
 if( stristr( $agent, "Google" ) ) $isUser = "google";
@@ -16,6 +14,7 @@ if( stristr( $agent, "Google" ) ) $isUser = "msnbot";
 
 if( $isUser == "" AND !$debug ) {
 	header("Location: ".SERVERADRESS."#marker/$id");
+	exit;
 }
 
 /* Prepare statement */
@@ -41,9 +40,11 @@ $imgUrl1 = tileImage(12,$lat,$lng,$height,$width,$type);
 $imgUrl2 = tileImage(11,$lat,$lng,$height,$width,$type);
 $imgUrl3 = tileImage(10,$lat,$lng,$height,$width,$type);
 
+function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+
 $place = "";
 if ( $municipality ) {
-	$place = "<p>Denna markör finns i ".$municipality." i ".$county.".</p>";
+	$place = "<p>Denna markör finns i ".e($municipality)." i ".e($county).".</p>";
 }
 
 $noindex = "";
@@ -70,8 +71,8 @@ if ($identifier) {
 	$numberOfComments = 0;
 	
 	while ($stmt->fetch()) {
-		$commentHTML .= "<h4>Av $cname</h4>";
-		$commentHTML .= "<p class='commettxt'>$comment</p>";
+		$commentHTML .= "<h4>Av ".e($cname)."</h4>";
+		$commentHTML .= "<p class='commettxt'>".nl2br(e($comment))."</p>";
 		$numberOfComments++;
 	}
 
@@ -88,6 +89,13 @@ if ($numberOfComments == 0 ) {
 
 $db->close();
 
+$title = e($title);
+$description = e($description);
+$name = e($name);
+$createtime = e($createtime);
+$imgUrl1 = e($imgUrl1);
+$imgUrl2 = e($imgUrl2);
+$imgUrl3 = e($imgUrl3);
 ?>
 
 <!DOCTYPE html>

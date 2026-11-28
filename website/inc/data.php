@@ -71,7 +71,7 @@ if ($ehash) {
 			'icon' => $type,
 			'properties' => array(
 				'id' => $id,
-				'title' => $title,
+				'title' => htmlspecialchars($title ?? '', ENT_QUOTES, 'UTF-8'),
 				'createtime' => $createtime,
 				'status' => $status,
 				'comments' => $comments,

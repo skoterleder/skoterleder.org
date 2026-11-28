@@ -2,6 +2,7 @@
 include_once 'database_config.php';
 include_once 'functions.php';
 require __DIR__ . '../../vendor/autoload.php';
+requirePost();
 
 $pdp_db = new \PDO('mysql:dbname='.DATABASE.';host=localhost;charset=utf8mb4', USER, PASSWORD);
 $auth = new \Delight\Auth\Auth($pdp_db);
@@ -17,6 +18,7 @@ $url = "";
 $title = "";
 $affected_rows = "";
 $action = "";
+$type = "";
 $sort = 1;
 
 if(isset($_REQUEST['identifier'])) 	$identifier = 	convert_UTF8($_REQUEST["identifier"]);
@@ -33,6 +35,67 @@ if (!$comment ) {
 	exit;
 }
 
+// Title and url are built on the server
+$identifier = trim($identifier);
+switch ($type) {
+	case "marker":
+		if (!ctype_digit($identifier)) {
+			echo "error - Ogiltig markör.";
+			exit;
+		}
+		$markerId = (int)$identifier;
+		$stmt = $db->prepare('SELECT title FROM marker WHERE id = ?');
+		$stmt->bind_param('i', $markerId);
+		$stmt->execute();
+		$stmt->bind_result($dbTitle);
+		$found = $stmt->fetch();
+		$stmt->close();
+		if (!$found) {
+			echo "error - Markören finns inte.";
+			exit;
+		}
+		$title = "Skoterleder.org - " . $dbTitle;
+		$url = SERVERADRESS . "#!marker/" . $markerId . "/";
+		break;
+
+	case "track":
+		if (!preg_match('/^(\d+)-track$/', $identifier, $m)) {
+			echo "error - Ogiltigt spår.";
+			exit;
+		}
+		$trackId = (int)$m[1];
+		$stmt = $db->prepare('SELECT trackname FROM gpxtrack WHERE id = ?');
+		$stmt->bind_param('i', $trackId);
+		$stmt->execute();
+		$stmt->bind_result($dbTitle);
+		$found = $stmt->fetch();
+		$stmt->close();
+		if (!$found) {
+			echo "error - Spåret finns inte.";
+			exit;
+		}
+		$title = "Skoterleder.org - GPX file " . $dbTitle;
+		$url = SERVERADRESS . "gpx/#!track/" . $trackId;
+		break;
+
+	case "info":
+	case "gpxinfo":
+		// Static pages (e.g. "about-markers", "blog/2024-01-04")
+		if (!preg_match('#^[A-Za-z0-9/_-]{1,50}$#', $identifier)) {
+			echo "error - Ogiltig sida.";
+			exit;
+		}
+		// Title comes from the static page; keep it as plain text only
+		$title = trim(strip_tags(html_entity_decode($title, ENT_QUOTES, 'UTF-8')));
+		$url = SERVERADRESS . ($type == "gpxinfo" ? "gpx/" : "") . "#!info/" . $identifier;
+		break;
+
+	default:
+		echo "error - Okänd typ.";
+		exit;
+}
+$title = mb_substr($title, 0, 100);	// Column is varchar(100)
+
 if ($action == "") {
 	
 	if (isset($_FILES["file"]) && $_FILES["file"]["error"] == 0) {
@@ -42,7 +105,6 @@ if ($action == "") {
 			exit;
 		}
 
-		// Sanitize filename: only safe characters allowed (prevents XSS via filename)
 		$fileName = preg_replace('/[^A-Za-z0-9._-]/', '_', basename($_FILES["file"]["name"]));
 		$imageFileType = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
 		$allowedExtensions = array("jpg", "jpeg", "png");

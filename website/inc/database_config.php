@@ -1,16 +1,21 @@
 <?php
 $realConfig = __DIR__ . '/../../database_config-define.php';
 if (!is_file($realConfig)) {
-    die('Konfigurationsfil saknas: database_config.php');
+	die('Configuration file missing');
 }
 require $realConfig;
 
 global $db;
-$db = new mysqli(HOST, USER, PASSWORD, DATABASE);
-if ($db->connect_errno > 0) {
-    die('Unable to connect to database [' . $db->connect_error . ']');
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+try {
+	$db = new mysqli(HOST, USER, PASSWORD, DATABASE);
+	$db->set_charset("utf8");
+} catch (mysqli_sql_exception $e) {
+	// Log the real error server-side; don't expose details to visitors
+	error_log('Database connection failed: ' . $e->getMessage());
+	http_response_code(503);
+	die('Unable to connect to database');
 }
-$db->set_charset("utf8");
 
 return;
 
@@ -20,7 +25,7 @@ define("HOST", "localhost");                       // Databasserver
 define("USER", "");                                // Databasanvändare
 define("PASSWORD", "");                            // Databaslösenord
 define("DATABASE", "");                            // Databasnamn
-define("SERVERADRESS", "https://skoterleder.org/"); // Sajtens adress
+define("SERVERADRESS", "https://test.skoterleder.org/"); // Sajtens adress
 define('SECRET_KEY', "");                          // Unik hemlig fras
 define('TILESPATH', "");
 define('IMGPATH', "");

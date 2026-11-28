@@ -1,22 +1,24 @@
 <?php
 include_once 'database_config.php';
-$type ="";
 
-if(isset($_GET['zoom'])) $zoom = $_GET["zoom"];
-if(isset($_GET['lat'])) $lat = $_GET["lat"];
-if(isset($_GET['lng'])) $lng = $_GET["lng"];
-if(isset($_GET['height'])) $height = $_GET["height"];
-if(isset($_GET['width'])) $width = $_GET["width"];
-if(isset($_GET['icon'])) $icon = $_GET["icon"];
-if(isset($_GET['type'])) $type = $_GET["type"];
+$zoom   = isset($_GET['zoom'])   ? (int)$_GET['zoom']   : 8;
+$lat    = isset($_GET['lat'])    ? (float)$_GET['lat']  : 65;
+$lng    = isset($_GET['lng'])    ? (float)$_GET['lng']  : 18;
+$height = isset($_GET['height']) ? max(1, (int)$_GET['height']) : 600;
+$width  = isset($_GET['width'])  ? max(1, (int)$_GET['width'])  : 800;
 
 $imgUrl1 = SERVERADRESS."image/?zoom=$zoom&lat=$lat&lng=$lng&height=$height&width=$width";
 
 $printZoomIn = SERVERADRESS."print/?zoom=".($zoom+1)."&lat=$lat&lng=$lng&height=".($height*2)."&width=".($width*2);
-$printZoomOut = SERVERADRESS."print/?zoom=".($zoom-1)."&lat=$lat&lng=$lng&height=".($height/2)."&width=".($width/2);
+$printZoomOut = SERVERADRESS."print/?zoom=".($zoom-1)."&lat=$lat&lng=$lng&height=".(int)($height/2)."&width=".(int)($width/2);
 
 $page_size = "landscape";
 if ($width/$height < 1) $page_size = "portrait";
+
+// Escape urls for HTML output
+$imgUrl1 = htmlspecialchars($imgUrl1, ENT_QUOTES, 'UTF-8');
+$printZoomIn = htmlspecialchars($printZoomIn, ENT_QUOTES, 'UTF-8');
+$printZoomOut = htmlspecialchars($printZoomOut, ENT_QUOTES, 'UTF-8');
 
 ?>
 <!DOCTYPE html>

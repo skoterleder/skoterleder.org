@@ -9,6 +9,30 @@ function newRandomHash() {
 	return bin2hex(random_bytes(16));
 }
 
+// Accept only POST requests sent from this site.
+// Origin is checked first, Referer as fallback. If neither is sent the request is allowed
+// (cross-site POSTs from modern browsers always include Origin).
+function requirePost() {
+	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+		http_response_code(405);
+		header('Allow: POST');
+		echo "error - Fel anropsmetod.";
+		exit;
+	}
+
+	$source = $_SERVER['HTTP_ORIGIN'] ?? '';
+	if ($source === '') $source = $_SERVER['HTTP_REFERER'] ?? '';
+	if ($source === '') return;
+
+	$sourceHost = parse_url($source, PHP_URL_HOST);
+	$ownHost = explode(':', $_SERVER['HTTP_HOST'] ?? '')[0];
+	if (!$sourceHost || strcasecmp($sourceHost, $ownHost) !== 0) {
+		http_response_code(403);
+		echo "error - Ogiltig källa.";
+		exit;
+	}
+}
+
 // Hämtar befintlig ehash för en e-postadress, eller skapar en ny slumpad.
 // Alla markörer för samma e-post ska dela ehash (används av verifiera/ och #mymarkers/).
 function getEhashForEmail($email) {
@@ -73,6 +97,10 @@ function newcommentmail($id,$text){
 
 	mb_internal_encoding('UTF-8');
 	
+	// Escape user-supplied text for the HTML mail body (subject is plain text)
+	$text = nl2br(htmlspecialchars($text ?? '', ENT_QUOTES, 'UTF-8'));
+	$name = htmlspecialchars($name ?? '', ENT_QUOTES, 'UTF-8');
+
 	$to      = $email;
 	$subject = "Ny kommentar till markör: $title";
 
@@ -144,7 +172,7 @@ function newcommentmail($id,$text){
 		$i=0;
 		foreach ( $tmpCommentEmail as &$x) {
 			$to   = $tmpCommentEmail[$i];
-			$name = $tmpname[$i];
+			$name = htmlspecialchars($tmpname[$i] ?? '', ENT_QUOTES, 'UTF-8');
 			$subject = "Ny kommentar till markör: $title";
 
 			$message = '
@@ -246,14 +274,17 @@ function newCommentInfoMail($id,$text){
 			}
 		}
 
-		$open_url  	= $url;
+		$open_url = (strpos((string)$url, SERVERADRESS) === 0) ? $url : SERVERADRESS;
+		$open_url = htmlspecialchars($open_url, ENT_QUOTES, 'UTF-8');
+		$subject = "Ny kommentar till sidan: $title";
+		$title = htmlspecialchars($title ?? '', ENT_QUOTES, 'UTF-8');
+		$text = nl2br(htmlspecialchars($text ?? '', ENT_QUOTES, 'UTF-8'));
 		$i=0;
-		
+
 		foreach ( $tmpCommentEmail as &$x) {
-			
+
 			$to		 = $tmpCommentEmail[$i];
-			$name	 = $tmpName[$i];
-			$subject = "Ny kommentar till sidan: $title";
+			$name	 = htmlspecialchars($tmpName[$i] ?? '', ENT_QUOTES, 'UTF-8');
 
 			$message = '
 			<html>
@@ -283,7 +314,7 @@ function newCommentInfoMail($id,$text){
 	if ( $i == 0 ) {
 		$message = '<html><body><p>En ny kommentar har postats på sidan '.$title.'.</p><p>"<cite>'.$text.'</cite>"
 					</p><br><p><a href="'.$open_url.'">'.$open_url.'</a></p><p>Skoterleder.org</p></body></html>';
-		$subject = "Ny kommentar till sidan: $title";
+		$subject = $subject ?? "Ny kommentar till sidan";	// Set above with unescaped title
 		sendMail("", $subject, $message);  //Send mail to admin
 	}
 }
@@ -442,7 +473,9 @@ function flagCommentMail($id,$hash,$description){
 		$title = htmlspecialchars(substr($comment,0,20), ENT_QUOTES, 'UTF-8');
 		$comment = htmlspecialchars($comment, ENT_QUOTES, 'UTF-8');
 		$description = htmlspecialchars($description, ENT_QUOTES, 'UTF-8');
-		
+		$open_url = (strpos((string)$url, SERVERADRESS) === 0) ? $url : SERVERADRESS;
+		$open_url = htmlspecialchars($open_url, ENT_QUOTES, 'UTF-8');
+
 		$to      = $email;
 		$subject = "Flaggad kommentar: $title";
 
@@ -459,7 +492,7 @@ function flagCommentMail($id,$hash,$description){
 			<br>
 			<p>För tillfället kam du inte ändra dina kommentare. Administratören kommer att vidta lämpliga åtgärder, t.ex. såsom att ta bort kommentaren.</p>
 			<br>
-			<p>Länkar till kommentaren: <a href="'.$url.'">'.$url.'</a></b></p>
+			<p>Länkar till kommentaren: <a href="'.$open_url.'">'.$open_url.'</a></b></p>
 			<br>
 			<br>
 			<br>

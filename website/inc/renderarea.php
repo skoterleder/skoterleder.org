@@ -1,4 +1,5 @@
 <?php
+header('Content-Type: text/plain; charset=utf-8');
 mb_internal_encoding('UTF-8');
 include_once 'database_config.php';
 include_once 'functions.php';
@@ -65,9 +66,12 @@ if ( $bb && $id) {
 	$stmt->execute();
 	$stmt->close();
 	
-	if ( $tiles > 4000 && $zoom > 0 ) {              //700 tidiagre
-		$lat = $cord[1]+($cord[3]-$cord[1])/2;
-		$lng = $cord[0]+($cord[2]-$cord[0])/2;
+	if ( $tiles > 70000 && $zoom > 0 ) {              //700 tidiagre
+		$tiles = (int)$tiles;
+		$zoom = (int)$zoom;
+		$render = htmlspecialchars($render, ENT_QUOTES, 'UTF-8');
+		$lat = (float)($cord[1] ?? 0) + ((float)($cord[3] ?? 0) - (float)($cord[1] ?? 0)) / 2;
+		$lng = (float)($cord[0] ?? 0) + ((float)($cord[2] ?? 0) - (float)($cord[0] ?? 0)) / 2;
 		$center="http://skoterleder.org/#map/$zoom/$lat/$lng";
 		$centerCh="http://skoterleder.org/osmchanges.html#map/$zoom/$lat/$lng";
 

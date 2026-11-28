@@ -1,23 +1,31 @@
 <?php
 include_once 'database_config.php';
-$type ="";
 
-if(isset($_GET['zoom'])) $zoom = $_GET["zoom"];
-if(isset($_GET['lat'])) $lat = $_GET["lat"];
-if(isset($_GET['lng'])) $lng = $_GET["lng"];
-if(isset($_GET['height'])) $height = $_GET["height"];
-if(isset($_GET['width'])) $width = $_GET["width"];
-if(isset($_GET['icon'])) $icon = $_GET["icon"];
-if(isset($_GET['type'])) $type = $_GET["type"];
+$zoom   = isset($_GET['zoom'])   ? (int)$_GET['zoom']   : 8;
+$lat    = isset($_GET['lat'])    ? (float)$_GET['lat']  : 65;
+$lng    = isset($_GET['lng'])    ? (float)$_GET['lng']  : 18;
+$height = isset($_GET['height']) ? max(1, (int)$_GET['height']) : 400;
+$width  = isset($_GET['width'])  ? max(1, (int)$_GET['width'])  : 660;
+$type   = isset($_GET['type'])   ? (string)$_GET['type'] : "";
+if (!preg_match('/^(\d{1,3}|l)$/', $type)) $type = "";	// Icon id or "l" only
 
 $imgUrl1 = SERVERADRESS."image/?zoom=$zoom&lat=$lat&lng=$lng&width=$width&height=$height&.png";
 $imgMapLink = SERVERADRESS."#map/$zoom/$lat/$lng";
 
 $printZoomIn = SERVERADRESS."preview-image/?zoom=".($zoom+1)."&lat=$lat&lng=$lng&width=".($width*2)."&height=".($height*2)."&icon=$type";
-$printZoomOut = SERVERADRESS."preview-image/?zoom=".($zoom-1)."&lat=$lat&lng=$lng&width=".($width/2)."&height=".($height/2)."&icon=$type";
+$printZoomOut = SERVERADRESS."preview-image/?zoom=".($zoom-1)."&lat=$lat&lng=$lng&width=".(int)($width/2)."&height=".(int)($height/2)."&icon=$type";
 
 $BBlink  = "[url=".$imgMapLink."][img]".$imgUrl1."[/img][/url]";
 $HTMLlink = '<a href="'.$imgMapLink.'"><img src="'.$imgUrl1.'" width="'.$width.'" height="'.$height.'" alt="Skoterledskarta" border="0" /></a>';
+
+// Escape everything written to HTML. The share fields then show the plain text
+// (e.g. the HTML code) for the user to copy.
+$imgUrl1 = htmlspecialchars($imgUrl1, ENT_QUOTES, 'UTF-8');
+$imgMapLink = htmlspecialchars($imgMapLink, ENT_QUOTES, 'UTF-8');
+$printZoomIn = htmlspecialchars($printZoomIn, ENT_QUOTES, 'UTF-8');
+$printZoomOut = htmlspecialchars($printZoomOut, ENT_QUOTES, 'UTF-8');
+$BBlink = htmlspecialchars($BBlink, ENT_QUOTES, 'UTF-8');
+$HTMLlink = htmlspecialchars($HTMLlink, ENT_QUOTES, 'UTF-8');
 
 ?>
 <!DOCTYPE html>

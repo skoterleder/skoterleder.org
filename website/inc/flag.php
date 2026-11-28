@@ -1,11 +1,11 @@
 <?php
 include_once 'database_config.php';
 include_once 'functions.php';
+requirePost();
 
-$id		= convert_UTF8($_GET["id"]);
-$hash	= convert_UTF8($_GET["hash"]);
-// $nemail = convert_UTF8($_GET["email"]);
-$description = convert_UTF8($_GET["description"]);
+$id		= convert_UTF8($_POST["id"] ?? '');
+$hash	= convert_UTF8($_POST["hash"] ?? '');
+$description = convert_UTF8($_POST["description"] ?? '');
 
 
 $sql='UPDATE marker SET flag = 1 WHERE id=? AND LEFT(hash,8)=?';

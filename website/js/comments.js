@@ -141,8 +141,8 @@ function showCommets(comments) {
 				$(".underCommentId"+id).append("<h4>Skickar...</h4>");
 
 				$.ajax({
-					type: "GET",
-					url: "inc/flagcomment.php",
+					type: "POST",
+					url: "/inc/flagcomment.php",
 					data: $("#flagComment").serialize(), // serializes the form's elements.
 					success: function(data)
 					{

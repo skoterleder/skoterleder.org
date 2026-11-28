@@ -25,7 +25,6 @@
 var zParse = {
   //Function which does all the nasty job
   Parse: function(text){
-    // Only http/https allowed in links and images (blocks javascript: XSS)
     function ok(u){ return /^https?:\/\//i.test(u) ? u : '#'; }
 
     text = text.replace(/\[b\](.*?)\[\/b\]/gi, '<b>$1</b>')

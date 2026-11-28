@@ -1,19 +1,16 @@
 <?php
 include_once 'database_config.php';
-$icon = "";
-$debug = "";
 
-if(isset($_GET['zoom'])) $zoom = $_GET["zoom"];
-if(isset($_GET['lat'])) $lat = $_GET["lat"];
-if(isset($_GET['lng'])) $lng = $_GET["lng"];
-if(isset($_GET['height'])) $height = $_GET["height"];
-if(isset($_GET['width'])) $width = $_GET["width"];
-if(isset($_GET['icon'])) $icon = $_GET["icon"];
-if(isset($_GET['debug'])) $debug = $_GET["debug"];
+$zoom  = isset($_GET['zoom']) ? (int)$_GET['zoom']  : 8;
+$lat   = isset($_GET['lat'])  ? (float)$_GET['lat'] : 65;
+$lng   = isset($_GET['lng'])  ? (float)$_GET['lng'] : 18;
+$icon  = !empty($_GET['icon']);		// Only used as a flag
+$debug = !empty($_GET['debug']);
 
-if(!preg_match('/^FacebookExternalHit\/.*?/i',$_SERVER['HTTP_USER_AGENT']) AND !$debug){
-	if ($icon) $icon = "/l"; 
-	header("Location: ".SERVERADRESS."#map/$zoom/$lat/$lng$icon");
+if(!preg_match('/^FacebookExternalHit\/.*?/i', $_SERVER['HTTP_USER_AGENT'] ?? '') AND !$debug){
+	$iconPath = $icon ? "/l" : "";
+	header("Location: ".SERVERADRESS."#map/$zoom/$lat/$lng$iconPath");
+	exit;
 }
 if ($icon) $icon = "&icon=l";
 
@@ -46,7 +43,7 @@ $description = "Skoterkarta för skoteråkare av skoteråkare! Perfekt vid plane
 		<meta property="og:image:width" content="<?=$width?>" />
 		<meta property="og:image:height" content="<?=$height?>" />
 		<meta property="og:site_name" content="Skoterleder.org" />
-		<meta property="og:description" content="<?=$description?>"
+		<meta property="og:description" content="<?=$description?>" />
 	</head>
 	<body>
 		<h1><?=$title?></h1>

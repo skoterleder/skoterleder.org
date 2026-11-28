@@ -174,16 +174,21 @@ function loadMyPage(openMarker){
 
 	$(".logoutLink").click( function() {
 		$(".result").empty();
-		$.getJSON('inc/logout.php', function(data) {
-			if ( data.result === "ok" ) {
-				$(".logoutLink").after( "<h3>Du är nu utloggad</h3>");
-				getUser();
-				setTimeout(function() {	closeContenBox(); }, 1500);
-			}
-		})
-		.error(function(jqXHR, textStatus, errorThrown){ /* assign handler */
+		$.ajax({
+			type: "POST",
+			dataType: "json",
+			url: "inc/logout.php",
+			success: function(data) {
+				if ( data.result === "ok" ) {
+					$(".logoutLink").after( "<h3>Du är nu utloggad</h3>");
+					getUser();
+					setTimeout(function() {	closeContenBox(); }, 1500);
+				}
+			},
+			error: function(jqXHR, textStatus, errorThrown){
 				$(".logoutLink").after( "<h4>Kan ej ansluta till databasen/server...</h4>");
-		});	
+			}
+		});
 	});
 	
 	listMarkerssss(openMarker);
@@ -398,7 +403,7 @@ function expandMarkerListItem(data,index){
 			<p class='linkButtonLong closeMarkerBox closeExpandMarker'><a href='#' class='closeMarkerBox'>Stäng</a></p> \
 	";
 	$(form).appendTo("#markerContent");
-	$("#ctitle").val(decodeEntities(title));	// Set via .val(), not in the HTML string (prevents XSS)
+	$("#ctitle").val(decodeEntities(title));
 
 	$('.icon-'+type).addClass("iconSelected");
 	$(".iconText").html($('.icon-'+type).attr("title"));

@@ -1,11 +1,11 @@
 <?php
 include_once 'database_config.php';
 include_once 'functions.php';
+requirePost();
 
-$id		= convert_UTF8($_GET["id"]);
-$hash	= convert_UTF8($_GET["hash"]);
-// $nemail = convert_UTF8($_GET["email"]);
-$description = convert_UTF8($_GET["description"]);
+$id		= convert_UTF8($_POST["id"] ?? '');
+$hash	= convert_UTF8($_POST["hash"] ?? '');
+$description = convert_UTF8($_POST["description"] ?? '');
 
 
 $sql='UPDATE comment SET flag = 1, flagmessage = ? WHERE id=? AND LEFT(hash,8)=?';
@@ -17,7 +17,7 @@ if($stmt === false) {
 }
  
 /* Bind parameters. Types: s = string, i = integer, d = double,  b = blob */
-$stmt->bind_param('sii',$description,$id,$hash);
+$stmt->bind_param('sis',$description,$id,$hash);
 $stmt->execute();
 
 $status = $stmt->affected_rows;
