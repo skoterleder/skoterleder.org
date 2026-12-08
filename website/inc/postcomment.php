@@ -7,10 +7,13 @@ requirePost();
 $pdp_db = new \PDO('mysql:dbname='.DATABASE.';host=localhost;charset=utf8mb4', USER, PASSWORD);
 $auth = new \Delight\Auth\Auth($pdp_db);
 
+if (!$auth->isLoggedIn()) {
+	echo "error - Du måste vara inloggad för att kommentera.";
+	exit;
+}
+
 $userEmail = $auth->getEmail();
 $userName = $auth->getUsername();
-
-if ( $userEmail == "" ) $userEmail = "null";
 
 $identifier = "";
 $comment = "";
@@ -25,10 +28,8 @@ if(isset($_REQUEST['identifier'])) 	$identifier = 	convert_UTF8($_REQUEST["ident
 if(isset($_REQUEST['comment'])) 	$comment = 		convert_UTF8($_REQUEST["comment"]);
 if(isset($_REQUEST['url'])) 		$url = 			convert_UTF8($_REQUEST["url"]);
 if(isset($_REQUEST['title']))		$title = 		convert_UTF8($_REQUEST["title"]);
-if(isset($_REQUEST['sort']))		$sort = 		convert_UTF8($_REQUEST["sort"]);
-if(isset($_REQUEST['hash'])) 		$hash = 		convert_UTF8($_REQUEST["hash"]);
+if(isset($_REQUEST['sort']))		$sort = 		(int)$_REQUEST["sort"];
 if(isset($_REQUEST['type'])) 		$type = 		convert_UTF8($_REQUEST["type"]);
-if(isset($_REQUEST['commentsCount'])) $commentsCount = convert_UTF8($_REQUEST["commentsCount"]);
 
 if (!$comment ) {
 	echo "error "." - Vänligen fyll i alla fält!";
@@ -170,25 +171,22 @@ if ($action == "") {
 	$stmt->close();
 }
 
-if ( $type == "info" || $type == "track" ) {
+if ( $type == "info" || $type == "gpxinfo" ) {
+	// Info/news pages: mail only the others in the thread when someone replies
+	newCommentReplyMail($identifier, $sort, $id, $comment, $title, $url);
+}
+
+if ( $type == "track" ) {
 	newCommentInfoMail($identifier,$comment);
 }
 
 if ( $type == "marker" ) {
 	newcommentmail($identifier,$comment);
 
-	$commentsCount++;
-
-	$sql='UPDATE marker SET comments = ?, commenttime = now() WHERE id=? AND LEFT(hash,8)=?';
+	// Count the comments in the database instead of trusting a number from the client
+	$sql='UPDATE marker SET comments = (SELECT COUNT(*) FROM comment WHERE identifier=? AND status=1), commenttime = now() WHERE id=?';
 	$stmt = $db->prepare($sql);
-
-	if($stmt === false) {
-	  echo "error";
-	  trigger_error('Wrong SQL: ' . $sql . ' Error: ' . $db->error, E_USER_ERROR);
-	}
-	 
-	/* Bind parameters. Types: s = string, i = integer, d = double,  b = blob */
-	$stmt->bind_param('sis',$commentsCount,$identifier,$hash);
+	$stmt->bind_param('si',$identifier,$markerId);
 	$stmt->execute();
 
 	$status = $stmt->affected_rows;

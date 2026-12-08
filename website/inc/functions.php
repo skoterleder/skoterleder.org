@@ -319,6 +319,64 @@ function newCommentInfoMail($id,$text){
 	}
 }
 
+// Comments on info/news pages. A new top-level comment only notifies the admin.
+// A reply (same identifier and sort as earlier comments) also notifies everyone
+// else who has written in that thread.
+function newCommentReplyMail($identifier, $sort, $commentId, $text, $title, $url) {
+	global $db;
+	$pdp_db = new \PDO('mysql:dbname='.DATABASE.';host=localhost;charset=utf8mb4', USER, PASSWORD);
+	$auth = new \Delight\Auth\Auth($pdp_db);
+	$userEmail = $auth->getEmail();
+
+	mb_internal_encoding('UTF-8');
+
+	$sql = 'SELECT email, MIN(name) AS name FROM comment WHERE identifier=? AND sort=? AND status=1 AND id<>? GROUP BY email';
+	$stmt = $db->prepare($sql);
+	$stmt->bind_param('sii', $identifier, $sort, $commentId);
+	$stmt->execute();
+	$stmt->bind_result($commentEmail, $commentName);
+
+	$recipients = [];
+	while ($stmt->fetch()) {
+		if (strcasecmp((string)$commentEmail, (string)$userEmail) === 0) continue;
+		if (!filter_var($commentEmail, FILTER_VALIDATE_EMAIL)) continue;
+		$recipients[$commentEmail] = $commentName;
+	}
+	$stmt->close();
+
+	$subject   = "Ny kommentar till sidan: $title";
+	$titleHtml = htmlspecialchars($title ?? '', ENT_QUOTES, 'UTF-8');
+	$textHtml  = nl2br(htmlspecialchars($text ?? '', ENT_QUOTES, 'UTF-8'));
+	$openUrl   = htmlspecialchars($url ?? SERVERADRESS, ENT_QUOTES, 'UTF-8');
+
+	foreach ($recipients as $to => $name) {
+		$nameHtml = htmlspecialchars($name ?? '', ENT_QUOTES, 'UTF-8');
+		$message = '
+		<html>
+		<body>
+			<p><b>Hej '.$nameHtml.'!</b></p>
+			<p>Någon har svarat på en kommentar som du skrivit på sidan '.$titleHtml.'.</p>
+			<br>
+			<p>Svar:</p>
+			<p>"<cite>'.$textHtml.'</cite>"</p>
+			<br>
+			<p>Läs alla kommentarer här: <a href="'.$openUrl.'">'.$openUrl.'</a></p>
+			<br>
+			<br>
+			<p>Med vänliga hälsningar</p>
+			<p>Skoterleder.org</p>
+		</body>
+		</html>
+		';
+		sendMail($to, "Svar på din kommentar: $title", $message);
+	}
+
+	// Always notify the admin
+	$message = '<html><body><p>En ny kommentar har postats på sidan '.$titleHtml.'.</p><p>"<cite>'.$textHtml.'</cite>"
+				</p><br><p><a href="'.$openUrl.'">'.$openUrl.'</a></p><p>Skoterleder.org</p></body></html>';
+	sendMail("", $subject, $message);
+}
+
 function newChangeMarkerMail($id,$nemail){
 	global $db;
 	
