@@ -35,4 +35,5 @@ define('CLIENTSECRET', "");
 define('REFRESHTOKEN', "");
 define('LM_CLIENT_ID', "");
 define('CLIENT_SECRET', "");
+define('POI_IMPORT_KEY', "");                      // Nyckel för POI-importen
 ?>
