@@ -9,7 +9,7 @@ global $db;
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 try {
 	$db = new mysqli(HOST, USER, PASSWORD, DATABASE);
-	$db->set_charset("utf8");
+	$db->set_charset("utf8mb4");
 } catch (mysqli_sql_exception $e) {
 	// Log the real error server-side; don't expose details to visitors
 	error_log('Database connection failed: ' . $e->getMessage());
@@ -36,4 +36,5 @@ define('REFRESHTOKEN', "");
 define('LM_CLIENT_ID', "");
 define('CLIENT_SECRET', "");
 define('POI_IMPORT_KEY', "");                      // Nyckel för POI-importen
+define('ADMIN_EMAIL', "");                         // Admin address, receives copies of outgoing mail
 ?>

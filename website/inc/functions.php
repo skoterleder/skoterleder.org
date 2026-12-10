@@ -651,7 +651,7 @@ function sendConfirmeMail($email,$selector,$token){
 	</body>
 	</html>
 	';
-	sendMail($to, $subject, $message);
+	sendMail($to, $subject, $message, false);
 }
 
 function resetpasswordMail($email,$selector,$token){
@@ -674,9 +674,18 @@ function resetpasswordMail($email,$selector,$token){
 	</body>
 	</html>
 	';
-	sendMail($to, $subject, $message);
+	sendMail($to, $subject, $message, false);
 }
-function sendMail($to, $subject, $message) {
+function sendMail($to, $subject, $message, $copyToAdmin = true) {
+
+	$adminEmail = defined('ADMIN_EMAIL') ? trim(ADMIN_EMAIL) : '';
+	$to = trim((string)$to);
+
+	// An empty recipient means the mail is meant for admin only
+	if ($to === '') {
+		if ($adminEmail === '') return "Error";
+		$to = $adminEmail;
+	}
 
 	$subjectMime = mb_encode_mimeheader($subject, 'UTF-8', 'B');
 	date_default_timezone_set("Europe/Stockholm");
@@ -718,7 +727,10 @@ function sendMail($to, $subject, $message) {
 	$mail->CharSet = 'utf-8';
 	$mail->setFrom($email, 'Skoterleder.org');
 	$mail->addAddress($to);
-	$mail->addBCC('henrik_rosvall@yahoo.se');
+	// Copy to admin, unless the recipient already is admin or no admin address is configured
+	if ($copyToAdmin && $adminEmail !== '' && strcasecmp($to, $adminEmail) !== 0) {
+		$mail->addBCC($adminEmail);
+	}
 	$mail->Subject = $subjectMime;
 	$mail->Body    = $message;
 
@@ -729,24 +741,7 @@ function sendMail($to, $subject, $message) {
 		$result = "ok";
 	}
 
-	saveMail($to,$subject,$message,$result);
 	return $result;
-}
-
-function saveMail($to,$subject,$message,$result){
-	global $db;
-
-	$sql='INSERT INTO messages (`email`, `subject`, `message`, `result`) VALUES (?,?,?,?)';
-	$stmt = $db->prepare($sql);
-
-	if($stmt === false) {
-	  echo "error";
-	  trigger_error('Wrong SQL: ' . $sql . ' Error: ' . $db->error, E_USER_ERROR);
-	}
-
-	$stmt->bind_param('ssss',$to,$subject,$message,$result);
-	$stmt->execute();
-	$stmt->close();
 }
 
 

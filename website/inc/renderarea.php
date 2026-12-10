@@ -81,7 +81,7 @@ if ( $bb && $id) {
 		$message .= "<img src='http://skoterleder.org/image/?zoom=$zoom&lat=$lat&lng=$lng&height=400&width=400'>";
 		$message .= "<p>$render</p><p>Mvh<br/>Din renderardator</p>";
 
-		$status = sendMail("henrik_rosvall@yahoo.se", $subject , $message);
+		$status = sendMail(ADMIN_EMAIL,$subject , $message);
 		if ($status) echo "Mail sent";
 	}
 }
