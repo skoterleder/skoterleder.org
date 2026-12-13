@@ -230,11 +230,15 @@ function getGPXupploadUserInfo($id) {
 	return $user;
 }
 
-function newCommentInfoMail($id,$text){
+// $userEmail is the commenter. The web passes nothing and it is read from the session;
+// the app API (token login, no session) passes it explicitly.
+function newCommentInfoMail($id,$text,$userEmail = null){
 	global $db;
-	$pdp_db = new \PDO('mysql:dbname='.DATABASE.';host=localhost;charset=utf8mb4', USER, PASSWORD);
-	$auth = new \Delight\Auth\Auth($pdp_db);
-	$userEmail = $auth->getEmail();
+	if ($userEmail === null) {
+		$pdp_db = new \PDO('mysql:dbname='.DATABASE.';host=localhost;charset=utf8mb4', USER, PASSWORD);
+		$auth = new \Delight\Auth\Auth($pdp_db);
+		$userEmail = $auth->getEmail();
+	}
 	
 	mb_internal_encoding('UTF-8');
 
@@ -254,14 +258,21 @@ function newCommentInfoMail($id,$text){
 	$stmt->execute();
 	$status = $stmt->bind_result( $CommentEmail, $comId, $name, $title, $url );
 	
-	$tmpCommentEmail[0] = $user["email"];
-	$tmpName[0] = $user["name"];
-	$i=1;
+	$tmpCommentEmail = array();
+	$tmpName = array();
+	$i=0;
+
+	// Don't mail the uploader about their own comment
+	if ( $user["email"] != $userEmail ) {
+		$tmpCommentEmail[0] = $user["email"];
+		$tmpName[0] = $user["name"];
+		$i=1;
+	}
 
 	if ( filter_var($user["perfemail"], FILTER_VALIDATE_EMAIL) && $user["perfemail"] != $userEmail ) {
-		$tmpCommentEmail[1] = $user["perfemail"];
-		$tmpName[1] = $user["perfname"];
-		$i=2;
+		$tmpCommentEmail[$i] = $user["perfemail"];
+		$tmpName[$i] = $user["perfname"];
+		$i++;
 	}
 	
 	if ( $status > 0 ) {
@@ -630,6 +641,47 @@ function newGPXcommentmail($id,$text){
 		';
 
 		sendMail($to, $subject, $message);
+	}
+}
+
+// Resends the confirmation mail for an existing but unverified account.
+// Looks up the user id first, so stale rows in users_confirmations (e.g. left
+// behind when a user was deleted directly in the database) are never used.
+// Returns "ok", "verified" (account already verified), "notfound" or "throttled".
+function resendConfirmationForUnverifiedEmail($auth, $email) {
+	global $db;
+	$userId = null;
+	$verified = null;
+
+	// Same limit as the library's own lookups by email, to stop account enumeration
+	try {
+		$auth->throttle([ 'enumerateUsers', $auth->getIpAddress() ], 1, (60 * 60), 75);
+	}
+	catch (\Delight\Auth\TooManyRequestsException $e) {
+		return "throttled";
+	}
+
+	$stmt = $db->prepare('SELECT id, verified FROM users WHERE email = ? LIMIT 1');
+	$stmt->bind_param('s', $email);
+	$stmt->execute();
+	$stmt->bind_result($userId, $verified);
+	$stmt->fetch();
+	$stmt->close();
+
+	if ($userId === null) return "notfound";
+	if ((int) $verified === 1) return "verified";
+
+	try {
+		$auth->resendConfirmationForUserId($userId, function ($selector, $token) use ($email) {
+			sendConfirmeMail($email, $selector, $token);
+		});
+		return "ok";
+	}
+	catch (\Delight\Auth\ConfirmationRequestNotFound $e) {
+		return "notfound";
+	}
+	catch (\Delight\Auth\TooManyRequestsException $e) {
+		return "throttled";
 	}
 }
 

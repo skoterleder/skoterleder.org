@@ -9,7 +9,7 @@ $auth = new \Delight\Auth\Auth($pdp_db);
 $newsletter = 0;
 
 if (isset($_POST['name'])) $name = convert_UTF8($_POST["name"]);
-if (isset($_POST['email'])) $email = strtolower(convert_UTF8($_POST["email"]));
+if (isset($_POST['email'])) $email = strtolower(trim(convert_UTF8($_POST["email"])));
 if (isset($_POST['password'])) $password = convert_UTF8($_POST["password"]);
 if (isset($_POST['newsletter'])) $newsletter = convert_UTF8($_POST["newsletter"]);
 
@@ -44,6 +44,11 @@ if ( $msg == "no_error" ) {
 	}
 	catch (\Delight\Auth\UserAlreadyExistsException $e) {
 		$msg = "E-postadressen finns redan";
+		// If the existing account was never verified, send a new confirmation mail
+		// instead of leaving the user stuck.
+		if (resendConfirmationForUnverifiedEmail($auth, $email) === "ok") {
+			$msg = "resent";
+		}
 	}
 	catch (\Delight\Auth\TooManyRequestsException $e) {
 		$msg = "För många förfrågningar - försök igen senare";

@@ -7,19 +7,20 @@ $pdp_db = new \PDO('mysql:dbname='.DATABASE.';host=localhost;charset=utf8mb4', U
 $auth = new \Delight\Auth\Auth($pdp_db);
 $msg = "Error";
 
-if (isset($_POST['email'])) $email = convert_UTF8($_POST["email"]);
+$email = isset($_POST['email']) ? strtolower(trim(convert_UTF8($_POST["email"]))) : "";
 
-try {
-    $auth->resendConfirmationForEmail($email, function ($selector, $token) use (&$email) {
-		sendConfirmemail($email,$selector,$token);
-	});
-	$msg = "ok";
-}
-catch (\Delight\Auth\ConfirmationRequestNotFound $e) {
-	$msg = "Ingen tidigare förfrågning hittades som kunde skickas om";
-}
-catch (\Delight\Auth\TooManyRequestsException $e) {
-	$msg = "För många förfrågningar - försök igen senare";
+switch (resendConfirmationForUnverifiedEmail($auth, $email)) {
+	case "ok":
+		$msg = "ok";
+		break;
+	case "verified":
+		$msg = "E-postadressen är redan verifierad";
+		break;
+	case "throttled":
+		$msg = "För många förfrågningar - försök igen senare";
+		break;
+	default:
+		$msg = "Ingen tidigare förfrågning hittades som kunde skickas om";
 }
 
 $jsonData = array(

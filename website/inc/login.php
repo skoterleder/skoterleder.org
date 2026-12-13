@@ -8,7 +8,7 @@ $auth = new \Delight\Auth\Auth($pdp_db);
 $msg = "Error";
 $remember = 0;
 
-if (isset($_POST['email']))    $email =    convert_UTF8($_POST["email"]);
+if (isset($_POST['email']))    $email =    strtolower(trim(convert_UTF8($_POST["email"])));
 if (isset($_POST['password'])) $password = convert_UTF8($_POST["password"]);
 if (isset($_POST['remember'])) $remember = convert_UTF8($_POST["remember"]);
 

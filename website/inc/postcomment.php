@@ -178,6 +178,13 @@ if ( $type == "info" || $type == "gpxinfo" ) {
 
 if ( $type == "track" ) {
 	newCommentInfoMail($identifier,$comment);
+
+	// Keep the comment count on the track up to date (shown in the app), counted in the database
+	$sql='UPDATE gpxtrack SET comments = (SELECT COUNT(*) FROM comment WHERE identifier=? AND status=1), commenttime = now() WHERE id=?';
+	$stmt = $db->prepare($sql);
+	$stmt->bind_param('si',$identifier,$trackId);
+	$stmt->execute();
+	$stmt->close();
 }
 
 if ( $type == "marker" ) {

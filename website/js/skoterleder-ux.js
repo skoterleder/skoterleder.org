@@ -673,6 +673,12 @@ function loadLoginPage(openMarker) {
 					showAlert("Kontrollera din e-post för att verifiera din inloggning");
 					$(".result").css('color', 'red');
 					setTimeout(function() { closeContenBox(); }, 500);
+					return;
+				}
+				if ( data.result === "resent" ) {
+					showAlert("Det finns redan ett overifierat konto med den här e-postadressen. Vi har skickat ett nytt verifieringsmail. Logga in med lösenordet du valde när kontot skapades.");
+					setTimeout(function() { closeContenBox(); }, 500);
+					return;
 				}
 				$(".result").append( "<h3 class='alerttext'>Fel: " + data.result + "</h3>");
 			},
