@@ -159,7 +159,7 @@ $(document).ready(function() {
 	}
 	
 	// Fix map size after return to map page
-	$( document ).delegate("#mapPage", "pageshow", function() {
+	$( document ).on("pageshow", "#mapPage", function() {
 		map.invalidateSize(false);
 	});
 	
@@ -258,7 +258,7 @@ $(document).ready(function() {
 			
 			loadUpdates(lastDate);
 		})
-		.error(function(jqXHR, textStatus, errorThrown){ /* assign handler */
+		.fail(function(jqXHR, textStatus, errorThrown){ /* assign handler */
 				showAlert("Error loading data");
 				console.log(jqXHR.responseText);
 				console.log(textStatus);
@@ -290,7 +290,7 @@ $(document).ready(function() {
 						
 			loadChanges(data);
 		})
-		.error(function(jqXHR, textStatus, errorThrown){ /* assign handler */
+		.fail(function(jqXHR, textStatus, errorThrown){ /* assign handler */
 				showAlert("Error loading data");
 				console.log(jqXHR.responseText);
 				console.log(textStatus);
@@ -328,7 +328,7 @@ $(document).ready(function() {
 			if ( points.layer.length > 0 ) loadAreas(id,points.layer[0].name);
 			
 		})
-		.error(function(jqXHR, textStatus, errorThrown){ /* assign handler */
+		.fail(function(jqXHR, textStatus, errorThrown){ /* assign handler */
 				showAlert("Error loading data");
 				console.log(jqXHR.responseText);
 				console.log(textStatus);
@@ -369,7 +369,7 @@ $(document).ready(function() {
 			}
 
 		})
-		.error(function(jqXHR, textStatus, errorThrown){ /* assign handler */
+		.fail(function(jqXHR, textStatus, errorThrown){ /* assign handler */
 				showAlert("Error loading data");
 				console.log(jqXHR.responseText);
 				console.log(textStatus);
@@ -435,7 +435,7 @@ $(document).ready(function() {
 			$(".usersAtive").text(points.users[0].active);
 			$(".usersTotal").text(points.users[0].total);
 		})
-		.error(function(jqXHR, textStatus, errorThrown){ /* assign handler */
+		.fail(function(jqXHR, textStatus, errorThrown){ /* assign handler */
 				showAlert("Error loading user activity");
 				console.log(jqXHR.responseText);
 				console.log(textStatus);

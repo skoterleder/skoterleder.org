@@ -292,7 +292,7 @@ function loadMyPage(openMarker){
 			if ( openMarkerNumber != -1  ) expandMarkerListItem(data,openMarkerNumber);
 
 		})
-		.error(function(jqXHR, textStatus, errorThrown){ /* assign handler */
+		.fail(function(jqXHR, textStatus, errorThrown){ /* assign handler */
 			$(".markerList").append( "<h3>Kan ej ansluta till databasen/server...</h3>" );
 		});		
 
@@ -1105,7 +1105,7 @@ function updateGPXareaTbl() {
 
 		return;
 	})
-	.error(function(jqXHR, textStatus, errorThrown){ /* assign handler */
+	.fail(function(jqXHR, textStatus, errorThrown){ /* assign handler */
 		//alert(jqXHR.responseText);
 		//alert(textStatus);
 		// popup.setContent("Laddar &nbsp;&nbsp;<img src='images/ajax-loader.gif'  width='16' height='16'><br>" + jqXHR.responseText + " " + textStatus + " " + errorThrown)

@@ -1,202 +1,159 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no" />
-        <title>Skapa skoterleder i OSM</title>
+<html lang="sv">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Skapa skoterleder i OSM</title>
+		<link rel="stylesheet" href="css/skoterleder.css" />
+		<link rel="stylesheet" href="css/info.css?v=20261213" />
+	</head>
+	<body>
+		<main class="infopage">
+			<header>
+				<h1>Skoterleder.org</h1>
+				<p>Kartan för skoteråkare, av skoteråkare!</p>
+			</header>
 
-        <link rel="stylesheet" href="http://cdn.leafletjs.com/leaflet-0.5/leaflet.css" />
-        <!--[if lte IE 8]>
-            <link rel="stylesheet" href="http://cdn.leafletjs.com/leaflet-0.5/leaflet.ie.css" />
-        <![endif]-->
-		<script src="http://cdn.leafletjs.com/leaflet-0.5/leaflet.js"></script>
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.7.2/jquery.min.js"></script>
-        <script src="https://ajax.aspnetcdn.com/ajax/jquery.mobile/1.2.0/jquery.mobile-1.2.0.min.js"></script>
-        <link rel="stylesheet" href="https://ajax.aspnetcdn.com/ajax/jquery.mobile/1.2.0/jquery.mobile-1.2.0.min.css" />
-        <link rel="stylesheet" href="css/skoterleder.css" />
-        <script src="http://maps.google.com/maps/api/js?v=3.2&sensor=false"></script>
-        <script src="plugins/google.js"></script>
-    </head>
-    <body>
-        <div data-role="page" id="create" data-theme="a" style="max-width: 635px; margin:auto; position: relative;" class="ui-corner-all">
-        <div data-role="content" data-theme="c" class="ui-corner-all">
-            <div data-theme="b" data-role="header" class="ui-corner-all">
-                <h1>Skoterleder.org</h1>
-                <p style="text-align: center;">Kartan för skoteråkare, av skoteråkare!</p>
-            </div>
+			<h2 class="pagetitle">Att skapa skoterleder!</h2>
+			<p>
+			Tanken är att alla ska kunna rita in leder på kartan.
+			Det krävs lite datorvana, men det är inte supersvårt.
+			Här ska jag beskriva arbetssättet!
+			</p>
+			<h2>Översikt över arbetssättet:</h2>
+			<ol>
+				<li>Skapa GPX spår över skoterleden.</li>
+				<li>Ladda upp GPX spåret till <a href="https://www.openstreetmap.org">OpenStreetMap.org</a></li>
+				<li>Rita av GPX spåret i OpenStreetMap och tagga sträckan med information om skoterleden.</li>
+				<li>Vänta på att skoterleder.org uppdateras, kan ta någon dag innan din nyinritade skoterled syns.
+				(Oftast uppdateras kartan vardera natt).</li>
+			</ol>
 
-            <h2 data-theme="a" data-role="header" class="ui-corner-all" style="text-align: center;" >
-                Att skapa skoterleder!
-            </h2>
-            <p>
-            Tanken är att alla ska kunna rita in leder på kartan.
-            Det krävs lite datorvana, men det är inte supersvårt.
-            Här ska jag beskriva arbetssättet!
-            </p>
-            <h2>Översikt över arbetssättet:</h2>
-            <ol>
-                <li>Skapa GPX spår över skoterleden.</li>
-                <li>Ladda upp GPX spåret till <a href="http://openstreetmap.org">OpenStreetMap.org</a></li>
-                <li>Rita av GPX spåret i OpenStreetMap och tagga sträckan med information om skoterleden.</li>
-                <li>Vänta på att skoterleder.org uppdateras, kan ta någon dag innan din nyinritade skoterled syns.
-                (Oftast uppdateras kartan vardera natt).</li>
-            </ol>
+			<h2>Steg 1:</h2>
+			<img src="images/locus-x8.jpg" alt="Mobiltelefon med Locus" class="right" />
+			<p>För att rita in skoterleder på skoterlerder.org karan behöver du först och
+			främst ett GPX spår över leden. GPX spåret eller helst spåren (ju fler ju bättre),
+			gör man enkelt med t.ex. en Smartphone. En enkel android telefon har oftast
+			förvånansvärd bra GPS i sig.</p>
 
-            <h2>Steg 1:</h2>
-            <img src="images/locus-x8.jpg" alt="Mobiltelefon med Locus" style="float:right; max-width:33%;" />
-            <p>För att rita in skoterleder på skoterlerder.org karan behöver du först och
-            främst ett GPX spår över leden. GPX spåret eller helst spåren (ju fler ju bättre),
-            gör man enkelt med t.ex. en Smartphone. En enkel android telefon har oftast
-            förvånansvärd bra GPS i sig.</p>
+			<p>
+				Läs mer här om olika appar, <a href="android.html">Android appar</a> eller
+				<a href="ios.html">iOS appar</a>
+			</p>
 
-            <p>
-                Läs mer här om olika appar, <a href="android.html">Android appar</a> eller
-                <a href="ios.html">iOS appar</a>
-            </p>
+			<h2>Steg 2:</h2>
+			<p>
+				Att ladda upp GPX spåren till openstreetmap.org är enkelt. Skapa ett konto på
+				<a href="https://www.openstreetmap.org">OpenStreetMap</a>.
+			</p>
+			<p>
+				Upptill på sidan finns den en flik som heter GPS-spår, gå in där och välj
+				sedan ”Ladda upp GPS-spår”.
+			</p>
+			<p>
+				I formuläret som kommer fram väljer du din GPX fil och skriver in en beskrivning,
+				t.ex. ”Skoter led till Storuvan”, eller vad det nu är. I taggar kan du t.ex.
+				skriva in ”snowmobile”. Under synlighet är det trevligt om ”Identifierbar” välj,
+				men det är upp till dig.
+			</p>
+			<img src="images/osm-uppload.png" alt="OpenStreetMap" width="640">
+			<p>
+				Då finns spåret på <a href="https://www.openstreetmap.org">OpenStreetMap</a>
+				då återstår bara att rita in leden/vägen/stigen i OpenStreetMap,
+				för GPX spåren syns inte automatiskt som leder osv.
+			</p>
+			<h2>Steg 3:</h2>
+			<p>Rita in skoterleden på OpenStreetMap karta.</p>
+			<p>
+				<a href="https://www.openstreetmap.org">OpenStreetMap</a> är alltså en öppen karta
+				där alla kan bidra med det han/hon tycker är intressant. Allt bygger på fritt material,
+				och inget kopieringsskyddat material får användas när kartan skapas.
+				Inte heller får kartor ritas av och t.ex. namn får inte heller läsas från annan karta.
+			</p>
+			<p>
+				Men det är inget problem får oss eftersom vi använder oss av GPX filer som vi skapat själva!
+			</p>
+			<p>
+				Det finns i princip två program för att redigera kartan i  OpenStreetMap:
+			</p>
+			<img src="images/links.png" alt="Länkar i vänstra nedre hörnet av kartan" class="right" style="max-width:50%;" />
+			<p>
+				<a href="https://wiki.openstreetmap.org/wiki/Potlatch_2" target="_blank">
+					Potlatch 2
+				</a>
+				är inbyggt i OpenStreetMap och är ganska enkel att använd,
+				men den har sina begränsningar. För att öppna editor kan man
+				klicka på "Editera i OSM" länken i väsntra hörnet.
+			</p>
+			<p>
+				<a href="https://wiki.openstreetmap.org/wiki/Josm" target="_blank">JOSM</a>
+				är ett externt program som klarar lite mer, och framför allt
+				är det bättre på att zooma flygfoton, bra när man
+				ska kartlägga sjöar m.m.
+			</p>
 
-            <h2>Steg 2:</h2>
-            <p>
-                Att ladda upp GPX spåren till openstreetmap.org är enkelt. Skapa ett konto på
-                <a href="http://openstreetmap.org">OpenStreetMap</a>.
-            </p>
-            <p>
-                Upptill på sidan finns den en flik som heter GPS-spår, gå in där och välj
-                sedan ”Ladda upp GPS-spår”.
-            </p>
-            <p>
-                I formuläret som kommer fram väljer du din GPX fil och skriver in en beskrivning,
-                t.ex. ”Skoter led till Storuvan”, eller vad det nu är. I taggar kan du t.ex.
-                skriva in ”snowmobile”. Under synlighet är det trevligt om ”Identifierbar” välj,
-                men det är upp till dig.
-            </p>
-            <img src="images/osm-uppload.png" alt="OpenStreetMap" width="640" style="max-width:100%;">
-            <p>
-                Då finns spåret på <a href="http://openstreetmap.org">OpenStreetMap</a>
-                då återstår bara att rita in leden/vägen/stigen i OpenStreetMap,
-                för GPX spåren syns inte automatiskt som leder osv.
-            </p>
-            <h2>Steg 3:</h2>
-            <p>Rita in skoterleden på OpenStreetMap karta.</p>
-            <p>
-                <a href="http://openstreetmap.org">OpenStreetMap</a> är alltså en öppen karta
-                där alla kan bidra med det han/hon tycker är intressant. Allt bygger på fritt material,
-                och inget kopieringsskyddat material får användas när kartan skapas.
-                Inte heller får kartor ritas av och t.ex. namn får inte heller läsas från annan karta.
-            </p>
-            <p>
-                Men det är inget problem får oss eftersom vi använder oss av GPX filer som vi skapat själva!
-            </p>
-            <p>
-                Det finns i princip två program för att redigera kartan i  OpenStreetMap:
-            </p>
-            <img src="images/links.png" alt="Länkar i vänstra nedre hörnet av kartan" style="float:right; max-width:50%;" />
-            <p>
-                <a href="http://wiki.openstreetmap.org/wiki/Potlatch_2" target="_blank">
-                    Potlatch 2
-                </a>
-                är inbyggt i OpenStreetMap och är ganska enkel att använd,
-                men den har sina begränsningar. För att öppna editor kan man
-                klicka på "Editera i OSM" länken i väsntra hörnet.
-            </p>
-            <p>
-                <a href="http://wiki.openstreetmap.org/wiki/Josm" target="_blank">JOSM</a>
-                är ett externt program som klarar lite mer, och framför allt
-                är det bättre på att zooma flygfoton, bra när man
-                ska kartlägga sjöar m.m.
-            </p>
+			<h3>Tips till Potlatch 2</h3>
+			<p>
+				Klicka på <i>Advanced</i> nere i vänstra hörnet för att visa
+				nycklarna för skoterleder och vägar m.m. Och Add klickar du på
+				för att lägga till nya nycklar. Se bild nedan:
+			</p>
+			<a href="images/potlatch2-tip1.jpg" class="image">
+				<img src="images/potlatch2-tip1.jpg" width="681" alt="Potlatch skärmkopia">
+			</a>
+			<p>
+				Om man klickar på <i>Way</i> (under spara knappen) så kommer det
+				fram historik över valt objekt.
+			</p>
+			<h3>Några användbara nycklar (key)</h3>
+			<table>
+				<tr>
+					<th>Typ av led</th><th>Nyckel</th><th>Resultat</th>
+				</tr>
+				<tr>
+					<td><p>Almänn eller rekomenderad skoterled</p></td>
+					<td><p>snowmobile = designated</p></td>
+					<td><img src="images/snowmobile-designated.png" alt="Almänn eller rekomenderad skoterled"></td>
+				</tr>
+				<tr>
+					<td><p>Odefinerade leder</p></td>
+					<td><p>snowmobile = yes</p></td>
+					<td><img src="images/snowmobile-yes.png" alt="Odefinerade leder"></td>
+				</tr>
+				<tr>
+					<td><p>Skoterled över sjö</p></td>
+					<td><p>snowmobile = yes <br>ice_road = yes</p></td>
+					<td><img src="images/snowmobile-yes-ice_roead-yes.png" alt="Skoterled över sjö"></td>
+				</tr>
+				<tr>
+					<td><p>Om det är en stig på sommaren</td>
+					<td><p>highway = path</p></td>
+					<td></td>
+				</tr>
+				<tr>
+					<td><p>Om det är en väg, typ skogsväg</p></td>
+					<td><p>highway = unclassified</p></td>
+					<td></td>
+				</tr>
+			</table>
 
-            <h3>Tips till Potlatch 2</h3>
-            <p>
-                Klicka på <i>Advanced</i> nere i vänstra hörnet för att visa
-                nycklarna för skoterleder och vägar m.m. Och Add klickar du på
-                för att lägga till nya nycklar. Se bild nedan:
-            </p>
-            <a href="images/potlatch2-tip1.jpg" class="image" rel="external">
-                <img src="images/potlatch2-tip1.jpg" width="681" alt="Potlatch skärmkopia" style="max-width:100%;">
-            </a>
-            <p>
-                Om man klickar på <i>Way</i> (under spara knappen) så kommer det
-                fram historik över valt objekt.
-            </p>
-            <h3>Några användbara nycklar (key)</h3>
-            <table>
-                <tr>
-                    <th>Typ av led</th><th>Nyckel</th><th>Resultat</th>
-                </tr>
-                <tr>
-                    <td><p>Almänn eller rekomenderad skoterled</p></td>
-                    <td><p>snowmobile = designated</p></td>
-                    <td><img src="images/snowmobile-designated.png" class="shadow" alt="Almänn eller rekomenderad skoterled"></td>
-                </tr>
-                <tr>
-                    <td><p>Odefinerade leder</p></td>
-                    <td><p>snowmobile = yes</p></td>
-                    <td><img src="images/snowmobile-yes.png" class="shadow" alt="Odefinerade leder"></td>
-                </tr>
-                <tr>
-                    <td><p>Skoterled över sjö</p></td>
-                    <td><p>snowmobile = yes <br>ice_road = yes</p></td>
-                    <td><img src="images/snowmobile-yes-ice_roead-yes.png" class="shadow" alt="Skoterled över sjö"></td>
-                </tr>
-                <tr>
-                    <td><p>Om det är en stig på sommaren</td>
-                    <td><p>highway = path</p></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td><p>Om det är en väg, typ skogsväg</p></td>
-                    <td><p>highway = unclassified</p></td>
-                    <td></td>
-                </tr>
-            </table>
+			<p style="margin-top:35px;">
+				Här kan du läs mer hur du ska tagga de olika lederna:
+				<a href="https://wiki.openstreetmap.org/wiki/Key:snowmobile">Key:snowmobile</a>
+				och här finns det <a href="https://wiki.openstreetmap.org/wiki/Sv:Map_Features">
+				beskrivning av attribut med svenska beskrivningar</a> som tips till annat som
+				ritas in på kartan!
+			</p>
+			<h2 style="margin-top:20px;">Liten film som visar hur du kan jobba med JOSM:</h2>
+			<div class="video">
+				<iframe src="https://www.youtube-nocookie.com/embed/5jIMKc-2JY0" title="Skapa skoterleder i OpenStreetMap med JOSM" loading="lazy" allowfullscreen></iframe>
+			</div>
+			<p>
+				Här finns hela klippet på youtube: <a href="https://www.youtube.com/watch?v=5jIMKc-2JY0">Skapa skoterleder i OpenStreetMap med JOSM</a>.
+			</p>
+			<h3>Mer information om det kommer!</h3>
 
-            <p style="margin-top:35px;">
-                Här kan du läs mer hur du ska tagga de olika lederna:
-                <a href="http://wiki.openstreetmap.org/wiki/Key:snowmobile">Key:snowmobile</a>
-                och här finns det <a href="http://wiki.openstreetmap.org/wiki/Sv:Map_Features">
-                beskrivning av attribut med svenska beskrivningar</a> som tips till annat som
-                ritas in på kartan!
-            </p>
-            <h2 style="margin-top:20px;">Liten film som visar hur du kan jobba med JOSM :</h2>
-            <p>
-                    <object type="application/x-shockwave-flash" style="width:560px; height:315px;" data="http://www.youtube.com/v/5jIMKc-2JY0?version=3">
-                        <param name="movie" value="http://www.youtube.com/v/5jIMKc-2JY0?version=3" />
-                        <param name="allowFullScreen" value="true" />
-                        <param name="allowscriptaccess" value="always" />
-                    </object>
-            </p>
-            <p>
-            Här finns hela klippet på youtube: <a href="http://www.youtube.com/watch?v=5jIMKc-2JY0">
-            Skapa skoterleder i OpenStreetMap med JOSM</a>.
-            </p>
-            <h3>Mer information om det kommer!</h3>
-            <span id=test></span>
-            <a data-role="button" href="index.html" data-icon="arrow-l" data-iconpos="left"
-                id="toMap" style="display:none" data-ajax="false" >
-                    Till kartan
-            </a>
-            <a data-role="button" href="#" data-icon="arrow-l" data-iconpos="left"
-                id="return_click" data-rel="back">
-                    Åter till kartan
-            </a>
-        </div>
-        </div>
-        <script type="text/javascript">
-            $(document).ready(function() {
-                $("#toMap").show();
-                $("#return_click").hide();
-            });
-            var _gaq = _gaq || [];
-            _gaq.push(['_setAccount', 'UA-22627732-1']);
-            _gaq.push(['_trackPageview']);
-
-            (function() {
-                var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
-                ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
-                var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
-            })();
-
-
-        </script>
-    </body>
+			<a href="index.html" class="biglink">Till kartan</a>
+		</main>
+	</body>
 </html>

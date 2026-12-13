@@ -28,7 +28,7 @@ function loadComments(){
 	$.getJSON('/inc/comments.php?identifier='+disqus_identifier, function(comments) {
 		showCommets(comments);
 	})
-	.error(function(jqXHR, textStatus, errorThrown){ /* assign handler */
+	.fail(function(jqXHR, textStatus, errorThrown){ /* assign handler */
 			alert(jqXHR.responseText);
 			alert(textStatus,title,url);
 	});

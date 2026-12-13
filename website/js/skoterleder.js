@@ -396,7 +396,7 @@ $(document).ready(function() {
 	}
 	
 	// Fix map size after return to map page
-	$( document ).delegate("#mapPage", "pageshow", function() {
+	$( document ).on("pageshow", "#mapPage", function() {
 		map.invalidateSize(false);
 	});
 	
@@ -515,7 +515,7 @@ $(document).ready(function() {
 
 				dispalyMarker(id,data,linkin,show);
 			})
-			.error(function(jqXHR, textStatus, errorThrown){ /* assign handler */
+			.fail(function(jqXHR, textStatus, errorThrown){ /* assign handler */
 				//alert(jqXHR.responseText);
 				//alert(textStatus);
 				popup.setContent("Laddar &nbsp;&nbsp;<img src='images/ajax-loader.gif'  width='16' height='16'><br>" + jqXHR.responseText + " " + textStatus + " " + errorThrown)
@@ -639,7 +639,7 @@ $(document).ready(function() {
 				dataCache[id] = data;
 				dispalyMarkerPanel(id,data);
 			})
-			.error(function(jqXHR, textStatus, errorThrown){ /* assign handler */
+			.fail(function(jqXHR, textStatus, errorThrown){ /* assign handler */
 					alert(jqXHR.responseText);
 					alert(textStatus);
 			});		
@@ -987,7 +987,7 @@ $(document).ready(function() {
 			
 
 		})
-		.error(function(jqXHR, textStatus, errorThrown){ /* assign handler */
+		.fail(function(jqXHR, textStatus, errorThrown){ /* assign handler */
 				alert(jqXHR.responseText);
 				alert(textStatus);
 		});		
@@ -1196,7 +1196,7 @@ $(document).ready(function() {
 
 			
 		})
-		.error(function(jqXHR, textStatus, errorThrown){ /* assign handler */
+		.fail(function(jqXHR, textStatus, errorThrown){ /* assign handler */
 				alert(jqXHR.responseText);
 				alert(textStatus);
 		});		
@@ -1217,7 +1217,7 @@ $(document).ready(function() {
 			iconSize = "";
 			dispalyMarkers();
 		})
-		.error(function(jqXHR, textStatus, errorThrown){ /* assign handler */
+		.fail(function(jqXHR, textStatus, errorThrown){ /* assign handler */
 				showAlert("Error loading marker");
 				console.log(jqXHR.responseText);
 				console.log(textStatus);
