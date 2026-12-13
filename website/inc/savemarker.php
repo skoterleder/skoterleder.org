@@ -60,20 +60,26 @@ $subject = "Ny markör: $title";
 
 $server_ur	= SERVERADRESS;
 $open_url  	= SERVERADRESS . "#marker/$id";
+
+// Escape user-supplied text for the HTML mail body (subject is plain text)
+$userNameHtml = htmlspecialchars($userName ?? '', ENT_QUOTES, 'UTF-8');
+$titleHtml = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
+$descriptionHtml = nl2br(htmlspecialchars($description, ENT_QUOTES, 'UTF-8'));
+$imageUrl = "http://skoterleder.org/image/?zoom=13&lat=" . (float)$lat . "&lng=" . (float)$lng . "&height=250&width=640&icon=" . (int)$type;
 $my_url     = SERVERADRESS . "#!mypage";
 $message = '
 <html>
 <body>
-	<p><b>Hej '.$userName.'!</b></p>
+	<p><b>Hej '.$userNameHtml.'!</b></p>
 	<br>
 	<p>Tack för att du registrerat en ny markör på skoterleder.org</p>
 	<p>Tänk på att uppdatera markören om förutsättningar ändras så att det är aktuell information på <a href="'.$server_ur.'">skoterleder.org</a> sidan.</p>
 	<br>
 	<br>Information om din markör:<br>
-	<b>'.$title.'</b><br>
-	'.$description.'<br>
+	<b>'.$titleHtml.'</b><br>
+	'.$descriptionHtml.'<br>
 	<br>
-	<a href="'.$open_url.'"><img src="http://skoterleder.org/image/?zoom=13&lat='.$lat.'&lng='.$lng.'&height=250&width=640&icon='.$type.'" height=250 width=640></a>
+	<a href="'.$open_url.'"><img src="'.htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8').'" height=250 width=640></a>
 	<br>
 	<p>Direktlänk till markören: <a href="'.$open_url.'">'.$open_url.'</a><br>
 	På din sida kan du se alla dina markörer: <a href="'.$my_url.'">'.$my_url.'</a></p>

@@ -595,6 +595,11 @@ function newGPXcommentmail($id,$text){
 	$stmt->close();
 
 	mb_internal_encoding('UTF-8');
+
+	// Escape user-supplied text for the HTML mail body (subject is plain text)
+	$text = nl2br(htmlspecialchars($text ?? '', ENT_QUOTES, 'UTF-8'));
+	$name = htmlspecialchars($name ?? '', ENT_QUOTES, 'UTF-8');
+	$perfname = htmlspecialchars($perfname ?? '', ENT_QUOTES, 'UTF-8');
 	
 	if ( filter_var($email, FILTER_VALIDATE_EMAIL) ) {
 		$to      = $email;
