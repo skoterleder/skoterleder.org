@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="sv">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<title>Skoterleder.org - Radera konto</title>
+		<link rel="stylesheet" href="css/skoterleder.css" />
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
+		<script src="js/variables.js"></script>
+		<script src="js/skoterleder-information.js?v=20261214"></script>
+		<script src="js/visit.js?v=20261214"></script>
+		<style>
+			#deleteAccountForm label { display: block; margin-top: 0.8em; font-weight: bold; }
+			#deleteAccountForm input[type="email"],
+			#deleteAccountForm input[type="password"],
+			#deleteAccountForm input[type="text"] { width: 95%; max-width: 360px; font-family: arial; padding: 3px; font-size: 1em; }
+			#deleteAccountForm .checkboxRow { display: flex; gap: 0.5em; align-items: flex-start; margin-top: 1em; }
+			#deleteAccountForm .checkboxRow label { margin: 0; font-weight: normal; }
+			.deleteButton { background: #c62828; color: #fff; border: 0; border-radius: 4px; font-size: 1em; padding: 0.5em 1.2em; margin-top: 1em; cursor: pointer; }
+			.deleteButton:disabled { opacity: 0.5; cursor: default; }
+		</style>
+	</head>
+	<body>
+		<div id="main-info" class="content-box scrollbox">
+			<div class="header">
+				<h1>Skoterleder.org</h1>
+				<p>Radera ditt konto</p>
+			</div>
+
+			<div class="deleteAccountIntro">
+				<p>Här kan du radera ditt konto på skoterleder.org. Det gäller både webbplatsen och appen,
+				eftersom de använder samma konto.</p>
+
+				<h3>Det här raderas alltid</h3>
+				<ul>
+					<li>Ditt konto: namn, e-postadress och lösenord.</li>
+					<li>Alla inloggningar i appen. Appen loggas ut på alla telefoner.</li>
+					<li>Utskick och påminnelser som är kopplade till din e-postadress.</li>
+				</ul>
+
+				<h3>Spår, markörer och kommentarer</h3>
+				<p>Du väljer själv vad som händer med det du har bidragit med:</p>
+				<ul>
+					<li><b>Utan kryss</b> ligger dina spår, markörer och kommentarer kvar så att andra skoteråkare
+					har nytta av dem, men ditt namn och din e-postadress tas bort. De visas som "Raderad användare".</li>
+					<li><b>Med kryss</b> raderas även alla dina spår, markörer och kommentarer, med uppladdade bilder
+					och andras kommentarer på dina markörer och spår.</li>
+				</ul>
+				<p>Leder som redan har ritats in i OpenStreetMap utifrån dina spår finns kvar där,
+				men utan koppling till dig.</p>
+				<p>Raderingen sker direkt och går inte att ångra.</p>
+			</div>
+
+			<form id="deleteAccountForm" action="#" autocomplete="on">
+				<label for="email">E-post</label>
+				<input id="email" name="email" type="email" autocomplete="username" required>
+
+				<label for="password">Lösenord</label>
+				<input id="password" name="password" type="password" autocomplete="current-password" required>
+
+				<div class="checkboxRow">
+					<input id="deletecontent" name="deletecontent" type="checkbox" value="1">
+					<label for="deletecontent">Radera även mitt innehåll (spår, markörer och kommentarer)</label>
+				</div>
+
+				<label for="confirm">Skriv RADERA för att bekräfta</label>
+				<input id="confirm" name="confirm" type="text" autocomplete="off" autocapitalize="characters" required>
+
+				<p><button type="submit" class="deleteButton">Radera mitt konto</button></p>
+				<div class="deleteResult"></div>
+			</form>
+
+			<p>Har du glömt lösenordet? Återställ det via inloggningen på <a href="/">kartan</a> och kom tillbaka hit.
+			Har du frågor eller vill att vi raderar kontot åt dig? Mejla
+			<a href="mailto:info@skoterleder.org">info@skoterleder.org</a>.</p>
+			<p>Läs mer i vår <a href="privacy.html">integritetspolicy</a>.</p>
+
+			<p class="biglink"><a href="/">Till kartan</a></p>
+		</div>
+
+		<div id="alert"><p class="alertText"></p><p class="alertOk">OK</p></div>
+		<div id="grayout"></div>
+
+		<script>
+			showInfo();
+
+			// Fill in the e-mail address when already logged in on the website
+			$.getJSON("inc/getuser.php", function(data) {
+				if (data && data.userEmail && !$("#email").val()) {
+					$("#email").val($("<textarea>").html(data.userEmail).text());
+				}
+			});
+
+			$("#deleteAccountForm").submit(function() {
+				var result = $(".deleteResult");
+				if ($.trim($("#confirm").val()).toUpperCase() !== "RADERA") {
+					result.html("<p class='alerttext'>Skriv RADERA i rutan för att bekräfta.</p>");
+					return false;
+				}
+				var button = $(".deleteButton").prop("disabled", true);
+				result.html("<p>Raderar...</p>");
+
+				$.ajax({
+					dataType: "json",
+					url: "inc/deleteaccount.php",
+					method: "post",
+					data: {
+						email: $("#email").val(),
+						password: $("#password").val(),
+						deletecontent: $("#deletecontent").is(":checked") ? "1" : "0",
+						confirm: $("#confirm").val()
+					},
+					success: function(data) {
+						if (data.result === "ok") {
+							$("#deleteAccountForm, .deleteAccountIntro").remove();
+							$("#main-info .header").after("<h2>Ditt konto är raderat</h2><p>Tack för att du har använt skoterleder.org!</p>");
+						} else {
+							result.empty().append($("<p class='alerttext'>").text(data.result));
+							button.prop("disabled", false);
+						}
+					},
+					error: function() {
+						result.html("<p class='alerttext'>Kunde inte nå servern. Försök igen senare.</p>");
+						button.prop("disabled", false);
+					}
+				});
+				return false;
+			});
+		</script>
+	</body>
+</html>

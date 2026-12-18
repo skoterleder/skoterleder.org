@@ -135,7 +135,8 @@ function newcommentmail($id,$text){
 	</html>
 	';
 
-	if ( $email != $userEmail ) sendMail($to, $subject, $message);  //Only send if not users makrer.
+	// Only send if not the user's own marker, and not to markers whose account has been deleted
+	if ( $email != $userEmail && filter_var($email, FILTER_VALIDATE_EMAIL) ) sendMail($to, $subject, $message);
 
 
 
@@ -143,7 +144,7 @@ function newcommentmail($id,$text){
 
 	/* Prepare statement */
 	// comments > 0 AND
-	$sql='SELECT email, MIN(name) AS name FROM comment WHERE identifier=? AND status=1 GROUP BY email';
+	$sql='SELECT email, MIN(name) AS name FROM comment WHERE identifier=? AND status=1 AND email <> \'\' GROUP BY email';
 	$stmt = $db->prepare($sql);
 	if($stmt === false) {
 	  trigger_error('Wrong SQL: ' . $sql . ' Error: ' . $db->error, E_USER_ERROR);
@@ -246,7 +247,7 @@ function newCommentInfoMail($id,$text,$userEmail = null){
 
 	/* Send email to everyone who commented */
 	/* Prepare statement */
-	$sql='SELECT email, MIN(id) AS id, MIN(name) AS name, MIN(title) AS title, MIN(url) AS url FROM comment WHERE identifier=? AND status=1 GROUP BY email';
+	$sql='SELECT email, MIN(id) AS id, MIN(name) AS name, MIN(title) AS title, MIN(url) AS url FROM comment WHERE identifier=? AND status=1 AND email <> \'\' GROUP BY email';
 	$stmt = $db->prepare($sql);
 	if($stmt === false) {
 	  trigger_error('Wrong SQL: ' . $sql . ' Error: ' . $db->error, E_USER_ERROR);
@@ -262,8 +263,8 @@ function newCommentInfoMail($id,$text,$userEmail = null){
 	$tmpName = array();
 	$i=0;
 
-	// Don't mail the uploader about their own comment
-	if ( $user["email"] != $userEmail ) {
+	// Don't mail the uploader about their own comment, or when the uploader's account is deleted
+	if ( $user["email"] != $userEmail && filter_var($user["email"], FILTER_VALIDATE_EMAIL) ) {
 		$tmpCommentEmail[0] = $user["email"];
 		$tmpName[0] = $user["name"];
 		$i=1;

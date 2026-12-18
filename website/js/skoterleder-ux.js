@@ -76,6 +76,7 @@ function loadMyPage(openMarker){
 		<p><br><br></p>\
 		<p class='changePassword linkButtonMid '>Ändra lösenord</p>\
 		<p class='logoutLink linkButtonLong '>Logga ut</p>\
+		<p><a href='radera-konto.html'>Radera mitt konto</a></p>\
 		<p class='result'></p> \
 	</div>\
 	<p class='return-login biglink'><a href='#' class='closeMarkerBox'>Åter till kartan</a></p>\
