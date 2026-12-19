@@ -465,7 +465,7 @@ function expandMarkerListItem(data,index){
 					setTimeout(function() { closeExpandMarker(true); }, 2500);							
 					
 					dataCache[id] = 'undefined';
-					gatrack('send', 'pageview','#marker/'+id+'/saved'); //#changeMarker/17
+					trackPageview('#marker/'+id+'/saved'); //#changeMarker/17
 				}
 			},
 			error: function(data){
@@ -873,75 +873,69 @@ function getUser() {
 	});
 }
 
+var gpxAreaEditor;
+
 function startSaveGPX() {
 	
 	$('.content-box').slideUp(10);
 	$('#grayout').hide(10);	
 	$('.info').hide();
 	if ($('#disqus_thread').length) $('#disqus_thread').remove();
-	
-	map.pm.enableDraw("Polygon", {
-		snappable: true,
-		snapDistance: 20,
-	});
 
-	map.on("pm:drawend", (e) => {
-	  map.pm.enableGlobalEditMode();
-	});
-
-	function getPolygon(layer) {
-		var tmpJson = layer.toGeoJSON();
-		jsonPolygon = tmpJson["geometry"]["coordinates"][0];
-
-		p = "POLYGON((";
-		var vertices = [];
-		
-		for (i=0; i < jsonPolygon.length; i++) {
-			if ( !i == 0 ) p += ",";
-			p += jsonPolygon[i][1]+" ";
-			p += jsonPolygon[i][0];
-		}
-		p += "))";
-
-		selectedPolygon = p;
-		area = calcPolygonArea(jsonPolygon);
-		
-		if ( area > maxArea ) {
-			$(".save").html('För stor yta');
-		} else {
-			$(".save").html('Spara');
-		}
+	if (!gpxAreaEditor) {
+		gpxAreaEditor = new L.AreaEditor(map, {color: '#3388ff', fillColor: '#3388ff'});
+		gpxAreaEditor.on('change', function(e) {
+			if (e.closed) {
+				getPolygon(gpxAreaEditor.getPolygon());
+			} else {
+				area = 0;
+				$(".save").html('Spara');
+			}
+		});
 	}
-	
-	function calcPolygonArea(vertices) {
-		var total = 0;
-
-		for (var i = 0, l = vertices.length; i < l; i++) {
-		  var addX = vertices[i][1];
-		  var addY = vertices[i == vertices.length - 1 ? 0 : i + 1][0];
-		  var subX = vertices[i == vertices.length - 1 ? 0 : i + 1][1];
-		  var subY = vertices[i][0];
-
-		  total += (addX * addY * 0.5);
-		  total -= (subX * subY * 0.5);
-		}
-
-		return Math.abs(total);
-	}
-
-
-	map.on('pm:create', function(e) {
-		var layer = e.layer;
-		getPolygon(layer);
-
-		layer.on('pm:edit', function(e) {
-			getPolygon(e.layer);
-			});
-	});
+	gpxAreaEditor.draw();
 
 	initGPXBox();
 
 	return false;
+}
+
+function getPolygon(layer) {		// saves in global variables selectedPolygon and jsonPolygon
+	var tmpJson = layer.toGeoJSON();
+	jsonPolygon = tmpJson["geometry"]["coordinates"][0];
+
+	var p = "POLYGON((";
+	for (var i = 0; i < jsonPolygon.length; i++) {
+		if (i > 0) p += ",";
+		p += jsonPolygon[i][1] + " ";
+		p += jsonPolygon[i][0];
+	}
+	p += "))";
+
+	selectedPolygon = p;
+	area = calcPolygonArea(jsonPolygon);
+
+	if (area > maxArea) {
+		$(".save").html('För stor yta');
+	} else {
+		$(".save").html('Spara');
+	}
+}
+
+function calcPolygonArea(vertices) {
+	var total = 0;
+
+	for (var i = 0, l = vertices.length; i < l; i++) {
+		var addX = vertices[i][1];
+		var addY = vertices[i == vertices.length - 1 ? 0 : i + 1][0];
+		var subX = vertices[i == vertices.length - 1 ? 0 : i + 1][1];
+		var subY = vertices[i][0];
+
+		total += (addX * addY * 0.5);
+		total -= (subX * subY * 0.5);
+	}
+
+	return Math.abs(total);
 }
 
 function initGPXBox(type){
@@ -952,7 +946,8 @@ function initGPXBox(type){
 		
 	$(div).append(" \
 	<h2>Ladda ner GPX</h2> \
-	<p>Välj område på kartan.</p> \
+	<p>Klicka på kartan för att sätta ut hörnen, och på det första för att stänga ytan.<br>Dra sedan i hörnen för att justera.</p> \
+	<p class='linkButtonLong undo'><a href='#' class='undo'>Ångra</a></p> \
 	<p class='linkButtonLong save'><a href='#' class='save closeMarkerBox' data-action='share'>Spara</a></p> \
 	<p class='linkButtonLong abort'><a href='#' class='abort closeMarkerBox'>Avbryt</a></p> \
 	"
@@ -961,10 +956,16 @@ function initGPXBox(type){
 	$("#shareBox").slideDown();
 	
 	div.on('click', '.save', function() {
-		if ( area > maxArea ) return false;
-		
-		map.pm.disableGlobalEditMode();
+		gpxAreaEditor.finish();
+		if (!gpxAreaEditor.isValid() || area > maxArea) return false;
+		getPolygon(gpxAreaEditor.getPolygon());
+		gpxAreaEditor.stop();
 		saveGPXarea();
+		return false;
+	});
+
+	div.on('click', '.undo', function() {
+		gpxAreaEditor.undo();
 		return false;
 	});
 	
@@ -980,13 +981,8 @@ function clearGPXBox() {
 
 	showInfo("about-download","");
 	
-	map.pm.disableGlobalEditMode();
-	
-	map.eachLayer(function(layer){
-		if (layer._path != null) {
-			layer.remove();
-		}
-	});
+	if (gpxAreaEditor) gpxAreaEditor.stop();
+	if (polygonLayer && map.hasLayer(polygonLayer)) polygonLayer.remove();
 
 }
 

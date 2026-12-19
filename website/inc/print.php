@@ -58,6 +58,6 @@ $printZoomOut = htmlspecialchars($printZoomOut, ENT_QUOTES, 'UTF-8');
 			</div>
 			<img src="<?=$imgUrl1?>" >
 		</div>
-		<script src="../js/analytics.js"></script>
+		<script src="../js/visit.js?v=20261214"></script>
 	</body>
 </html>

@@ -212,7 +212,7 @@ $(document).ready(function() {
 		if(new Date().getTime() > timeout) {
 			timeout = new Date().getTime() + 1*60*1000; //add 15 minutes;
 			// console.log("New time");
-			ga('send', 'pageview',window.location.hash);
+			trackPageview(window.location.hash);
 		}
 		
 		if (zoom > 7) savelocation(latlng);
@@ -534,7 +534,7 @@ $(document).ready(function() {
 			$("." + div).slideDown();
 			newHash("#!info/" + div);
 			document.title = "Skoterleder.org - " + title;
-			ga('send', 'pageview', '#info/' + div);
+			trackPageview('#info/' + div);
 		} else {
 			$("." + div).slideUp(200);
 			newHash("#!info");
@@ -667,7 +667,7 @@ function showInfo(div,extra) {
 		$(this).attr('src',$(this).data('load'));
 	});
 
-	ga('send', 'pageview', window.location.hash);
+	trackPageview(window.location.hash);
 }
 
 function moveInfo() {

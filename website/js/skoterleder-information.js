@@ -19,7 +19,7 @@ $(document).ready(function() {
 });
 
 function showInfo() {
-	gatrack('send', 'pageview');
+	trackPageview();
 	
 	moveInfo();
 	$('#grayout').show(10);
@@ -109,11 +109,3 @@ function moveAlertbox () {
 	});
 }
 
-function gatrack(a,b,c) {
-	try { 
-		ga(a, b, c);
-	}
-	catch (e) {
-		console.log("Track error");
-	}
-}

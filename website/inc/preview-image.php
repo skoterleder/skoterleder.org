@@ -110,7 +110,7 @@ $HTMLlink = htmlspecialchars($HTMLlink, ENT_QUOTES, 'UTF-8');
 				<a href="<?=$imgMapLink?>"><?=$imgMapLink?></a>
 			</p>
 		</div>
-		<script src="../js/analytics.js"></script>
+		<script src="../js/visit.js?v=20261214"></script>
 	</body>
 </html>
 

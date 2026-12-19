@@ -50,6 +50,14 @@ td img  {
 	border-radius: 8px;
 	width: 95%
 }
+
+.centerImg {
+    display: block;
+    margin: 4px;
+	border-radius: 8px;
+	width: 100%;
+}
+
 p {
 	font-size: 1em;
 	text-decoration: none;
@@ -303,6 +311,9 @@ background: transparent;
 	display:block;
 }
 
+.trailinfo {
+	border-radius: 8px;
+}
 
 label {
 	display: block;
@@ -621,6 +632,41 @@ img.floatRight {
     border-radius: 8px;
 }
 
+.twoChoices {
+	float: right;
+	background-color: #e1e1e1;
+	display: flex;
+	border-radius: 8px;
+}
+.twoChoicesItem
+{
+	margin: 5px;
+	padding: 5px;
+}
+.twoChoicesItem:hover {
+	background-color: #eeeeee;
+	border-radius: 8px;
+	cursor: pointer;
+}
+.twoChoicesItem img {
+	margin: 0;
+	margin-left: 5px;
+	vertical-align: middle;
+}
+
+.twoChoicesDivader
+{
+	margin: 0px;
+	padding: 2px;
+    background-color: white;
+}
+.checkmark {
+      display: inline-block;
+
+   }
+
+
+
 /* Tabel i create.html */			
 th {
 	border-bottom:1px solid #888;
@@ -656,6 +702,9 @@ th:last-child {
 .dateSelected {
 	text-decoration: none;
 	padding: 5px;
+}
+.trailinfo h3 {
+	padding-top: 20px;
 }
 
 .leaflet-container {
@@ -771,4 +820,205 @@ th:last-child {
 	background-color: #000;
 	filter: alpha(opacity = 55);
 	opacity:.70;
+}
+
+/* ---- Area editor (js/area-editor.js) ---- */
+.leaflet-container.area-editor-drawing,
+.leaflet-container.area-editor-drawing .leaflet-interactive {
+	cursor: crosshair;
+}
+.area-editor-handle {
+	box-sizing: border-box;
+	border-radius: 50%;
+}
+.area-editor-vertex {
+	width: 14px;
+	height: 14px;
+	margin: -7px 0 0 -7px;
+	background: #fff;
+	border: 2px solid #d38356;
+	cursor: move;
+}
+.area-editor-first.area-editor-closable {
+	background: #4caf50;
+	border-color: #2e7d32;
+	cursor: pointer;
+	transform: scale(1.3);
+}
+.area-editor-mid {
+	width: 10px;
+	height: 10px;
+	margin: -5px 0 0 -5px;
+	background: rgba(255, 255, 255, 0.6);
+	border: 1px solid #d38356;
+	cursor: copy;
+}
+.area-editor-move {
+	width: 26px;
+	height: 26px;
+	margin: -13px 0 0 -13px;
+	border-radius: 4px;
+	background: rgba(255, 255, 255, 0.85) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23555' d='M12 2l3 3h-2v6h6V9l3 3-3 3v-2h-6v6h2l-3 3-3-3h2v-6H5v2l-3-3 3-3v2h6V5H9z'/%3E%3C/svg%3E") center / 20px no-repeat;
+	border: 1px solid #888;
+	cursor: move;
+}
+/* Bigger handles for fingers */
+@media (pointer: coarse) {
+	.area-editor-vertex { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+	.area-editor-mid { width: 18px; height: 18px; margin: -9px 0 0 -9px; }
+	.area-editor-move { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
+}
+
+/* ---- Trail areas (js/trailarea.js, trailarea.php) ---- */
+.trailareaBox {
+	max-width: 300px;
+	font-family: Helvetica, Arial, sans-serif;
+}
+.trailareaBox h3 {
+	margin: 0 0 6px;
+}
+.trailareaBox .inputbutton {
+	margin-bottom: 4px;
+}
+.trailareaForm input[type=text], .trailareaForm textarea, .trailarea-claim input[type=text],
+.trailarea-claim input[type=email], .trailarea-claim select, .trailarea-claim textarea, .taComment {
+	width: 95%;
+	padding: 3px;
+	box-sizing: border-box;
+}
+.trailareaPreview {
+	background: aliceblue;
+	padding: 10px;
+	border-radius: 10px;
+}
+table.trailareaTable, table.historyTable {
+	width: 100%;
+	font-family: helvetica, arial, sans-serif;
+	border-collapse: collapse;
+}
+table.trailareaTable th, table.historyTable th {
+	text-align: left;
+}
+table.trailareaTable td, table.historyTable td {
+	padding: 2px 6px 2px 0;
+	vertical-align: top;
+}
+.verifiedIcon {
+	color: #2e7d32;
+}
+.trailarea-state {
+	padding: 6px 10px;
+	border-radius: 6px;
+}
+.trailarea-state.verified {
+	background: #e3f4e1;
+}
+.trailarea-state.open {
+	background: #f4f1e3;
+}
+.trailarea-state.locked {
+	background: #f9e0dd;
+}
+.trailarea-actions .biglink {
+	margin-bottom: 6px;
+}
+table.historyTable tr.historyRow {
+	cursor: pointer;
+}
+table.historyTable tr.historyRow:hover {
+	background: #f3f3f3;
+}
+table.historyTable tr.historyDetail td {
+	background: #f7f9fb;
+	padding: 6px 10px;
+}
+table.historyTable tr.historyDetail p {
+	margin: 0 0 8px;
+}
+table.historyTable tr.historyDetail p.versionNote {
+	margin-top: 14px;
+}
+
+/* Banner at the top of the map about the trail area layer, and the area button at the bottom.
+   js/trailarea.js sets left and max-width so they fit between the map controls. */
+.trailareaIntro, .trailareaButton {
+	position: absolute;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 800;
+	box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	border: 1px solid rgba(0, 0, 0, 0.2);
+	border-radius: 18px;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+	font: 14px/1.3 Helvetica, Arial, sans-serif;
+	color: #333;
+	text-align: center;
+}
+.trailareaIntro {
+	top: 12px;
+	display: flex;
+	align-items: center;
+}
+.trailareaIntroText {
+	padding: 7px 4px 7px 14px;
+	cursor: pointer;
+}
+.trailareaIntroText:hover {
+	text-decoration: underline;
+}
+.trailareaIntroClose {
+	padding: 4px 12px 6px 8px;
+	font-size: 20px;
+	line-height: 1;
+	cursor: pointer;
+	color: #666;
+}
+.trailareaButton {
+	bottom: 28px;
+	padding: 9px 20px;
+	font-size: 17px;
+	text-decoration: none;
+}
+.trailareaButton:hover {
+	background: rgba(255, 255, 255, 0.95);
+	color: #000;
+}
+.trailarea-warning {
+	padding: 6px 10px;
+	border-radius: 6px;
+	background: #fff4d6;
+	font-size: 0.9em;
+}
+.trailareaNote {
+	font-size: 0.85em;
+	margin-top: 4px;
+}
+.trailareaPopupItem + .trailareaPopupItem {
+	border-top: 1px solid #ddd;
+	margin-top: 6px;
+	padding-top: 6px;
+}
+.leaflet-tooltip.trailareaOtherName {
+	background: rgba(255, 255, 255, 0.75);
+	border: none;
+	box-shadow: none;
+	color: #3b4760;
+	font-size: 12px;
+	padding: 1px 5px;
+}
+.leaflet-tooltip.trailareaOtherName::before {
+	display: none;
+}
+.trailareaForm .feeChoice {
+	display: block;
+	margin: 2px 0;
+	cursor: pointer;
+}
+.trailarea-fee {
+	font-weight: bold;
+}
+.trailarea-fee.fee-unknown {
+	font-weight: normal;
+	color: #666;
 }

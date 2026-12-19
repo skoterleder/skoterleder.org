@@ -76,8 +76,6 @@ $(document).ready(function() {
 	moveAlertbox();
 	getUser();
 	
-	map.pm.setLang("sv");
-	
 	var moreInfoButton = L.Control.extend({
 		options: {
 				position: 'topright'
@@ -278,8 +276,9 @@ $(document).ready(function() {
 				//'Bing Maps':bingLayer,
 				'Open Street Map':osm, 
 				'Google Road':ggl, 'Google Satelit':ggh, 'Google Terräng':ggt},
-				{'Visa skoterleder':overl, 'Visa information':info }
+				{'Visa skoterleder':overl, 'Visa information':info, 'Visa ledområden':TrailArea.overlay }
 			);
+	TrailArea.init(layersControl);
 
 	map.addControl(new moreInfoButton()); 
 	map.addControl(new addMarkerControllButton());
@@ -464,7 +463,7 @@ $(document).ready(function() {
 		}, 200);
 
 		updateMapHash();
-		gatrack('send', 'pageview','baselayerchange/'+baseLayer);
+		trackPageview('baselayerchange/'+baseLayer);
 	});
 
 	function updateMapHash(){
@@ -480,7 +479,7 @@ $(document).ready(function() {
 		if(new Date().getTime() > timeout) {
 			timeout = new Date().getTime() + 1*60*1000; //add 15 minutes;
 			// console.log("New time");
-			gatrack('send', 'pageview',window.location.hash);
+			trackPageview(window.location.hash);
 		}
 		if (zoom > 7) savelocation(latlng);
 	}
@@ -545,7 +544,7 @@ $(document).ready(function() {
 		var created = jQuery.timeago(showtime);			
 		
 		document.title = "Skoterleder.org - " + title;
-		gatrack('send', 'pageview',window.location.hash);
+		trackPageview(window.location.hash);
 		
 		var container = $('<div />');
 		
@@ -659,7 +658,7 @@ $(document).ready(function() {
 		
 		newHash("#!marker/"+ id + "/show","new");
 		document.title = "Skoterleder.org - " + data.title;
-		gatrack('send', 'pageview',window.location.hash);
+		trackPageview(window.location.hash);
 
 		$("#showMarkerBox").empty();
 		$('#showMarkerBox').css('overflow','auto');
@@ -829,7 +828,7 @@ $(document).ready(function() {
 		$("#showMarkerBox").empty();
 		$("<p>").text("Laddar...").appendTo("#showMarkerBox");
 		
-		gatrack('send', 'pageview','#changeMarker/'+id);
+		trackPageview('#changeMarker/'+id);
 		
 		$.getJSON('inc/getmarker.php?id='+id, function(data) { 
 
@@ -969,7 +968,7 @@ $(document).ready(function() {
 							hidebox('#showMarkerBox'); // or hashControll();
 							loadmarkers();
 							dataCache[id] = 'undefined';
-							gatrack('send', 'pageview','#marker/'+id+'/saved'); //#changeMarker/17
+							trackPageview('#marker/'+id+'/saved'); //#changeMarker/17
 						}
 					},
 					error: function(data){
@@ -1083,7 +1082,7 @@ $(document).ready(function() {
 
 		container.on('click', '.okLink', function() {
 			showbox('#newMarkerBox');
-			gatrack('send', 'pageview','#newmarker');
+			trackPageview('#newmarker');
 		});
 		container.on('click', '.cancelLink', function() {
 			map.removeLayer(addMarker);
@@ -1722,6 +1721,9 @@ $(document).ready(function() {
 		if (hashValues[0] === "info" || hashValues[0] === "!info") {
 			showInfo(hashValues[1],hashValues[2]);
 		}
+		if (hashValues[0] === "trailarea" || hashValues[0] === "!trailarea") {
+			TrailArea.route(hashValues);
+		}
 		if (hashValues[0] === "!mypage" || hashValues[0] === "!login") {
 			setTimeout(function() {	
 				showUserPage(hashValues[1]+"/"+hashValues[2]);
@@ -1817,7 +1819,7 @@ $(document).ready(function() {
 			$("." + div).slideDown();
 			newHash("#!info/" + div);
 			document.title = "Skoterleder.org - " + title;
-			gatrack('send', 'pageview', '#info/' + div);
+			trackPageview('#info/' + div);
 		} else {
 			$("." + div).slideUp(200);
 			newHash("#!info");
@@ -1839,15 +1841,15 @@ $(document).ready(function() {
 	
 	$('#showNewMarkes').click(function() {
 		loadmarkers("new");
-		gatrack('send', 'pageview','#New-markers');
+		trackPageview('#New-markers');
 	});
 	$('#removeAllMarkers').click(function() {
 		map.removeLayer(markers);
-		gatrack('send', 'pageview','#Remove-markers');
+		trackPageview('#Remove-markers');
 	});
 	$('#showAllMarkers').click(function() {
 		loadmarkers();
-		gatrack('send', 'pageview','#All-markers');
+		trackPageview('#All-markers');
 	});
 	 
 	$(".queryLink").click( function() {
@@ -1902,17 +1904,28 @@ function getVersion(){
 			version = json.version;	
 			expires = json.expires;
 			if (!version) version = newVersion;
-			if (version > oldVersion) newVersionFlag = true;
+			if (oldVersion !== undefined && compareVersions(version, oldVersion) > 0) newVersionFlag = true;
 			lastVersionCheckTime = new Date().getTime();
 			checkForReload();
 		});
 	}
 }
+// Compares versions part by part, so "4.10" is newer than "4.2". Write the version as a string in
+// js/version.json ("4.10"); a JSON number 4.10 would be read as 4.1. Returns >0 if a is newer.
+function compareVersions(a, b) {
+	var pa = String(a).split('.'), pb = String(b).split('.');
+	for (var i = 0; i < Math.max(pa.length, pb.length); i++) {
+		var diff = (parseInt(pa[i], 10) || 0) - (parseInt(pb[i], 10) || 0);
+		if (diff !== 0) return diff;
+	}
+	return 0;
+}
+
 function checkForReload(){
 	if (newVersionFlag) {
 		if ((lastActiveTime + 10*60*1000) < new Date().getTime()) {
 			// If user inactive for the last 10 min, reload page
-			gatrack('send', 'pageview',"auto-reload/"+window.location.hash);
+			trackPageview("auto-reload/"+window.location.hash);
 			setTimeout(function() {	
 				window.location.reload();
 			}, 500);  //0.5 sec delay to make time for analytics
@@ -1922,7 +1935,7 @@ function checkForReload(){
 			// When expire time passed, displays message: 
 			showAlert("Sidan uppdaterad, vänligen ladda om sidan.");
 			reloadFlag = true;
-			gatrack('send', 'pageview',"reload/"+window.location.hash);
+			trackPageview("reload/"+window.location.hash);
 			return;
 		}
 	}
@@ -1991,6 +2004,8 @@ function showInfo(div,extra) {
 	}
 
 	updateGPXareaTbl();
+	// Refresh the nearest trail areas for the current map position, also when the section was left open
+	if (div === 'about-trail-areas' || $('.about-trail-areas').css('display') !== 'none') TrailArea.list();
 
 	document.title = title
 	$(".dynamic-text").empty();
@@ -2018,7 +2033,7 @@ function showInfo(div,extra) {
 	var showVersion = "<p class='version gray'>Version: "+version+reloadPage+"</p>";
 	$(showVersion).appendTo('.info');
 
-	gatrack('send', 'pageview', window.location.hash);
+	trackPageview(window.location.hash);
 }
 
 function moveInfo() {
@@ -2137,13 +2152,5 @@ function savelocation(latlng){
 		$.ajax({url: "inc/savelocation.php?uid="+uid+"&lat="+lat+"&lng="+lng});
 		olat = lat;
 		olng = lng;
-	}
-}
-function gatrack(a,b,c) {
-	try { 
-		ga(a, b, c);
-	}
-	catch (e) {
-		console.log("Track error");
 	}
 }

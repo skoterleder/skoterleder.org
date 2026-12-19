@@ -46,7 +46,8 @@ function getAccessToken(string $tokenUrl, string $clientId, string $clientSecret
         CURLOPT_HTTPAUTH => CURLAUTH_BASIC,
         CURLOPT_USERPWD => $clientId . ':' . $clientSecret,
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 10
+        CURLOPT_TIMEOUT => 10,
+		CURLOPT_FOLLOWLOCATION  => true
     ]);
     $resp = curl_exec($ch);
     $http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -89,6 +90,7 @@ curl_setopt_array($ch, [
     CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $accessToken],
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_FOLLOWLOCATION => true,
+	CURLOPT_UNRESTRICTED_AUTH  => true,
     CURLOPT_TIMEOUT => 10
 ]);
 $tileData = curl_exec($ch);
@@ -98,14 +100,15 @@ $curlErr = curl_error($ch);
 curl_close($ch);
 
 if ($tileData === false || $http >= 400) {
-    http_response_code($http ?: 502);
+	header('X-Error: 1');
+	http_response_code($http ?: 502);
     header('Content-Type: text/plain; charset=utf-8');
-    echo "WMTS fetch failed ($http): $curlErr";
+    echo "WMTS fetch failed (" . ($http ?: 0) . "): " . ($curlErr ?: 'unknown error');
     exit;
 }
 
 header('Content-Type: ' . $contentType);
-header('Cache-Control: public, max-age=86400, s-maxage=86400'); // 1 dag
+header('Cache-Control: public, max-age=345600, s-maxage=345600'); // 4 dag
 header('X-Content-Type-Options: nosniff');
 
 // Skicka vidare bilden
