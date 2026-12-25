@@ -58,8 +58,9 @@ function badge(text, kind) {
 }
 
 // Where a comment belongs, from its identifier: "123" = marker, "123-track" = GPX track, otherwise an info page
-function commentTarget(identifier) {
+function commentTarget(identifier, url) {
 	const id = String(identifier || '');
+	if (url && url.includes('/gpx/#!info/')) return { label: 'GPX-info: ' + id, href: '/gpx/#!info/' + encodeURIComponent(id) };
 	if (/^\d+$/.test(id)) return { label: 'Markör ' + id, href: '/#!marker/' + id + '/show' };
 	const track = id.match(/^(\d+)-track$/);
 	if (track) return { label: 'GPX-spår ' + track[1], href: '/gpx/#!track/' + track[1] };
@@ -122,7 +123,7 @@ const renderers = {
 	},
 	comments: {
 		summary: (r) => {
-			const target = commentTarget(r.identifier);
+			const target = commentTarget(r.identifier, r.url);
 			return [
 				el('span', { class: 'id' }, '#' + r.id),
 				el('strong', {}, r.name || '(anonym)'),
@@ -132,7 +133,7 @@ const renderers = {
 			];
 		},
 		details: (r, list) => {
-			const target = commentTarget(r.identifier);
+			const target = commentTarget(r.identifier, r.url);
 			return [
 				el('p', { class: 'full' }, r.comment || ''),
 				r.flagmessage && el('p', { class: 'flagmsg' }, 'Anledning till flaggning: ', r.flagmessage),
@@ -336,6 +337,8 @@ class List {
 		this.kind = root.dataset.do;
 		this.filter = root.dataset.filter || '';
 		this.fixed = root.dataset.fixed === '1';
+		this.shared = root.dataset.shared === '1'; // search and filter come from the section's own bar
+		this.cat = root.dataset.cat || '';
 		this.q = '';
 		this.sort = '';
 		this.rows = [];
@@ -349,7 +352,7 @@ class List {
 		head.append(this.count);
 		this.root.append(head);
 
-		if (!this.fixed) {
+		if (!this.fixed && !this.shared) {
 			const bar = el('div', { class: 'filters' });
 			this.search = el('input', { type: 'search', placeholder: 'Sök… (flera alternativ med |, id-nummer för en markör)' });
 			let timer;
@@ -405,7 +408,7 @@ class List {
 	}
 
 	params(offset, limit) {
-		return { do: this.kind, filter: this.filter, sort: this.sort, q: this.q, offset, limit };
+		return { do: this.kind, cat: this.cat, filter: this.filter, sort: this.sort, q: this.q, offset, limit };
 	}
 
 	async load() {
@@ -480,9 +483,6 @@ async function loadOverview() {
 	document.getElementById('kpis').replaceChildren(...tiles.map(([label, value, alert]) =>
 		el('div', { class: 'tile' + (alert ? ' alert' : '') }, el('div', { class: 'value' }, value === null ? '–' : value.toLocaleString('sv-SE')), el('div', { class: 'label' }, label))));
 
-	document.getElementById('topviewed').replaceChildren(...data.topViewed.map((m) =>
-		el('li', {}, el('a', { href: '/#!marker/' + m.id + '/show', target: '_blank', rel: 'noopener' }, m.title || '#' + m.id),
-			el('span', { class: 'meta' }, ' ' + Number(m.count).toLocaleString('sv-SE') + ' visningar'))));
 }
 
 const PERIOD_TITLES = { day: 'Besökare per dag, 30 dagar', week: 'Besökare per vecka, 26 veckor', month: 'Besökare per månad, 24 månader' };
@@ -515,22 +515,9 @@ async function loadVisits(period) {
 			el('td', {}, r.visitors.toLocaleString('sv-SE')),
 			el('td', {}, r.views.toLocaleString('sv-SE')),
 			el('td', {}, r.mobile + ' %'))));
-
-	const sources = document.getElementById('sources');
-	if (data.sources === null) {
-		sources.replaceChildren(el('li', { class: 'empty' }, 'Kör sql/2026-12-14-visit-source.sql för att se detta.'));
-	} else {
-		const sum = data.sources.reduce((a, r) => a + Number(r.visits), 0) || 1;
-		sources.replaceChildren(...data.sources.map((r) =>
-			el('li', {}, r.source, el('span', { class: 'meta' }, ' ' + Number(r.visits).toLocaleString('sv-SE') + ' (' + Math.round(100 * r.visits / sum) + ' %)'))));
-		if (!data.sources.length) sources.append(el('li', { class: 'empty' }, 'Inget räknat än.'));
-	}
-
-	document.getElementById('toppages').replaceChildren(...data.pages.map((p) =>
-		el('li', {}, p.path, el('span', { class: 'meta' }, ' ' + Number(p.views).toLocaleString('sv-SE')))));
 }
 
-const LAYER_COLORS = { tiles: '#3a6ea5', overlay: '#d9822b', info: '#2e9e5b' };
+const LAYER_COLORS = { tiles: '#3a6ea5', overlay: '#d9822b', info: '#2e9e5b', topo: '#8e5ad1' };
 const EXTRA_COLORS = ['#8e5ad1', '#c0392b', '#16a2b8', '#7f8c8d'];
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -628,6 +615,82 @@ async function loadTiles() {
 		? `Loggen summeras var 10:e minut, senast ${String(k.updated).slice(0, 16)}. De senaste minuterna syns efter nästa körning.`
 		: '';
 }
+
+// Shared search and filter bar for the three comment lists
+(function () {
+	const bar = document.getElementById('commentbar');
+	const commentLists = () => lists.filter((l) => l.shared);
+	const input = bar.querySelector('input');
+	let timer;
+	input.addEventListener('input', () => {
+		clearTimeout(timer);
+		timer = setTimeout(() => commentLists().forEach((l) => { l.q = input.value.trim(); l.load(); }), 300);
+	});
+	bar.addEventListener('click', (event) => {
+		const button = event.target.closest('button');
+		if (!button) return;
+		bar.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
+		button.classList.add('active');
+		commentLists().forEach((l) => { l.filter = button.dataset.filter; l.load(); });
+	});
+})();
+
+// Top lists with their own period: today, 7 days, 30 days. Shows 10 rows, then all.
+const TOP_FIRST = 10;
+class TopList {
+	constructor(root) {
+		this.root = root;
+		this.kind = root.dataset.kind;
+		this.days = 7;
+		this.open = false;
+		this.periods = el('div', { class: 'filters small' }, [[1, 'Idag'], [7, '7 dagar'], [30, '30 dagar']].map(([days, label]) =>
+			el('button', { class: days === this.days ? 'active' : '', 'data-days': days, onclick: (event) => {
+				this.periods.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
+				event.target.classList.add('active');
+				this.days = days;
+				this.load();
+			} }, label)));
+		this.list = el('ol');
+		this.more = el('div', { class: 'more' });
+		root.append(el('h3', {}, root.dataset.title), this.periods, this.list, this.more);
+		this.load();
+	}
+
+	async load() {
+		try {
+			const data = await apiGet({ do: 'top', kind: this.kind, days: this.days });
+			this.rows = data.rows;
+		} catch (err) {
+			this.list.replaceChildren(el('li', { class: 'empty' }, err.message));
+			this.more.replaceChildren();
+			return;
+		}
+		this.render();
+	}
+
+	render() {
+		const sum = this.rows.reduce((a, r) => a + Number(r.n), 0) || 1;
+		const shown = this.open ? this.rows : this.rows.slice(0, TOP_FIRST);
+		this.list.replaceChildren(...shown.map((r) => {
+			const label = this.kind === 'markers'
+				? el('a', { href: '/#!marker/' + r.id + '/show', target: '_blank', rel: 'noopener' }, r.name)
+				: r.name;
+			const share = this.kind === 'sources' ? ' (' + Math.round((100 * r.n) / sum) + ' %)' : '';
+			return el('li', {}, label, el('span', { class: 'meta' }, ' ' + Number(r.n).toLocaleString('sv-SE') + share));
+		}));
+		if (!this.rows.length) {
+			this.list.append(el('li', { class: 'empty' }, this.kind === 'markers'
+				? 'Inga markörvisningar räknade för perioden. Visningar per markör räknas från 19 december 2026.'
+				: 'Inget räknat för perioden.'));
+		}
+		this.more.replaceChildren();
+		if (this.rows.length > TOP_FIRST) {
+			this.more.append(el('button', { class: 'link', onclick: () => { this.open = !this.open; this.render(); } },
+				this.open ? 'Visa färre' : `Visa alla (${this.rows.length})`));
+		}
+	}
+}
+document.querySelectorAll('.toplist').forEach((root) => new TopList(root));
 
 let locMap, locLayer;
 async function loadLocations(days) {

@@ -9,27 +9,9 @@ $(document).ready(function() {
 	$('.content-box').slideDown(500);
 
 	var mapDiv = $("#map");
-	map = new L.Map('map', {
-		zoomControl: true,
-		scrollWheelZoom: false,
-		doubleClickZoom: true,
-		touchZoom: true
-	});
+	if (mapDiv.length) initMap(mapDiv);
 
-	new L.tileLayer('https://tiles.skoterleder.org/tiles/{z}/{x}/{y}.png', {
-		maxZoom: 16,
-		maxNativeZoom: 14,
-		attribution: '&copy; <a href="http://openstreetmap.org">OpenStreetMap</a> bidragsgivare, Imagery &copy; <a href="http://skoterleder.org">Skoterleder.org</a>, <a href="http://creativecommons.org/licenses/by-sa/2.0/">CC-BY-SA</a>'
-	}).addTo(map);
-
-	var latlngs = mapDiv.data("polygon");
-	if (latlngs && latlngs.length) {
-		areaLayer = L.polygon(latlngs, {fillOpacity: 0.2, color: '#d38356', fillColor: '#dfd743'}).addTo(map);
-		map.fitBounds(areaLayer.getBounds());
-	} else {
-		areaLayer = L.marker([mapDiv.data("lat"), mapDiv.data("lng")]).addTo(map);
-		map.setView([mapDiv.data("lat"), mapDiv.data("lng")], 9);
-	}
+	initMarkerList();
 
 	$('.returnLink').click(function() {
 		returnToMap();
@@ -255,10 +237,127 @@ function restoreVersion(v, result) {
 	});
 }
 
+// The map on trail area, marker and kommun pages
+function initMap(mapDiv) {
+	map = new L.Map('map', {
+		zoomControl: true,
+		scrollWheelZoom: false,
+		doubleClickZoom: true,
+		touchZoom: true
+	});
+
+	new L.tileLayer('https://tiles.skoterleder.org/tiles/{z}/{x}/{y}.png', {
+		maxZoom: 16,
+		maxNativeZoom: 14,
+		attribution: '&copy; <a href="http://openstreetmap.org">OpenStreetMap</a> bidragsgivare, Imagery &copy; <a href="http://skoterleder.org">Skoterleder.org</a>, <a href="http://creativecommons.org/licenses/by-sa/2.0/">CC-BY-SA</a>'
+	}).addTo(map);
+
+	var latlngs = mapDiv.data("polygon");
+	if (latlngs && latlngs.length) {
+		// data-outline: only the border, as for a kommun (kommun.php), with its trail areas (data-areas) inside
+		var style = mapDiv.data("outline") ? {fill: false, weight: 4, color: '#b32632'} : {fillOpacity: 0.2, color: '#d38356', fillColor: '#dfd743'};
+		areaLayer = L.polygon(latlngs, style).addTo(map);
+		map.fitBounds(areaLayer.getBounds());
+		$.each(mapDiv.data("areas") || [], function(i, a) {
+			if (!a.polygon) return;
+			L.polygon(a.polygon, {fillOpacity: 0.2, weight: 2, color: '#d38356', fillColor: '#dfd743'})
+				.bindPopup('<a href="' + esc(a.url) + '"><b>' + esc(a.name) + '</b></a>').addTo(map);
+		});
+	} else {
+		// A point: the area's centre, or a marker on marker.php (data-icon, data-zoom)
+		var options = {};
+		if (mapDiv.data("icon")) {
+			options.icon = L.icon({iconUrl: mapDiv.data("icon"), iconSize: [20, 20], iconAnchor: [10, 10]});
+		}
+		areaLayer = L.marker([mapDiv.data("lat"), mapDiv.data("lng")], options).addTo(map);
+		map.setView([mapDiv.data("lat"), mapDiv.data("lng")], mapDiv.data("zoom") || 9);
+	}
+
+	// Markers inside the area, shown on the map when the visitor ticks the box
+	var markerLayer = null;
+	$('.showMarkers').prop('checked', false).change(function() {
+		if (!markerLayer) {
+			markerLayer = L.layerGroup();
+			$.each(mapDiv.data('markers') || [], function(i, m) {
+				var icon = L.icon({iconUrl: m.icon, iconSize: [20, 20], iconAnchor: [10, 10], popupAnchor: [0, -10]});
+				var html = '<a href="/marker/?id=' + m.id + '"><b>' + esc(m.title) + '</b></a>';
+				if (m.summary) html += '<br>' + esc(m.summary);
+				L.marker([m.lat, m.lng], {icon: icon, title: m.title}).bindPopup(html).addTo(markerLayer);
+			});
+		}
+		if (this.checked) {
+			markerLayer.addTo(map);
+		} else {
+			map.removeLayer(markerLayer);
+		}
+	});
+}
+
+// Marker list (taMarkerList in inc/trailarea-lib.php): the first few are shown, "Visa fler" shows more,
+// and the list can be sorted by date (newest first), name or type (newest first within a type).
+function initMarkerList() {
+	var list = $('ul.trailarea-markers');
+	if (!list.length) return;
+	var step = parseInt(list.data('first'), 10) || 10;
+	var shown = step;
+	var more = $('.showMoreMarkers');
+
+	function update() {
+		var items = list.children('li:not(.typeHeading)');
+		items.each(function(i) { $(this).toggleClass('hidden', i >= shown); });
+		// A type heading is shown when the first item of its type is
+		list.children('li.typeHeading').each(function() {
+			$(this).toggleClass('hidden', $(this).next('li').hasClass('hidden'));
+		});
+		var left = items.length - shown;
+		more.text('Visa fler (' + left + ' till)').parent().toggle(left > 0);
+	}
+
+	function byDate(a, b) {
+		return String($(b).data('changed')).localeCompare(String($(a).data('changed')));
+	}
+	var compare = {
+		date: byDate,
+		name: function(a, b) {
+			return String($(a).data('name')).localeCompare(String($(b).data('name')), 'sv');
+		},
+		type: function(a, b) {
+			return ($(a).data('type') - $(b).data('type')) || byDate(a, b);
+		}
+	};
+
+	$('.markerSort a').click(function() {
+		var sort = $(this).data('sort');
+		$('.markerSort a').removeClass('selected');
+		$(this).addClass('selected');
+		list.children('li.typeHeading').remove();
+		var items = list.children('li').get().sort(compare[sort]);
+		var lastType = null;
+		$.each(items, function(i, item) {
+			if (sort === 'type' && $(item).data('type') !== lastType) {
+				lastType = $(item).data('type');
+				$('<li class="typeHeading">').append(
+					$('<img alt="" width="20" height="20">').attr('src', '/images/icons/' + $(item).data('icon')),
+					$('<span>').text(' ' + $(item).data('typename'))
+				).appendTo(list);
+			}
+			list.append(item);
+		});
+		update();
+		return false;
+	});
+
+	more.click(function() {
+		shown += step;
+		update();
+		return false;
+	});
+}
+
 function returnToMap() {
 	var lat = $("#map").data("lat");
 	var lng = $("#map").data("lng");
-	var mapUrl = "/#!map/9/" + lat + "/" + lng;
+	var mapUrl = lat ? "/#!map/9/" + lat + "/" + lng : "/";
 	var fromMap = false;
 	try {
 		fromMap = new URL(document.referrer).host === window.location.host;

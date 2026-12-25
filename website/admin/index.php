@@ -56,20 +56,15 @@ if (!adminIsModerator($auth)) {
 			<button data-period="week">Per vecka</button>
 			<button data-period="month">Per månad</button>
 		</div>
-		<div class="row">
-			<div class="card grow">
-				<h3 id="visittitle">Besökare per dag</h3>
-				<div id="visitbars" class="bars"></div>
-				<table id="visittable" class="stats"></table>
-			</div>
-			<div class="card">
-				<h3>Varifrån besökarna kommer, 30 dagar</h3>
-				<ol id="sources"></ol>
-				<h3>Mest visade sidor, 30 dagar</h3>
-				<ol id="toppages"></ol>
-				<h3>Mest visade markörer</h3>
-				<ol id="topviewed"></ol>
-			</div>
+		<div class="card">
+			<h3 id="visittitle">Besökare per dag</h3>
+			<div id="visitbars" class="bars"></div>
+			<table id="visittable" class="stats"></table>
+		</div>
+		<div class="grid3">
+			<div class="card toplist" data-kind="sources" data-title="Varifrån besökarna kommer"></div>
+			<div class="card toplist" data-kind="pages" data-title="Mest visade sidor"></div>
+			<div class="card toplist" data-kind="markers" data-title="Mest visade markörer"></div>
 		</div>
 		<p class="hint">Räknas på servern utan kakor: en besökare är en anonym kod av IP och webbläsare som byts varje månad.</p>
 	</section>
@@ -91,8 +86,18 @@ if (!adminIsModerator($auth)) {
 
 	<section id="kommentarer">
 		<h2>Kommentarer</h2>
-		<div class="list" data-do="comments" data-filter="active" data-title="Kommentarer"
-			data-filters="active:Synliga,flagged:Flaggade,removed:Borttagna,all:Alla"></div>
+		<div class="filters" id="commentbar">
+			<input type="search" placeholder="Sök i alla kommentarer… (flera alternativ med |)">
+			<button data-filter="active" class="active">Synliga</button>
+			<button data-filter="flagged">Flaggade</button>
+			<button data-filter="removed">Borttagna</button>
+			<button data-filter="all">Alla</button>
+		</div>
+		<div class="grid3">
+			<div class="list" data-do="comments" data-cat="info" data-filter="active" data-title="Info och nyheter" data-shared="1"></div>
+			<div class="list" data-do="comments" data-cat="marker" data-filter="active" data-title="Markörer" data-shared="1"></div>
+			<div class="list" data-do="comments" data-cat="track" data-filter="active" data-title="GPX-spår" data-shared="1"></div>
+		</div>
 	</section>
 
 	<section id="gpx">

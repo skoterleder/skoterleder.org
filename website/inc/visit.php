@@ -17,7 +17,13 @@ function visitPath(string $page, string $path): string {
 	$page = preg_replace('~[^a-z0-9/._-]~i', '', $page);
 	if ($page === '' || $page === '/index.html') $page = '/';
 	$path = ltrim(rawurldecode($path), '#!');
-	$path = preg_replace('~-?\d+(\.\d+)?~', '*', $path);
+	// Keep the id of a marker or GPX track (views per marker), replace other numbers such as coordinates
+	$keep = '';
+	if (preg_match('~^(marker|track)/\d+~', $path, $m)) {
+		$keep = $m[0];
+		$path = substr($path, strlen($keep));
+	}
+	$path = $keep . preg_replace('~-?\d+(\.\d+)?~', '*', $path);
 	$path = preg_replace('~[^\p{L}\p{N}/._*-]~u', '', $path);
 	$full = $path === '' ? $page : $page . '#' . $path;
 	return mb_substr($full, 0, 120);

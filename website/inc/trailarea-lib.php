@@ -152,6 +152,77 @@ function taPolygonLatLngs(?string $geojson): ?array {
 	return array_map(fn($c) => [round((float)$c[1], 6), round((float)$c[0], 6)], $ring);
 }
 
+// Marker types and their icons, as in js/skoterleder.js
+const TA_MARKER_TYPES = [
+	1 => ['snowmobile-green.png', 'Information om skoterled'],
+	2 => ['information.png', 'Allmän information'],
+	3 => ['treedown.png', 'Blockerad skoterled'],
+	4 => ['caution.png', 'Varning, fara!'],
+	5 => ['fixmap.png', 'Rapportera kartfel'],
+	6 => ['parking.png', 'Skoterparkering'],
+	7 => ['coffee.png', 'Servering för skoteråkare'],
+	500 => ['fuel.png', 'Bensinstation tillgänglig med skoter'],
+	501 => ['shelter.png', 'Vindskydd eller liknande'],
+	502 => ['wildernesshut.png', 'Stuga tillgänglig med skoter'],
+];
+const TA_MARKER_LIMIT = 100;
+
+// Visible markers inside an area's polygon, newest first. Both the polygon and POINT(lng, lat) are SRID 0
+// with x = longitude, so the lat/lng columns are used instead of marker.point, which older markers lack.
+// $polygon is [[lat, lng], ...] from taPolygonLatLngs; its bounding box cuts down the rows to test.
+function taMarkersInArea(PDO $pdo, int $areaId, ?array $polygon): array {
+	if (!$polygon) return [];
+	$lats = array_column($polygon, 0);
+	$lngs = array_column($polygon, 1);
+	$stmt = $pdo->prepare('SELECT m.id, m.title, m.description, m.type, m.lat, m.lng, IFNULL(m.updatetime, m.createtime) AS changed
+		FROM marker m JOIN trail_areas t ON t.id = ?
+		WHERE m.status = 1 AND m.lat BETWEEN ? AND ? AND m.lng BETWEEN ? AND ?
+			AND ST_Contains(t.polygon, POINT(m.lng, m.lat))
+		ORDER BY changed DESC LIMIT ' . TA_MARKER_LIMIT);
+	$stmt->execute([$areaId, min($lats), max($lats), min($lngs), max($lngs)]);
+	return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+// Marker list for trail area and kommun pages. $markers come with 'icon' (from TA_MARKER_TYPES), 'name' and 'summary'.
+// Every marker is in the HTML, so search engines see them all; js/trail.js shows the first $first,
+// adds "Visa fler" and sorts by date, name or type. $first = 0 shows all (kommun pages, for search engines).
+const TA_LIST_FIRST = 10;
+
+function taMarkerList(array $markers, int $first = TA_LIST_FIRST): string {
+	if ($first <= 0) $first = count($markers);
+	$typeOrder = array_flip(array_keys(TA_MARKER_TYPES));
+	$html = '<p class="markerSort">Sortera: <a href="#" data-sort="date" class="selected">Senast ändrad</a>'
+		. ' <a href="#" data-sort="name">Namn</a> <a href="#" data-sort="type">Typ</a></p>' . "\n";
+	$html .= '<ul class="trailarea-markers" data-first="' . $first . '">' . "\n";
+	foreach ($markers as $i => $m) {
+		$type = (int)$m['type'];
+		$html .= '<li data-name="' . taEsc(mb_strtolower($m['name'])) . '" data-type="' . ($typeOrder[$type] ?? 999)
+			. '" data-typename="' . taEsc($m['icon'][1]) . '" data-icon="' . taEsc($m['icon'][0]) . '" data-changed="' . taEsc($m['changed']) . '"'
+			. ($i >= $first ? ' class="hidden"' : '') . '>'
+			. '<img src="/images/icons/' . taEsc($m['icon'][0]) . '" alt="" title="' . taEsc($m['icon'][1]) . '" width="20" height="20"> '
+			. '<a href="/marker/?id=' . (int)$m['id'] . '">' . taEsc($m['name']) . '</a> '
+			. '<span class="gray">' . taEsc(substr((string)$m['changed'], 0, 10)) . '</span>'
+			. ($m['summary'] !== '' ? '<span class="markerSummary">' . taEsc($m['summary']) . '</span>' : '')
+			. "</li>\n";
+	}
+	$html .= "</ul>\n";
+	if (count($markers) > $first) {
+		$html .= '<p><a href="#" class="showMoreMarkers">Visa fler (' . (count($markers) - $first) . ' till)</a></p>' . "\n";
+	}
+	return $html;
+}
+
+// The first sentence of a marker's description, up to a full stop or line break, for lists.
+// Empty when it only repeats the title.
+function taMarkerSummary(?string $description, string $title, int $max = 100): string {
+	$text = trim((string)$description);
+	if ($text === '') return '';
+	$text = trim(preg_split('/\R/u', $text)[0]);
+	if (preg_match('/^(.+?[.!?])(\s|$)/u', $text, $m)) $text = $m[1];
+	if (mb_strlen($text) > $max) $text = rtrim(mb_substr($text, 0, $max - 1)) . '…';
+	return mb_strtolower($text) === mb_strtolower(trim($title)) ? '' : $text;
+}
+
 // Text from a form: valid UTF-8, no control characters except line breaks and tabs, limited length
 function taCleanText($value, int $max): string {
 	$value = mb_convert_encoding((string)$value, 'UTF-8', 'UTF-8');

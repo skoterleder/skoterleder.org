@@ -94,3 +94,11 @@ table.stats th { color: #57606a; font-weight: 500; }
 .details .actions + .actions { margin-top: 6px; }
 .details .actions input[type=text] { padding: 5px 8px; border: 1px solid #c9ced6; border-radius: 6px; font: inherit; }
 .claimActions textarea { width: 100%; max-width: 560px; box-sizing: border-box; margin: 6px 0; padding: 5px 8px; border: 1px solid #c9ced6; border-radius: 6px; font: inherit; }
+
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-top: 12px; align-items: start; }
+.grid3 .list { margin-bottom: 0; min-width: 0; }
+.grid3 .list .summary .meta { padding-left: 0; }
+.grid3 .details { margin-left: 0; }
+.grid3 .card ol { padding-left: 22px; }
+.grid3 .card li { overflow-wrap: anywhere; }
+.filters.small button { padding: 2px 8px; font-size: 12px; }

@@ -5,6 +5,7 @@
 // GET  ?do=markers|comments|gpx|users&q=...&filter=...&offset=0&limit=7
 // GET  ?do=locations&days=7
 // GET  ?do=visits&period=day|week|month
+// GET  ?do=top&kind=sources|pages|markers&days=1|7|30
 // GET  ?do=tiles
 // GET  ?do=tileclients&filter=today|yesterday&offset=0&limit=7
 // GET  ?do=trailclaims&filter=open|all
@@ -143,8 +144,7 @@ try {
 			} catch (\PDOException $e) {
 				$counts['visitorsToday'] = $counts['viewsToday'] = null;
 			}
-			$topViewed = $pdo->query('SELECT id, title, count, comments FROM marker WHERE status = 1 ORDER BY count DESC LIMIT 7')->fetchAll();
-			respond(['status' => 'ok', 'counts' => $counts, 'topViewed' => $topViewed]);
+			respond(['status' => 'ok', 'counts' => $counts]);
 
 		case 'markers':
 			if ($filter === 'flagged') $where[] = 'flag = 1 AND status = 1';
@@ -168,11 +168,16 @@ try {
 			elseif ($filter === 'removed') $where[] = 'status <> 1';
 			elseif ($filter === 'all') $where[] = '1 = 1';
 			else $where[] = 'status = 1';
+			// Category from the identifier: "123" = marker, "123-track" = GPX track, anything else = info page
+			$cat = $_GET['cat'] ?? '';
+			if ($cat === 'marker') $where[] = "identifier REGEXP '^[0-9]+$'";
+			elseif ($cat === 'track') $where[] = "identifier REGEXP '^[0-9]+-track$'";
+			elseif ($cat === 'info') $where[] = "identifier NOT REGEXP '^[0-9]+(-track)?$'";
 			if ($q !== '') {
 				$where[] = searchWhere($q, ['comment', 'name', 'email', 'title'], $params);
 			}
 			respond(pagedList($pdo,
-				'id, identifier, title, comment, name, email, status, flag, flagmessage, createtime',
+				'id, identifier, title, url, comment, name, email, status, flag, flagmessage, createtime',
 				'comment', $where, $params, 'id DESC'));
 
 		case 'gpx':
@@ -230,23 +235,60 @@ try {
 				$rows = $pdo->query("SELECT $label AS period, COUNT(DISTINCT visitor) AS visitors, SUM(views) AS views,
 					ROUND(100 * SUM(mobile) / COUNT(*)) AS mobile
 					FROM visit_visitor WHERE day > $since GROUP BY period ORDER BY period")->fetchAll();
-				$days = min(365, max(1, (int)($_GET['days'] ?? 30)));
-				$stmt = $pdo->prepare('SELECT path, SUM(views) AS views FROM visit_page WHERE day > CURDATE() - INTERVAL ? DAY
-					GROUP BY path ORDER BY views DESC LIMIT 25');
-				$stmt->execute([$days]);
-				$pages = $stmt->fetchAll();
-				try {
-					$stmt = $pdo->prepare('SELECT source, SUM(visits) AS visits FROM visit_source WHERE day > CURDATE() - INTERVAL ? DAY
-						GROUP BY source ORDER BY visits DESC LIMIT 25');
-					$stmt->execute([$days]);
-					$sources = $stmt->fetchAll();
-				} catch (\PDOException $e) {
-					$sources = null;
-				}
-				respond(['status' => 'ok', 'rows' => $rows, 'pages' => $pages, 'sources' => $sources]);
+				respond(['status' => 'ok', 'rows' => $rows]);
 			} catch (\PDOException $e) {
 				respond(['status' => 'error', 'message' => 'Besökstabellerna saknas. Kör sql/2026-12-14-visits.sql.'], 500);
 			}
+
+		case 'top':
+			// Top lists for today (days=1), the last 7 or the last 30 days
+			$days = in_array((int)($_GET['days'] ?? 30), [1, 7, 30], true) ? (int)$_GET['days'] : 30;
+			// Same clock as inc/visit.php, which stores CURDATE()
+			$since = $pdo->query('SELECT CURDATE() - INTERVAL ' . ($days - 1) . ' DAY')->fetchColumn();
+			$kind = $_GET['kind'] ?? '';
+			try {
+				if ($kind === 'sources') {
+					$stmt = $pdo->prepare('SELECT source AS name, SUM(visits) AS n FROM visit_source WHERE day >= ?
+						GROUP BY source ORDER BY n DESC LIMIT 100');
+					$stmt->execute([$since]);
+					respond(['status' => 'ok', 'rows' => $stmt->fetchAll()]);
+				}
+				$stmt = $pdo->prepare('SELECT path, SUM(views) AS n FROM visit_page WHERE day >= ? GROUP BY path');
+				$stmt->execute([$since]);
+				$paths = $stmt->fetchAll(\PDO::FETCH_KEY_PAIR);
+				if ($kind === 'pages') {
+					// One row per kind of page: marker and track ids are collapsed to *
+					$grouped = [];
+					foreach ($paths as $path => $n) {
+						$key = preg_replace('~#(marker|track)/\d+~', '#$1/*', $path);
+						$grouped[$key] = ($grouped[$key] ?? 0) + (int)$n;
+					}
+					arsort($grouped);
+					$rows = [];
+					foreach (array_slice($grouped, 0, 100, true) as $name => $n) $rows[] = ['name' => $name, 'n' => $n];
+					respond(['status' => 'ok', 'rows' => $rows]);
+				}
+				if ($kind === 'markers') {
+					// Views per marker id, counted since inc/visit.php started keeping marker ids (2026-12-19)
+					$views = [];
+					foreach ($paths as $path => $n) {
+						if (preg_match('~#marker/(\d+)~', $path, $m)) $views[(int)$m[1]] = ($views[(int)$m[1]] ?? 0) + (int)$n;
+					}
+					arsort($views);
+					$views = array_slice($views, 0, 100, true);
+					$titles = [];
+					if ($views) {
+						$ids = implode(',', array_map('intval', array_keys($views)));
+						$titles = $pdo->query("SELECT id, title FROM marker WHERE id IN ($ids)")->fetchAll(\PDO::FETCH_KEY_PAIR);
+					}
+					$rows = [];
+					foreach ($views as $id => $n) $rows[] = ['id' => $id, 'name' => $titles[$id] ?? ('#' . $id), 'n' => $n];
+					respond(['status' => 'ok', 'rows' => $rows]);
+				}
+			} catch (\PDOException $e) {
+				respond(['status' => 'error', 'message' => 'Besökstabellerna saknas.'], 500);
+			}
+			respond(['status' => 'error', 'message' => 'Okänd lista.'], 400);
 
 		case 'tiles':
 			// Filled by inc/tilestats.php on the production server; the tables may be missing elsewhere

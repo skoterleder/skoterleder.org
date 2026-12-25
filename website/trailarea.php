@@ -1,6 +1,6 @@
 <?php
 // Public page for one trail area (Ledområde): /trailarea/<slug>  (nginx: try_files ... /trailarea.php)
-require_once __DIR__ . '/inc/trailarea-lib.php';
+require_once __DIR__ . '/inc/kommun-lib.php';
 
 $parts = explode('/', trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '', '/'));
 $slug = $parts[1] ?? '';
@@ -53,6 +53,18 @@ foreach (['link1', 'link2', 'link3', 'youtube', 'otherweb'] as $key) {
 }
 
 $updated = $area['updated'] ?: $area['createtime'];
+$markers = taMarkersInArea($pdo, $id, $polygon);
+$kommuner = kommunForArea($pdo, $id);
+// Markers for the area map (shown when the visitor ticks "Visa markörer på kartan")
+$mapMarkers = [];
+foreach ($markers as $i => $m) {
+	$mt = TA_MARKER_TYPES[(int)$m['type']] ?? ['question.png', 'Markör'];
+	$markers[$i]['icon'] = $mt;
+	$markers[$i]['name'] = trim((string)$m['title']) ?: $mt[1];
+	$markers[$i]['summary'] = taMarkerSummary($m['description'], $markers[$i]['name']);
+	$mapMarkers[] = ['id' => (int)$m['id'], 'lat' => (float)$m['lat'], 'lng' => (float)$m['lng'],
+		'icon' => '/images/icons/' . $mt[0], 'title' => $markers[$i]['name'], 'summary' => $markers[$i]['summary']];
+}
 ?>
 <!DOCTYPE html>
 <html lang="sv">
@@ -76,7 +88,7 @@ $updated = $area['updated'] ?: $area['createtime'];
 		<link rel="canonical" href="<?= taEsc($pageUrl) ?>" />
 
 		<link rel="stylesheet" href="/plugins/leaflet.1.7.1/leaflet.css" />
-		<link rel="stylesheet" href="/css/skoterleder.css?v=20261219b" />
+		<link rel="stylesheet" href="/css/skoterleder.css?v=20261221b" />
 		<script src="/plugins/leaflet.1.7.1/leaflet.js"></script>
 		<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 		<link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
@@ -150,9 +162,24 @@ $updated = $area['updated'] ?: $area['createtime'];
 						<h3>Område:</h3>
 					<?php endif; ?>
 					<div id="map" style="height: <?= $polygon ? 400 : 250 ?>px;" data-lat="<?= $lat ?>" data-lng="<?= $lng ?>"
-						data-polygon="<?= taEsc(json_encode($polygon)) ?>"></div>
+						data-polygon="<?= taEsc(json_encode($polygon)) ?>" data-markers="<?= taEsc(json_encode($mapMarkers)) ?>"></div>
 
+					<?php if ($kommuner): ?>
+						<p style="margin-top: 10px;">Området ligger i <?php
+							$kLinks = array_map('kommunLink', $kommuner);
+							$last = array_pop($kLinks);
+							echo $kLinks ? implode(', ', $kLinks) . ' och ' . $last : $last; ?>.</p>
+					<?php endif; ?>
 					<p class="gray" style="margin-top: 10px;">Senast ändrad <?= taEsc(substr((string)$updated, 0, 10)) ?>.</p>
+
+					<?php if ($markers): ?>
+						<h3>Markörer i området:</h3>
+						<p class="gray">Markörerna skapas av användare på skoterleder.org och har ingen koppling till
+							<?= taEsc($name) ?>.</p>
+						<?= taMarkerList($markers) ?>
+						<p class="markerToggle"><label><input type="checkbox" class="showMarkers">
+							Visa markörer på kartan (<?= count($mapMarkers) ?>)</label></p>
+					<?php endif; ?>
 
 					<p>OBS! Uppgifterna om området är skrivna av användare på skoterleder.org, och lederna är inritade av
 						frivilliga i OpenStreetMap. Felaktigheter kan förekomma. Kontrollera avgifter och betalningsuppgifter
@@ -225,7 +252,7 @@ $updated = $area['updated'] ?: $area['createtime'];
 			</div>
 		</div>
 		<div id="grayout" class="returnLink"></div>
-		<script src="/js/trail.js?v=20261219b"></script>
+		<script src="/js/trail.js?v=20261221b"></script>
 		<script src="/js/visit.js?v=20261214"></script>
 	</body>
 </html>

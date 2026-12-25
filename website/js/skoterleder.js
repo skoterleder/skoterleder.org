@@ -241,10 +241,10 @@ $(document).ready(function() {
 		maxNativeZoom: 14,
 		attribution: '&copy; <a href="http://openstreetmap.org">OpenStreetMap</a> bidragsgivare, Imagery &copy; <a href="http://skoterleder.org">Skoterleder.org</a>, <a href="http://creativecommons.org/licenses/by-sa/2.0/">CC-BY-SA</a>'
 	});
-	var topografisk = new L.tileLayer('https://test.skoterleder.org/inc/lm-proxy.php?z={z}&y={y}&x={x}', {
+	var topografisk = new L.tileLayer('https://lm.skoterleder.org/topo/{z}/{x}/{y}.png', {
 		maxZoom: 16,
-		maxNativeZoom: 15,
-		attribution: 'Karta från Lantmäteriet '
+		maxNativeZoom: 17,
+		attribution: '&copy; <a href="https://www.lantmateriet.se/">Lantmäteriet</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.sv">CC BY 4.0</a>'
 	});	
     var bingLayer = new L.tileLayer.azureMaps({
 		authOptions: {authType: 'subscriptionKey', clientId: b_clientId, subscriptionKey: b_subscriptionKey},

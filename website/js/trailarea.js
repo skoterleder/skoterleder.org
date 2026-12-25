@@ -270,6 +270,8 @@ var TrailArea = (function() {
 				loadLayer();
 				hideIntro();
 				createCookie(LAYER_COOKIE, '1', 365);
+				// Count it in the visitor statistics (admin "Mest visade sidor")
+				if (window.trackPageview) trackPageview('overlayadd/ledomraden');
 			}
 		});
 		map.on('overlayremove', function(e) {

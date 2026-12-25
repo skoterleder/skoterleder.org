@@ -33,9 +33,8 @@ define('UPLOADPATH', "");
 define('CLIENTID', "");
 define('CLIENTSECRET', "");
 define('REFRESHTOKEN', "");
-define('LM_CLIENT_ID', "");
-define('CLIENT_SECRET', "");
 define('POI_IMPORT_KEY', "");                      // Nyckel för POI-importen
 define('ADMIN_EMAIL', "");                         // Admin address, receives copies of outgoing mail
 define('GPX_KEY', "");                             // Shared key with gpx.skoterleder.org (inc/trailareas-gpx.php)
+define('TILE_INGEST_KEY', "");                     // Shared key with lm.skoterleder.org for tile statistics (inc/tileingest.php)
 ?>

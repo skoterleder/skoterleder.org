@@ -1022,3 +1022,84 @@ table.historyTable tr.historyDetail p.versionNote {
 	font-weight: normal;
 	color: #666;
 }
+
+/* Markers inside a trail area, listed on trailarea.php */
+ul.trailarea-markers {
+	list-style: none;
+	padding: 0;
+}
+ul.trailarea-markers li {
+	margin: 0 0 6px;
+}
+ul.trailarea-markers img {
+	vertical-align: middle;
+	margin-right: 4px;
+}
+ul.trailarea-markers .gray {
+	font-size: 0.85em;
+	margin-left: 4px;
+}
+.markerSort a {
+	margin-left: 6px;
+	padding: 2px 8px;
+	border-radius: 10px;
+	text-decoration: none;
+	background: #eee;
+	color: #333;
+}
+.markerSort a.selected {
+	background: #4a7fb5;
+	color: #fff;
+}
+ul.trailarea-markers li.typeHeading {
+	font-weight: bold;
+	margin-top: 12px;
+}
+ul.trailarea-markers .markerSummary {
+	display: block;
+	margin-left: 28px;
+	color: #555;
+}
+.markerToggle {
+	margin-bottom: 18px;
+}
+.markerToggle label {
+	cursor: pointer;
+}
+.markerToggle input {
+	transform: scale(1.3);
+	margin-right: 6px;
+}
+
+/* Marker page (inc/marker.php) */
+.markerinfo .markerType img {
+	vertical-align: middle;
+	margin-right: 6px;
+}
+ul.kommun-list {
+	list-style: none;
+	padding: 0;
+	columns: 2;
+	column-gap: 20px;
+}
+ul.kommun-list li {
+	margin: 0 0 4px;
+	break-inside: avoid;
+}
+ul.kommun-list .gray {
+	font-size: 0.85em;
+	margin-left: 4px;
+}
+ul.kommun-areas {
+	padding-left: 20px;
+}
+ul.kommun-areas li {
+	margin: 0 0 6px;
+}
+ul.kommun-areas .markerSummary {
+	display: block;
+	color: #555;
+}
+ul.kommun-list li.empty a {
+	color: #777;
+}
