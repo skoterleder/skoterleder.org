@@ -28,10 +28,10 @@ function apiRequireMethod($method) {
 	}
 }
 
-// The site is behind Cloudflare, so REMOTE_ADDR is a Cloudflare address
+// REMOTE_ADDR is the visitor's IP on both servers: nginx on web2 sets it from CF-Connecting-IP
+// (real_ip), and production is not behind Cloudflare. Never read CF-Connecting-IP here, because
+// on production anyone can send that header and get around the login throttling.
 function apiClientIp() {
-	$ip = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? '';
-	if (filter_var($ip, FILTER_VALIDATE_IP)) return $ip;
 	return $_SERVER['REMOTE_ADDR'] ?? '';
 }
 

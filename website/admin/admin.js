@@ -169,7 +169,25 @@ const renderers = {
 				el('dt', {}, 'Uppladdad'), el('dd', {}, day(r.created))
 			),
 			el('div', { class: 'actions' },
-				el('a', { href: '/gpx/#!track/' + r.id, target: '_blank', rel: 'noopener' }, 'Öppna spåret'))
+				el('a', { href: '/gpx/#!track/' + r.id, target: '_blank', rel: 'noopener' }, 'Öppna spåret'),
+				el('button', {
+					class: 'action danger',
+					onclick: async (event) => {
+						event.stopPropagation();
+						const comments = Number(r.comments || 0);
+						const text = `Radera GPX-spåret "${r.trackname || '#' + r.id}" för gott?\n\n` +
+							`Spåret, alla punkter, nålar och ${comments} kommentarer tas bort. Det går inte att ångra.`;
+						if (!confirm(text)) return;
+						event.target.disabled = true;
+						try {
+							await apiPost({ do: 'gpx', op: 'delete', id: r.id });
+							refreshAll();
+						} catch (err) {
+							alert(err.message);
+							event.target.disabled = false;
+						}
+					}
+				}, 'Radera spåret'))
 		]
 	},
 	users: {

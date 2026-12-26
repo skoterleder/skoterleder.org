@@ -4,6 +4,7 @@
 
 require_once __DIR__ . '/../inc/database_config.php';
 require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../inc/adminrights.php';
 
 // The admin pages use PDO; the mysqli connection opened by database_config.php is not needed
 if (isset($db) && $db instanceof mysqli) {
@@ -22,27 +23,6 @@ try {
 }
 
 $auth = new \Delight\Auth\Auth($pdo);
-
-function adminIsModerator(\Delight\Auth\Auth $auth): bool {
-	return $auth->isLoggedIn() && $auth->hasAnyRole(
-		\Delight\Auth\Role::MODERATOR,
-		\Delight\Auth\Role::SUPER_MODERATOR,
-		\Delight\Auth\Role::ADMIN,
-		\Delight\Auth\Role::SUPER_ADMIN
-	);
-}
-
-// Token that every state-changing request must send back (session is started by Delight\Auth)
-function adminCsrfToken(): string {
-	if (empty($_SESSION['admin_csrf'])) {
-		$_SESSION['admin_csrf'] = bin2hex(random_bytes(32));
-	}
-	return $_SESSION['admin_csrf'];
-}
-
-function adminCheckCsrf(?string $token): bool {
-	return !empty($_SESSION['admin_csrf']) && is_string($token) && hash_equals($_SESSION['admin_csrf'], $token);
-}
 
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');

@@ -34,7 +34,7 @@ $HTMLlink = htmlspecialchars($HTMLlink, ENT_QUOTES, 'UTF-8');
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2.0, user-scalable=yes" />
 		<title>Förhandsgranska bild</title>
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 		<style type="text/css">
 			body {
 				padding: 0;

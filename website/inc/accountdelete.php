@@ -110,6 +110,7 @@ function deleteAccountContent(string $email): array {
 		deleteCommentsOn($id . '-track');
 		dbExec('DELETE FROM gpxpoint WHERE trackid = ?', 'i', $id);
 		dbExec('DELETE FROM gpxwaypoint WHERE trackid = ?', 'i', $id);
+		dbExec('DELETE FROM gpxtrackgeo WHERE trackid = ?', 'i', $id);
 	}
 	$result['tracks'] = dbExec('DELETE FROM gpxtrack WHERE email = ?', 's', $email);
 	dbExec('UPDATE gpxtrack SET perfemail = NULL, perfname = NULL WHERE perfemail = ?', 's', $email);

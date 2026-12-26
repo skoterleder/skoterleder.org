@@ -1,6 +1,8 @@
 <?php
 ini_set('max_execution_time', 300); //300 seconds = 5 minutes
 include_once 'database_config.php';
+include_once 'importkey.php';
+requireImportKey();
 
 if(isset($_POST['id'])) $id = $_POST["id"];
 

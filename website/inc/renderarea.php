@@ -3,6 +3,8 @@ header('Content-Type: text/plain; charset=utf-8');
 mb_internal_encoding('UTF-8');
 include_once 'database_config.php';
 include_once 'functions.php';
+include_once 'importkey.php';
+requireImportKey();
 
 $lat1 = "";
 $lng1 = "";

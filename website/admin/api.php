@@ -87,6 +87,44 @@ function recountComments(\PDO $pdo, string $identifier): void {
 	}
 }
 
+// Deletes a GPX track for good: points, comment pins, comments on it (with their images) and the track row.
+// Same steps as deleteAccountContent() in inc/accountdelete.php, for a single track.
+function deleteGpxTrack(\PDO $pdo, \Delight\Auth\Auth $auth, int $id): void {
+	$stmt = $pdo->prepare('SELECT trackname FROM gpxtrack WHERE id = ?');
+	$stmt->execute([$id]);
+	$name = $stmt->fetchColumn();
+	if ($name === false) {
+		respond(['status' => 'error', 'message' => 'Spåret finns inte.'], 404);
+	}
+
+	$identifier = $id . '-track';
+	$stmt = $pdo->prepare('SELECT id, filename FROM comment WHERE identifier = ?');
+	$stmt->execute([$identifier]);
+	$images = [];
+	foreach ($stmt->fetchAll() as $row) {
+		// Comment images are saved by postcomment.php as <id>-<width>-<filename> in UPLOADPATH
+		if ($row['filename'] !== null && $row['filename'] !== '' && UPLOADPATH !== '') {
+			foreach ([5000, 600] as $width) {
+				$images[] = rtrim(UPLOADPATH, '/') . '/' . $row['id'] . '-' . $width . '-' . basename($row['filename']);
+			}
+		}
+	}
+
+	$pdo->beginTransaction();
+	$pdo->prepare('DELETE FROM comment WHERE identifier = ?')->execute([$identifier]);
+	$pdo->prepare('DELETE FROM gpxpoint WHERE trackid = ?')->execute([$id]);
+	$pdo->prepare('DELETE FROM gpxwaypoint WHERE trackid = ?')->execute([$id]);
+	$pdo->prepare('DELETE FROM gpxtrackgeo WHERE trackid = ?')->execute([$id]);
+	$pdo->prepare('DELETE FROM gpxtrack WHERE id = ?')->execute([$id]);
+	$pdo->commit();
+
+	foreach ($images as $file) {
+		if (is_file($file)) @unlink($file);
+	}
+	error_log(sprintf('Admin: user %d deleted GPX track %d "%s"', $auth->getUserId(), $id, $name));
+	respond(['status' => 'ok']);
+}
+
 try {
 	if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		if (!adminCheckCsrf($_POST['csrf'] ?? null)) {
@@ -96,6 +134,9 @@ try {
 		$op = $_POST['op'] ?? '';
 		if (in_array($do, ['trailarea', 'trailclaim', 'trailmanager'], true)) {
 			trailAreaPost($pdo, $auth, $do, $op, $id);
+		}
+		if ($do === 'gpx' && $op === 'delete' && $id > 0) {
+			deleteGpxTrack($pdo, $auth, $id);
 		}
 		$table = ['marker' => 'marker', 'comment' => 'comment'][$do] ?? null;
 		$set = ['hide' => 'status = -1', 'restore' => 'status = 1', 'unflag' => 'flag = 0'][$op] ?? null;

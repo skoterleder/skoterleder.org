@@ -102,3 +102,4 @@ table.stats th { color: #57606a; font-weight: 500; }
 .grid3 .card ol { padding-left: 22px; }
 .grid3 .card li { overflow-wrap: anywhere; }
 .filters.small button { padding: 2px 8px; font-size: 12px; }
+button.danger { color: #b42318; border-color: #f0b4ad; }
