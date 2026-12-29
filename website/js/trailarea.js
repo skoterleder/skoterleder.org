@@ -477,9 +477,9 @@ var TrailArea = (function() {
 	function stepPosition() {
 		var box = $("<div><h3>Steg 2 av 4: Position</h3>" +
 			"<p>Dra markören till områdets mitt, till exempel centralorten.</p>" +
-			"<p><input type='button' value='Föregående' class='inputbutton taPrev'> " +
-			"<input type='button' value='Nästa' class='inputbutton taNext'> " +
-			"<input type='button' value='Avbryt' class='inputbutton taAbort'></p></div>");
+			"<p class='boxButtons'><input type='button' value='Avbryt' class='inputbutton taAbort'> " +
+			"<input type='button' value='Föregående' class='inputbutton taPrev'> " +
+			"<input type='button' value='Nästa' class='inputbutton taNext'></p></div>");
 		showMapBox(box);
 		form.marker.dragging.enable();
 		var leave = function() {
@@ -499,9 +499,9 @@ var TrailArea = (function() {
 			"<p><input type='button' value='Ångra' class='inputbutton taUndo'> " +
 			"<input type='button' value='Rita om' class='inputbutton taRedraw'> " +
 			"<input type='button' value='Utan yta' class='inputbutton taNoArea'></p>" +
-			"<p><input type='button' value='Föregående' class='inputbutton taPrev'> " +
-			"<input type='button' value='Nästa' class='inputbutton taNext'> " +
-			"<input type='button' value='Avbryt' class='inputbutton taAbort'></p></div>");
+			"<p class='boxButtons'><input type='button' value='Avbryt' class='inputbutton taAbort'> " +
+			"<input type='button' value='Föregående' class='inputbutton taPrev'> " +
+			"<input type='button' value='Nästa' class='inputbutton taNext'></p></div>");
 		showMapBox(box);
 		if (form.preview) map.removeLayer(form.preview);
 		form.preview = null;

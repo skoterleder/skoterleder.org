@@ -356,6 +356,14 @@ label {
 	border-radius: 5px;
 	background: rgba(245, 245, 245, 0.95);
 }
+/* On a phone the box fits between the zoom buttons and the right edge */
+@media (max-width: 600px) {
+	#shareBox {
+		max-width: calc(100% - 86px);
+		box-sizing: border-box;
+		margin-left: 0;
+	}
+}
 
 #fbshare {
 	margin: 16px 0;
@@ -1102,4 +1110,85 @@ ul.kommun-areas .markerSummary {
 }
 ul.kommun-list li.empty a {
 	color: #777;
+}
+
+/* ---- Reports about wrong trails (js/trail-report.js) ---- */
+.trailReportHandle {
+	box-sizing: border-box;
+	width: 24px;
+	height: 24px;
+	margin: -12px 0 0 -12px;
+	border: 4px solid #e00000;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+	cursor: move;
+}
+@media (pointer: coarse) {
+	.trailReportHandle { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
+}
+.trailareaForm input[type=email] {
+	width: 95%;
+	padding: 3px;
+	box-sizing: border-box;
+}
+/* The button that takes you on is to the right */
+.boxButtons {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin: 12px 0 0;
+}
+.boxButtons .inputbutton {
+	min-width: 5em;
+	margin: 0;
+}
+.trDrawButton {
+	margin: 6px 6px 0 0;
+	padding: 7px 12px;
+	border: 1px solid #4a7eb0;
+	border-radius: 5px;
+	background: #e3eef9;
+	color: #1d3f61;
+	font: bold 1em Helvetica, Arial, sans-serif;
+	cursor: pointer;
+}
+.trDrawButton:hover {
+	background: #d2e4f5;
+}
+.trDrawButton svg {
+	vertical-align: -3px;
+}
+.trAppTip {
+	margin: 10px 0 28px;
+}
+.trDrawnMap {
+	height: 170px;
+	width: 95%;
+	border: 1px solid #999;
+	border-radius: 4px;
+	z-index: 0;
+}
+.trDrawnMap .leaflet-control-attribution {
+	font-size: 9px;
+}
+/* Drawing a trail: only the aerial image and the drawing itself, and nothing else to click on */
+.trailReportHandle.trailDrawingDot {
+	width: 18px;
+	height: 18px;
+	margin: -9px 0 0 -9px;
+	border: 3px solid #0090c0;
+}
+@media (pointer: coarse) {
+	.trailReportHandle.trailDrawingDot { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
+}
+.trailDrawing .leaflet-marker-pane > :not(.trailDrawingDot),
+.trailDrawing .leaflet-shadow-pane,
+.trailDrawing .leaflet-control-layers {
+	display: none !important;
+}
+/* Only robots fill this in */
+.trailReportExtra {
+	position: absolute;
+	left: -9999px;
 }

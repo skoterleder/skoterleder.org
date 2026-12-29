@@ -734,7 +734,8 @@ function resetpasswordMail($email,$selector,$token){
 	';
 	sendMail($to, $subject, $message, false);
 }
-function sendMail($to, $subject, $message, $copyToAdmin = true) {
+// $images: JPEG data to show in the message, as [name => data]; use them with <img src="cid:name">
+function sendMail($to, $subject, $message, $copyToAdmin = true, $images = []) {
 
 	$adminEmail = defined('ADMIN_EMAIL') ? trim(ADMIN_EMAIL) : '';
 	$to = trim((string)$to);
@@ -791,6 +792,9 @@ function sendMail($to, $subject, $message, $copyToAdmin = true) {
 	}
 	$mail->Subject = $subjectMime;
 	$mail->Body    = $message;
+	foreach ($images as $name => $data) {
+		$mail->addStringEmbeddedImage($data, $name, $name . '.jpg', 'base64', 'image/jpeg');
+	}
 
 	//send the message, check for errors
 	if (!$mail->send()) {

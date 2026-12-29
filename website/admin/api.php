@@ -11,13 +11,15 @@
 // GET  ?do=trailclaims&filter=open|all
 // GET  ?do=trailareas&filter=|open|verified|locked|hidden&q=...
 // GET  ?do=trailhistory&filter=|fee   recent changes to trail areas (fee = trail fee or links changed)
+// GET  ?do=trailreports&filter=open|fixed|rejected|all&q=...   reported trails; unconfirmed ones are never listed
 // POST do=marker|comment, op=hide|restore|unflag, id, csrf
 // POST do=trailarea, op=hide|unhide|lock|unlock|unverify, id, csrf
 // POST do=trailclaim, op=approve|reject, id, message (optional, mailed to the applicant), csrf
+// POST do=trailreport, op=fixed|rejected|reopen, id, message (optional, mailed to the reporter), csrf
 // POST do=trailmanager, op=add (id = area, user = username or e-mail) | remove (id = area, user_id), csrf
 
 require __DIR__ . '/auth.php';
-require_once __DIR__ . '/../inc/trailarea-lib.php';
+require_once __DIR__ . '/../inc/trail-lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -135,6 +137,9 @@ try {
 		if (in_array($do, ['trailarea', 'trailclaim', 'trailmanager'], true)) {
 			trailAreaPost($pdo, $auth, $do, $op, $id);
 		}
+		if ($do === 'trailreport') {
+			trailReportPost($pdo, $auth, $op, $id);
+		}
 		if ($do === 'gpx' && $op === 'delete' && $id > 0) {
 			deleteGpxTrack($pdo, $auth, $id);
 		}
@@ -184,6 +189,12 @@ try {
 				$counts['viewsToday'] = (int)scalar($pdo, 'SELECT IFNULL(SUM(views), 0) FROM visit_visitor WHERE day = CURDATE()');
 			} catch (\PDOException $e) {
 				$counts['visitorsToday'] = $counts['viewsToday'] = null;
+			}
+			// Comes with sql/2026-12-25-trail-reports.sql
+			try {
+				$counts['trailReports'] = (int)scalar($pdo, 'SELECT COUNT(*) FROM trail_report WHERE status = 1');
+			} catch (\PDOException $e) {
+				$counts['trailReports'] = null;
 			}
 			respond(['status' => 'ok', 'counts' => $counts]);
 
@@ -393,6 +404,26 @@ try {
 				$where, $params, 'c.status = 1 DESC, c.id DESC');
 			respond($result);
 
+		case 'trailreports':
+			$where[] = ['fixed' => 'r.status = 2', 'rejected' => 'r.status = 3', 'all' => 'r.status > 0'][$filter] ?? 'r.status = 1';
+			if ($q !== '') {
+				$where[] = searchWhere($q, ['r.comment', 'r.name', 'r.email', 'r.kommun', 'r.trail_name'], $params);
+			}
+			$result = pagedList($pdo,
+				'r.id, r.status, r.createtime, r.confirmed_at, r.reason, r.role, r.comment, r.name, r.email, r.way_ids, r.trail_name, r.length_m,
+				r.lat, r.lng, r.kommun, r.gone_at, r.handled_at, r.note, u.username AS handled_by_name, ST_AsGeoJSON(r.line, 6) AS line,
+				ST_AsGeoJSON(r.proposal, 6) AS proposal',
+				'trail_report r LEFT JOIN users u ON u.id = r.handled_by', $where, $params, 'r.status = 1 DESC, r.id DESC');
+			foreach ($result['rows'] as &$row) {
+				$row['line'] = trReportLines($row['line']);
+				$row['proposal'] = trLatLngs($row['proposal']);
+				$row['way_ids'] = json_decode($row['way_ids'], true);
+				$row['reason'] = TR_REASONS[$row['reason']] ?? $row['reason'];
+				$row['role'] = TR_ROLES[$row['role']] ?? $row['role'];
+			}
+			unset($row);
+			respond($result);
+
 		case 'trailareas':
 			if ($filter === 'open') $where[] = 't.status = 1 AND t.verified = 0 AND t.locked = 0';
 			elseif ($filter === 'verified') $where[] = 't.verified = 1';
@@ -527,6 +558,41 @@ function trailAreaPost(\PDO $pdo, \Delight\Auth\Auth $auth, string $do, string $
 	taSnapshot($pdo, $id, $user, $op);
 	$pdo->commit();
 	error_log(sprintf('Admin: user %d set trail area %d: %s', $user['id'], $id, $op));
+	respond(['status' => 'ok']);
+}
+
+// Closes or reopens a report about a wrong trail, and tells the reporter when it is closed
+function trailReportPost(\PDO $pdo, \Delight\Auth\Auth $auth, string $op, int $id): void {
+	$status = ['fixed' => 2, 'rejected' => 3, 'reopen' => 1][$op] ?? null;
+	if (!$status || $id <= 0) respond(['status' => 'error', 'message' => 'Ogiltigt anrop.'], 400);
+	$note = taCleanText($_POST['message'] ?? '', 2000);
+
+	if ($op === 'reopen') {
+		$stmt = $pdo->prepare('UPDATE trail_report SET status = 1, handled_at = NULL, handled_by = NULL WHERE id = ? AND status IN (2, 3)');
+		$stmt->execute([$id]);
+	} else {
+		// Only an open report, so two moderators don't both send a mail
+		$stmt = $pdo->prepare('UPDATE trail_report SET status = ?, handled_at = NOW(), handled_by = ?, note = ? WHERE id = ? AND status = 1');
+		$stmt->execute([$status, $auth->getUserId(), $note !== '' ? $note : null, $id]);
+	}
+	if ($stmt->rowCount() !== 1) respond(['status' => 'error', 'message' => 'Rapporten finns inte eller är redan hanterad.'], 400);
+	error_log(sprintf('Admin: user %d set trail report %d: %s', $auth->getUserId(), $id, $op));
+
+	if ($op !== 'reopen') {
+		$stmt = $pdo->prepare('SELECT email, kommun, lat, lng FROM trail_report WHERE id = ?');
+		$stmt->execute([$id]);
+		$report = $stmt->fetch();
+		if ($report['email']) {
+			$link = SERVERADRESS . '#!map/14/' . (float)$report['lat'] . '/' . (float)$report['lng'];
+			$place = $report['kommun'] ? ' i ' . taEsc($report['kommun']) : '';
+			$text = $op === 'fixed'
+				? '<p>Tack för din rapport om leden' . $place . '. Den är nu rättad i kartdatan och försvinner från kartan vid nästa uppdatering, oftast inom något dygn.</p>'
+				: '<p>Tack för din rapport om leden' . $place . '. Vi har gått igenom den men inte ändrat något på kartan.</p>';
+			if ($note !== '') $text .= '<p>Meddelande från moderatorn:<br>' . nl2br(taEsc($note)) . '</p>';
+			$text .= '<p><a href="' . taEsc($link) . '">Visa platsen på kartan</a></p>';
+			sendMail($report['email'], 'Din rapport om en skoterled är hanterad', trMail($text), false);
+		}
+	}
 	respond(['status' => 'ok']);
 }
 

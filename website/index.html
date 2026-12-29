@@ -20,7 +20,7 @@
 			Sidan fungerar bra på mobila enheter!" />
 
 		<link rel="stylesheet" href="plugins/leaflet.1.7.1/leaflet.css" />
-		<link rel="stylesheet" href="css/skoterleder.css?v=20261219b" />
+		<link rel="stylesheet" href="css/skoterleder.css?v=20261227" />
 		<script src="plugins/leaflet.1.7.1/leaflet.js"></script> 
 		<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script> 
 		<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAhZKthLofIzNiK_3UkUHODKjmb6gDr2No" async defer></script>
@@ -246,6 +246,12 @@
 
 			<h2 class="collapsible" data-collaps="improve">Förbättra kartan</h2>
 			<div class="hidden collapsdata improve">
+				<h3>Går en led fel?</h3>
+				<p>Lederna ritas in av frivilliga, och ibland hamnar en led där det inte ska vara någon, till exempel över en tomt.
+				Markera leden på kartan så kontrollerar vi den. Du behöver inget konto.</p>
+				<p>Vet du var leden ska gå i stället? Då kan du även rita in den nya sträckningen på en flygbild.</p>
+				<a href="#" class="biglink trailReport">Rapportera en led som är fel</a>
+				<h3>Saknas det leder?</h3>
 				<p>
 					Tycker du att kartan är tom i ditt område? Fördjupa dig lite i
 					<a href="http://www.openstreetmap.org/">OpenStreetMap</a>
@@ -423,8 +429,9 @@
 
 		<script src="js/area-editor.js?v=20261215"></script>
 		<script src="js/trailarea.js?v=20261219c"></script>
+		<script src="js/trail-report.js?v=20261226"></script>
 		<script src="js/skoterleder-ux.js?v=20261215"></script>
-		<script src="js/skoterleder.js?v=20261219"></script>
+		<script src="js/skoterleder.js?v=20261227"></script>
 		<script src="js/comments.js?v=20261213"></script>
 		<script src="js/db-date.js"></script>
 		<script src="js/visit.js?v=20261214"></script>

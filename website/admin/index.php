@@ -6,7 +6,7 @@ if (!adminIsModerator($auth)) {
 	http_response_code(403);
 	?><!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8"><title>Admin – Skoterleder.org</title>
-<link rel="stylesheet" href="admin.css?v=20261216"></head>
+<link rel="stylesheet" href="admin.css?v=20261226"></head>
 <body><main class="denied">
 	<h1>Ingen behörighet</h1>
 	<p>Sidan är bara för moderatorer. <a href="/">Logga in på skoterleder.org</a> och försök igen.</p>
@@ -22,7 +22,7 @@ if (!adminIsModerator($auth)) {
 	<meta name="robots" content="noindex, nofollow">
 	<title>Admin – Skoterleder.org</title>
 	<link rel="stylesheet" href="../plugins/leaflet.1.7.1/leaflet.css">
-	<link rel="stylesheet" href="admin.css?v=20261216">
+	<link rel="stylesheet" href="admin.css?v=20261226">
 	<script src="../plugins/leaflet.1.7.1/leaflet.js"></script>
 </head>
 <body data-csrf="<?= htmlspecialchars(adminCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
@@ -36,6 +36,7 @@ if (!adminIsModerator($auth)) {
 		<a href="#kommentarer">Kommentarer</a>
 		<a href="#gpx">GPX-spår</a>
 		<a href="#ledomraden">Ledområden</a>
+		<a href="#felleder">Fel leder</a>
 		<a href="#konton">Konton</a>
 		<a href="#besok">Besök</a>
 		<a href="#tiles">Tiles</a>
@@ -74,6 +75,7 @@ if (!adminIsModerator($auth)) {
 		<div class="list" data-do="markers" data-filter="flagged" data-title="Flaggade markörer" data-fixed="1"></div>
 		<div class="list" data-do="comments" data-filter="flagged" data-title="Flaggade kommentarer" data-fixed="1"></div>
 		<div class="list" data-do="gpx" data-filter="new" data-title="GPX-spår att granska" data-fixed="1"></div>
+		<div class="list" data-do="trailreports" data-filter="open" data-title="Leder som inte ska finnas" data-fixed="1"></div>
 		<div class="list" data-do="trailclaims" data-filter="open" data-title="Ledområden: förfrågningar från organisationer" data-fixed="1"></div>
 	</section>
 
@@ -114,6 +116,13 @@ if (!adminIsModerator($auth)) {
 		<div class="list" data-do="trailhistory" data-filter="" data-title="Senaste ändringar"
 			data-filters=":Alla,fee:Ledavgift eller länkar ändrade"></div>
 		<div class="list" data-do="trailclaims" data-filter="all" data-title="Alla förfrågningar" data-fixed="1"></div>
+	</section>
+
+	<section id="felleder">
+		<h2>Fel leder</h2>
+		<p class="hint">Sträckor som besökare har rapporterat att det inte ska vara led på. Leden rättas i OpenStreetMap och försvinner från kartan vid nästa rendering.</p>
+		<div class="list" data-do="trailreports" data-filter="open" data-title="Rapporter"
+			data-filters="open:Öppna,fixed:Rättade,rejected:Avslagna,all:Alla"></div>
 	</section>
 
 	<section id="konton">
@@ -160,6 +169,6 @@ if (!adminIsModerator($auth)) {
 	</section>
 </main>
 
-<script src="admin.js?v=20261219"></script>
+<script src="admin.js?v=20261226b"></script>
 </body>
 </html>

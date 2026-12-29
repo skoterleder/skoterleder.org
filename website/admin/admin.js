@@ -267,6 +267,141 @@ function claimActions(r) {
 		el('div', { class: 'actions' }, confirmed && send('approve'), send('reject')));
 }
 
+const reportStatus = { 1: ['öppen', 'flag'], 2: ['rättad', ''], 3: ['avslagen', 'removed'] };
+
+renderers.trailreports = {
+	summary: (r) => [
+		el('span', { class: 'id' }, '#' + r.id),
+		el('strong', {}, r.reason),
+		' ', badge(...reportStatus[r.status] || [String(r.status)]),
+		Number(r.status) === 1 && r.gone_at && badge('borta från kartan', ''),
+		r.proposal.length > 0 && badge('ny led ritad', 'muted'),
+		el('span', { class: 'text' }, shorten(r.comment, 140)),
+		el('span', { class: 'meta' }, [r.kommun, r.trail_name, r.length_m + ' m', r.role, day(r.confirmed_at || r.createtime)].filter(Boolean).join(' · '))
+	],
+	details: (r) => [
+		r.comment && el('p', { class: 'full' }, r.comment),
+		reportMap(r.line, r.proposal),
+		r.proposal.length > 0 && el('p', { class: 'hint' }, 'Rött: den felaktiga sträckan. Blått: var leden ska gå enligt den som rapporterade.'),
+		el('dl', {},
+			el('dt', {}, 'Rapporterad av'), el('dd', {}, [r.name, r.email].filter(Boolean).join(', ') || '(raderat konto)', ' (' + r.role + ')'),
+			el('dt', {}, 'Leder i OSM'), el('dd', {}, r.way_ids.flatMap((id) => [
+				el('a', { href: 'https://www.openstreetmap.org/way/' + id, target: '_blank', rel: 'noopener' }, String(id)), ' ',
+				el('a', { href: `https://www.openstreetmap.org/edit?way=${id}#map=16/${r.lat}/${r.lng}`, target: '_blank', rel: 'noopener' }, '(redigera)'), ' '])),
+			r.gone_at && el('dt', {}, 'Borta från kartan'), r.gone_at && el('dd', {}, 'sedan ' + day(r.gone_at)),
+			r.handled_at && el('dt', {}, 'Hanterad'), r.handled_at && el('dd', {}, day(r.handled_at) + (r.handled_by_name ? ' av ' + r.handled_by_name : '')),
+			r.note && el('dt', {}, 'Meddelande'), r.note && el('dd', {}, r.note)
+		),
+		el('div', { class: 'actions' }, el('button', { class: 'action', onclick: (event) => { event.stopPropagation(); openInJosm(r); } }, 'Öppna i JOSM'),
+			el('button', { class: 'action', onclick: (event) => { event.stopPropagation(); downloadGpx(r); } }, 'Ladda ner GPX')),
+		reportActions(r)
+	]
+};
+
+// Loads the area around the reported stretches in JOSM and selects the trails, through JOSM's remote control.
+// The reported stretches and the drawn trail go in layers of their own, which can't be uploaded.
+async function openInJosm(r) {
+	const points = r.line.flat().concat(r.proposal);
+	const lats = points.map((p) => p[0]);
+	const lngs = points.map((p) => p[1]);
+	const params = new URLSearchParams({
+		// The trails need their own layer too, or JOSM could load them into one of the others
+		new_layer: 'true',
+		left: (Math.min(...lngs) - 0.004).toFixed(6),
+		right: (Math.max(...lngs) + 0.004).toFixed(6),
+		bottom: (Math.min(...lats) - 0.002).toFixed(6),
+		top: (Math.max(...lats) + 0.002).toFixed(6),
+		select: r.way_ids.map((id) => 'way' + id).join(',')
+	});
+	const commands = ['load_and_zoom?' + params, josmLayer('Ska tas bort, rapport ' + r.id, simplified(r.line), 'Ta bort')];
+	if (r.proposal.length) commands.push(josmLayer('Ritad led, rapport ' + r.id, [r.proposal], 'Ny led'));
+	try {
+		for (const command of commands) {
+			const res = await fetch('http://127.0.0.1:8111/' + command);
+			if (!res.ok) {
+				alert('JOSM svarade med ett fel: ' + (await res.text()).replace(/<[^>]*>/g, ' ').trim().slice(0, 300));
+				return;
+			}
+		}
+	} catch (err) {
+		alert('Fick ingen kontakt med JOSM.\n\nStarta JOSM på den här datorn och slå på fjärrstyrning (Remote Control) i inställningarna. ' +
+			'Om webbläsaren frågar om sidan får ansluta till enheter eller appar på datorn, välj Tillåt.');
+	}
+}
+
+// The command that adds lines as a layer. Their ends are named, so they can be seen in JOSM.
+function josmLayer(name, lines, label) {
+	let id = 0;
+	let nodes = '';
+	let ways = '';
+	lines.forEach((line, n) => {
+		const number = lines.length > 1 ? ' ' + (n + 1) : '';
+		let refs = '';
+		line.forEach((p, i) => {
+			const end = i === 0 ? 'från' : i === line.length - 1 ? 'till' : '';
+			nodes += `<node id="-${++id}" lat="${p[0]}" lon="${p[1]}"` + (end ? `><tag k="name" v="${label}${number}: ${end}"/></node>` : '/>');
+			refs += `<nd ref="-${id}"/>`;
+		});
+		ways += `<way id="-${++id}">${refs}<tag k="name" v="${label}${number}"/></way>`;
+	});
+	return 'load_data?new_layer=true&upload_policy=never&download_policy=never&layer_name=' + encodeURIComponent(name) +
+		'&data=' + encodeURIComponent('<osm version="0.6">' + nodes + ways + '</osm>');
+}
+
+// Lines with fewer points, since they are sent to JOSM in an address. Starts at about a metre from the real line.
+function simplified(lines) {
+	const crs = L.CRS.EPSG3857;
+	for (let tolerance = 2; ; tolerance *= 2) {
+		const result = lines.map((line) => L.LineUtil.simplify(line.map((p) => crs.project(L.latLng(p))), tolerance)
+			.map((point) => crs.unproject(point)).map((ll) => [+ll.lat.toFixed(6), +ll.lng.toFixed(6)]));
+		if (result.flat().length <= 800 || tolerance > 100) return result;
+	}
+}
+
+// The reported stretches, with waypoints at their ends, and the drawn trail as tracks
+function downloadGpx(r) {
+	const lines = r.line.map((line, i) => ['Ta bort' + (r.line.length > 1 ? ' ' + (i + 1) : ''), line]);
+	const waypoint = (p, name) => `<wpt lat="${p[0]}" lon="${p[1]}"><name>${name}</name></wpt>\n`;
+	const track = ([name, line]) => `<trk><name>${name}</name><trkseg>` + line.map((p) => `<trkpt lat="${p[0]}" lon="${p[1]}"/>`).join('') + '</trkseg></trk>\n';
+	const gpx = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="skoterleder.org" xmlns="http://www.topografix.com/GPX/1/1">\n' +
+		lines.map(([name, line]) => waypoint(line[0], name + ': från') + waypoint(line[line.length - 1], name + ': till')).join('') +
+		lines.concat(r.proposal.length ? [['Ny led', r.proposal]] : []).map(track).join('') + '</gpx>\n';
+	const url = URL.createObjectURL(new Blob([gpx], { type: 'application/gpx+xml' }));
+	el('a', { href: url, download: `led-rapport-${r.id}.gpx` }).click();
+	setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// The reported stretch on a small map, and where the trail should go if that was drawn
+function reportMap(line, proposal) {
+	const div = el('div', { class: 'reportmap' });
+	// The size is known only when the row is in the page
+	requestAnimationFrame(() => {
+		if (!div.isConnected) return;
+		const map = L.map(div, { scrollWheelZoom: false });
+		L.tileLayer('https://tiles.skoterleder.org/tiles/{z}/{x}/{y}.png', { maxZoom: 16, maxNativeZoom: 14, attribution: '© OpenStreetMap, Skoterleder.org' }).addTo(map);
+		const bounds = L.polyline(line, { color: '#e00000', weight: 6, opacity: 0.8 }).addTo(map).getBounds();
+		if (proposal.length) bounds.extend(L.polyline(proposal, { color: '#0090c0', weight: 5 }).addTo(map).getBounds());
+		map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
+	});
+	return div;
+}
+
+function reportActions(r) {
+	const open = Number(r.status) === 1;
+	const note = el('textarea', { rows: 2, placeholder: 'Meddelande till den som rapporterade (frivilligt, skickas med mejlet)' });
+	const send = (op, label) => el('button', { class: 'action', onclick: async (event) => {
+		event.stopPropagation();
+		event.target.disabled = true;
+		try { await apiPost({ do: 'trailreport', op, id: r.id, message: note.value.trim() }); refreshAll(); }
+		catch (err) { alert(err.message); event.target.disabled = false; }
+	} }, label);
+	if (!open) return el('div', { class: 'actions' }, send('reopen', 'Öppna igen'));
+	return el('div', { class: 'claimActions' },
+		el('p', { class: 'hint' }, 'Kontrollera uppgifterna och rätta leden i OpenStreetMap först. Den som rapporterade får ett mejl när du väljer Rättad eller Avslå.'),
+		note,
+		el('div', { class: 'actions' }, send('fixed', 'Rättad'), send('rejected', 'Avslå')));
+}
+
 const feeTypes = { unknown: 'Vet ej', none: 'Ingen ledavgift', voluntary: 'Frivillig', required: 'Obligatorisk' };
 const historyActions = { create: 'skapade', edit: 'ändrade', restore: 'återställde', verify: 'verifierade', unverify: 'tog bort verifieringen',
 	hide: 'dolde', unhide: 'visade igen', lock: 'låste', unlock: 'låste upp', manager: 'ändrade förvaltare' };
@@ -496,7 +631,8 @@ async function loadOverview() {
 		['Appanvändare 30 dagar', c.appUsers],
 		['Flaggade markörer', c.markersFlagged, c.markersFlagged > 0],
 		['Flaggade kommentarer', c.commentsFlagged, c.commentsFlagged > 0],
-		['GPX att granska', c.gpxNew, c.gpxNew > 0]
+		['GPX att granska', c.gpxNew, c.gpxNew > 0],
+		['Fel leder att granska', c.trailReports, c.trailReports > 0]
 	];
 	document.getElementById('kpis').replaceChildren(...tiles.map(([label, value, alert]) =>
 		el('div', { class: 'tile' + (alert ? ' alert' : '') }, el('div', { class: 'value' }, value === null ? '–' : value.toLocaleString('sv-SE')), el('div', { class: 'label' }, label))));

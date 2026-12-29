@@ -92,6 +92,7 @@ table.stats th { color: #57606a; font-weight: 500; }
 .summary .ip { font-family: ui-monospace, monospace; font-weight: 500; }
 .summary .manager { margin-right: 10px; }
 .details .actions + .actions { margin-top: 6px; }
+.details .actions + .claimActions { margin-top: 14px; }
 .details .actions input[type=text] { padding: 5px 8px; border: 1px solid #c9ced6; border-radius: 6px; font: inherit; }
 .claimActions textarea { width: 100%; max-width: 560px; box-sizing: border-box; margin: 6px 0; padding: 5px 8px; border: 1px solid #c9ced6; border-radius: 6px; font: inherit; }
 
@@ -103,3 +104,5 @@ table.stats th { color: #57606a; font-weight: 500; }
 .grid3 .card li { overflow-wrap: anywhere; }
 .filters.small button { padding: 2px 8px; font-size: 12px; }
 button.danger { color: #b42318; border-color: #f0b4ad; }
+
+.reportmap { height: 300px; border-radius: 6px; margin: 8px 0; z-index: 0; }

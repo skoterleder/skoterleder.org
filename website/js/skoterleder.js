@@ -281,6 +281,7 @@ $(document).ready(function() {
 	TrailArea.init(layersControl);
 
 	map.addControl(new moreInfoButton()); 
+	TrailReport.init();
 	map.addControl(new addMarkerControllButton());
 	map.addControl(new userButton());
 	map.addControl(new addQueryButton());
@@ -1723,6 +1724,9 @@ $(document).ready(function() {
 		}
 		if (hashValues[0] === "trailarea" || hashValues[0] === "!trailarea") {
 			TrailArea.route(hashValues);
+		}
+		if (hashValues[0] === "!trailreport") {
+			TrailReport.start();
 		}
 		if (hashValues[0] === "!mypage" || hashValues[0] === "!login") {
 			setTimeout(function() {	

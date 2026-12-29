@@ -50,6 +50,14 @@ function deleteAccount(\Delight\Auth\Auth $auth, int $userId, string $email, boo
 		dbExec('DELETE FROM trail_area_claims WHERE user_id = ? AND status IN (0, 1)', 'i', $userId);
 		dbExec('UPDATE trail_area_history SET user_id = NULL, username = ? WHERE user_id = ?', 'si', DELETED_USER_NAME, $userId);
 
+		// Reports about wrong trails: the stretch may still need fixing, but without the sender
+		if ($deleteContent) {
+			dbExec('DELETE FROM trail_report WHERE email = ? OR user_id = ?', 'si', $email, $userId);
+		} else {
+			dbExec('UPDATE trail_report SET email = NULL, name = NULL, user_id = NULL WHERE email = ? OR user_id = ?', 'si', $email, $userId);
+		}
+		dbExec('UPDATE trail_report SET handled_by = NULL WHERE handled_by = ?', 'i', $userId);
+
 		$db->commit();
 	} catch (\Throwable $e) {
 		$db->rollback();
