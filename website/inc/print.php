@@ -1,11 +1,14 @@
 <?php
 include_once 'database_config.php';
+require_once __DIR__ . '/preview-limits.php';
 
 $zoom   = isset($_GET['zoom'])   ? (int)$_GET['zoom']   : 8;
 $lat    = isset($_GET['lat'])    ? (float)$_GET['lat']  : 65;
 $lng    = isset($_GET['lng'])    ? (float)$_GET['lng']  : 18;
 $height = isset($_GET['height']) ? max(1, (int)$_GET['height']) : 600;
 $width  = isset($_GET['width'])  ? max(1, (int)$_GET['width'])  : 800;
+
+previewStart($zoom);
 
 $imgUrl1 = SERVERADRESS."image/?zoom=$zoom&lat=$lat&lng=$lng&height=$height&width=$width";
 
@@ -26,6 +29,7 @@ $printZoomOut = htmlspecialchars($printZoomOut, ENT_QUOTES, 'UTF-8');
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2.0, user-scalable=yes" />
+		<meta name="robots" content="noindex, nofollow" />
 		<title>Förhandsgranska utskrift</title>
 		<style type="text/css">
 			body {padding: 0;	margin: 0; height: 100%;
@@ -50,8 +54,7 @@ $printZoomOut = htmlspecialchars($printZoomOut, ENT_QUOTES, 'UTF-8');
 	<body>
 		<div class='wrap'>
 			<div class='menu'>
-				Zoom: <?=$zoom?> &nbsp;&nbsp;&nbsp; <a href="<?=$printZoomIn?>">Zoom in</a> eller
-				<a href="<?=$printZoomOut?>">Zoom ut</a>. &nbsp;&nbsp;&nbsp;
+				Zoom: <?=$zoom?> &nbsp;&nbsp;&nbsp; <?=previewZoomLinks($printZoomIn, $printZoomOut, $zoom, $width, $height)?> &nbsp;&nbsp;&nbsp;
 				(<?=$width?> x <?=$height?> pixel)
 				<a href="javascript:window.close()" class='button'>Stäng</a>
 				<a href="javascript:window.print()" class='button'>Skriv ut</a>

@@ -58,6 +58,8 @@ function visitSource(string $referrer): ?string {
 
 $path = visitPath((string)($_POST['page'] ?? '/'), (string)($_POST['path'] ?? ''));
 $mobile = preg_match('/Mobile|Android|iPhone|iPad/i', $agent) ? 1 : 0;
+// iPads often present themselves as a Mac and are then counted as computers
+$os = preg_match('/iPhone|iPad|iPod/i', $agent) ? 'ios' : (preg_match('/Android/i', $agent) ? 'android' : ($mobile ? 'other' : 'computer'));
 $month = date('Y-m');
 
 try {
@@ -89,8 +91,15 @@ try {
 
 	$visitor = substr(hash_hmac('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . $agent, $salt, true), 0, 8);
 
-	$stmt = $db->prepare('INSERT INTO visit_visitor (day, visitor, mobile) VALUES (CURDATE(), ?, ?) ON DUPLICATE KEY UPDATE views = views + 1');
-	$stmt->bind_param('si', $visitor, $mobile);
+	try {
+		$stmt = $db->prepare('INSERT INTO visit_visitor (day, visitor, mobile, os) VALUES (CURDATE(), ?, ?, ?) ON DUPLICATE KEY UPDATE views = views + 1, os = VALUES(os)');
+		$stmt->bind_param('sis', $visitor, $mobile, $os);
+	} catch (mysqli_sql_exception $e) {
+		// 1054 = unknown column: sql/2026-12-29-visit-os.sql has not been run yet
+		if ($e->getCode() !== 1054) throw $e;
+		$stmt = $db->prepare('INSERT INTO visit_visitor (day, visitor, mobile) VALUES (CURDATE(), ?, ?) ON DUPLICATE KEY UPDATE views = views + 1');
+		$stmt->bind_param('si', $visitor, $mobile);
+	}
 	$stmt->execute();
 	$stmt->close();
 
