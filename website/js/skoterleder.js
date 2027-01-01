@@ -44,29 +44,9 @@ $(document).ready(function() {
 	$.ajaxSetup({ cache: false });
 	swedishTimeago();
 	checkForUppdates();
-	map = new L.Map('map', {center: new L.LatLng(64, 16), zoom: 6});
-	
-	// Leaflet Measure plugin from https://github.com/p-j/leaflet.measure
-	map.addControl(new L.Control.Measure({
-		unitConverter: function(val) {
-			if (val > 50000) {
-				return {
-					unit: 'km',
-					value: Math.round(val / 1000) // Returns 72 km
-				};
-			} else if (val > 1000) {
-				return {
-					unit: 'km',
-					value: Math.round(val / 100) / 10 // Returns 25.2 km
-				};
-			} else {
-				return {
-					unit: 'm',
-					value: Math.round(val) // Returns 9852 m
-				};
-			}
-		}
-	}));
+	// tap: false, or Leaflet 1.7.1 sends every click twice in Safari, so a button that turns something on turns it off again
+	map = new L.Map('map', {center: new L.LatLng(64, 16), zoom: 6, zoomControl: false, tap: false});
+	watchPanels();
 	
 	touchDev = false;
 	if( /Android|webOS|iPhone|iPad|iPod|BlackBerry/i.test(navigator.userAgent) ) {
@@ -76,73 +56,52 @@ $(document).ready(function() {
 	moveAlertbox();
 	getUser();
 	
-	var moreInfoButton = L.Control.extend({
-		options: {
-				position: 'topright'
-		},
-		onAdd: function (map) {
-				// create the control container with a particular class name
-				var container = L.DomUtil.create('div', 'leaflet-bar' );
-				container.innerHTML += '<a href="#" class="showInfo text-bar-links">Mer Information</a>';
-				
-				return container;
-		}
-	});
+	// Buttons on the map. Their clicks are handled further down, by class name
 	var userButton = L.Control.extend({
 		options: {
 				position: 'topright'
 		},
 		onAdd: function (map) {
-				// create the control container with a particular class name
 				var container = L.DomUtil.create('div', 'leaflet-bar' );
-				container.innerHTML += '<a href="#" class="openUserPage text-bar-links">Min sida</a>';
+				container.innerHTML = '<a href="#" class="openUserPage mapButton" title="Min sida" aria-label="Min sida">' + svgIcon('user') + '<span>Min sida</span></a>';
 				return container;
 		}
 	});
-	var addMarkerControllButton = L.Control.extend({
-		options: {
-				position: 'topright'
-		},
-		onAdd: function (map) {
-				// create the control container with a particular class name
-				var container = L.DomUtil.create('div', 'leaflet-bar');
-				container.innerHTML += '<a href="#" class="addMarker text-bar-links">Ny Markör</a>';
-				
-				return container;
-		}
-	});
-	var addQueryButton = L.Control.extend({
-		options: {
-				position: 'topright'
-		},
-		onAdd: function (map) {
-				// create the control container with a particular class name
-				var container = L.DomUtil.create('div', 'leaflet-bar leaflet-control-layers markerQuery');
-				container.innerHTML += '<a href="#" class="text-bar-links queryLink">Urval</a> \
-					<div class="queryList"> \
-					<h2>Visa:</h2> \
-					<form class=""> \
-					<div class="leaflet-control-layers-base"> \
-					<label> \
-						<input type="radio" id="removeAllMarkers" class="querySelector" name="querySelector"> \
-						<span> Inga markörer</span> \
-					</label> \
-					<label> \
-						<input type="radio" id="showAllMarkers" class="querySelector" name="querySelector" checked="checked"> \
-						<span> Alla markörer</span> \
-					</label> \
-					<label> \
-						<input type="radio" id="showNewMarkes" class="querySelector" name="querySelector" \
-						<span> Nya/Ändrade markörer</span> \
-					</label> \
-					</div> \
-					</form> \
-					</div> \
-				';
-				
-				return container;
-		}
-	});
+	// Not a Leaflet control: on phones the menu button is at the top and the two others at the bottom
+	function addMapActions() {
+		var container = L.DomUtil.create('div', 'mapActions', map.getContainer());
+		container.innerHTML = '<a href="#" class="showInfo mapButton primary">' + svgIcon('menu') + '<span>Meny</span></a> \
+			<div class="mapActionsHelp"> \
+			<a href="#" class="addMarker mapButton">' + svgIcon('addmarker') + '<span>Ny markör</span></a> \
+			<a href="#" class="trailReport mapButton" title="Rapportera en led som ska ändras">' + svgIcon('warning') + '<span>Felaktig led</span></a> \
+			</div>';
+		L.DomEvent.disableClickPropagation(container);
+		L.DomEvent.disableScrollPropagation(container);
+	}
+	// Which markers to show, in the same box as the map layers
+	function addMarkerFilter(layersControl) {
+		var list = $(layersControl.getContainer()).find('.leaflet-control-layers-list');
+		list.prepend('<h3>Karta</h3>');
+		list.find('.leaflet-control-layers-separator').after('<h3>Visa på kartan</h3>');
+		list.append(' \
+			<h3>Markörer</h3> \
+			<div class="markerFilter"> \
+			<label> \
+				<input type="radio" id="showAllMarkers" name="querySelector" checked="checked"> \
+				<span> Alla markörer</span> \
+			</label> \
+			<label> \
+				<input type="radio" id="showNewMarkes" name="querySelector"> \
+				<span> Nya och ändrade markörer</span> \
+			</label> \
+			<label> \
+				<input type="radio" id="removeAllMarkers" name="querySelector"> \
+				<span> Inga markörer</span> \
+			</label> \
+			</div>');
+		$(layersControl.getContainer()).find('.leaflet-control-layers-toggle')
+			.attr({title: 'Kartlager', 'aria-label': 'Kartlager'}).addClass('mapButton').html(svgIcon('layers') + '<span>Kartlager</span>');
+	}
 	var addShareButton = L.Control.extend({
 		options: {
 				position: 'bottomright'
@@ -151,7 +110,7 @@ $(document).ready(function() {
 			var container = L.DomUtil.create('div', 
 				'leaflet-control-share leaflet-bar leaflet-control shareMap');
 				
-			container.innerHTML += '<a href="#" class="leaflet-bar-part leaflet-bar-part-single" title="Dela/Spara kartbild"></a>';
+			container.innerHTML += '<a href="#" class="leaflet-bar-part leaflet-bar-part-single" title="Dela/Spara kartbild">' + svgIcon('share') + '</a>';
 			return container;
 		}
 	});
@@ -163,79 +122,42 @@ $(document).ready(function() {
 			var container = L.DomUtil.create('div', 
 				'leaflet-control-print leaflet-bar leaflet-control printMap');
 				
-			container.innerHTML += '<a href="#" class="leaflet-bar-part leaflet-bar-part-single" title="Skruv ut kartan"></a>';
+			container.innerHTML += '<a href="#" class="leaflet-bar-part leaflet-bar-part-single" title="Skriv ut kartan">' + svgIcon('print') + '</a>';
 			return container;
 		}
 	});
-	var openOsmLink = L.Control.extend({
-		options: {
-				position: 'bottomleft'
-		},
-		onAdd: function (map) {
-				// create the control container with a particular class name
-				var touch = "";
-				if (touchDev) var touch = "leaflet-touch ";
+	function addLocateControl() {
+		// add location control to global name space for testing only
+		// on a production site, omit the "lc = "!
+		lc = L.control.locate({
+			position: 'bottomright',
+			follow: true,
+			onLocationError: function(err) {showAlert("Kunde inte hitta din position<br><p class='textlinkmini'>"+err.message+"</p>");console.log(err);},
+			strings: {
+				title: "Visa var jag är",  // title of the locate control
+				popup: "Du är inom ca {distance} {unit} från denna punkt.",  // text to appear if user clicks on circle
+			},
+			locateOptions: {
+				maxZoom: 14,
+				enableHighAccuracy: true,
+				watch:true,
+			},
+			// range circle
+			circleStyle: {
+				color: '#F9B8D2',
+				fillColor: '#F9B8D2',
+				fillOpacity: 0.40,
+				opacity: 0.7
+	        },
+			// inner marker
+			markerStyle: {
+				color: '#CC0000',
+				fillColor: '#CC0000',
+			},
+		}).addTo(map);
+		$(lc.getContainer()).find('a').html(svgIcon('locate'));
+	}
 
-				var container = L.DomUtil.create('a', touch +
-					'leaflet-control-attribution leaflet-control-links');
-				container.href ='#';
-				container.innerHTML ='Öppna i OSM';
-				container.title = 'Öppna kartan i OpenStreetMap';
-
-				container.onclick = function() {
-					latlong = map.getCenter();
-					zoom = map.getZoom();
-					lat = latlong.lat;
-					lng = latlong.lng;
-					openLink = "http://www.openstreetmap.org/?lat=" 
-						+ lat+"&lon="+lng+"&zoom="+zoom;
-					window.open(openLink,'_blank');
-				}
-				
-				return container;
-		}
-	});
-	var openOsmEditLink = L.Control.extend({
-		options: {
-				position: 'bottomleft'
-		},
-		onAdd: function (map) {
-				// create the control container with a particular class name
-				var touch = "";
-				if (touchDev) var touch = "leaflet-touch ";
-				
-				var container = L.DomUtil.create('a', touch +
-					'leaflet-control-attribution leaflet-control-links');
-				container.href ='#';
-				container.innerHTML ='Editera i OSM';
-				container.title = 'Öppna kartan i OpenStreetMap Editor';
-
-				container.onclick = function() {
-					latlong = map.getCenter();
-					zoom = map.getZoom();
-					if (zoom < 13) zoom=13; 
-					lat = latlong.lat;
-					lng = latlong.lng;
-					openLink = "http://www.openstreetmap.org/edit?lat=" 
-						+ lat+"&lon="+lng+"&zoom="+zoom;
-					window.open(openLink,'_blank');
-				}
-				
-				return container;
-		}
-	});
-	var addGooglePlayButton = L.Control.extend({
-		options: {
-				position: 'bottomright'
-		},
-		onAdd: function (map) {
-			var container = L.DomUtil.create('div', 'googlePlayBtn');
-				
-			container.innerHTML += '<img alt="Android app on Google Play" src="https://developer.android.com/images/brand/en_app_rgb_wo_45.png" />';
-			return container;
-		}
-	});
-	
 	var skoterleder = new L.tileLayer('https://tiles.skoterleder.org/tiles/{z}/{x}/{y}.png', {
 		maxZoom: 16,
 		maxNativeZoom: 14,
@@ -280,20 +202,18 @@ $(document).ready(function() {
 			);
 	TrailArea.init(layersControl);
 
-	map.addControl(new moreInfoButton()); 
+	addMapActions();
 	TrailReport.init();
-	map.addControl(new addMarkerControllButton());
 	map.addControl(new userButton());
-	map.addControl(new addQueryButton());
 	map.addControl(layersControl);
-	map.addControl(new openOsmLink()); 
-	map.addControl(new openOsmEditLink());
-	// if (!touchDev) map.addControl(new addGooglePlayButton());
-	map.addControl(new addPrintButton());
+	addMarkerFilter(layersControl);
+	// The first one ends up at the bottom
+	map.addControl(L.control.zoom({position: 'bottomright', zoomInTitle: 'Zooma in', zoomOutTitle: 'Zooma ut'}));
+	addLocateControl();
 	map.addControl(new addShareButton());
-	
-	// L.Control.Measure().addTo(map);
-	// https://github.com/IL2HorusTeam/leaflet.measure
+	map.addControl(new addPrintButton());
+	Measure.init();
+	BackButton.init();
 
 	// Icons from http://mapicons.nicolasmollet.com/
 	icon[1] = 'images/icons/snowmobile-green.png';
@@ -391,7 +311,7 @@ $(document).ready(function() {
 		showAlertMap(" \
 		Välkommen! Kartan uppdateras av användarna och felaktigheter kan förekomma.<br /> \
 		Lokala regler och lagar ska följas.	Respektera skyltning av leder och andra förbud.<br /> \
-		Webbsidan använder kakor (cookies). Klicka här för att godkänna. \
+		Webbsidan använder kakor (cookies). \
 		");
 	}
 	
@@ -400,34 +320,6 @@ $(document).ready(function() {
 		map.invalidateSize(false);
 	});
 	
-	// add location control to global name space for testing only
-	// on a production site, omit the "lc = "!
-	lc = L.control.locate({
-		follow: true,
-		onLocationError: function(err) {showAlert("Kunde inte hitta din position<br><p class='textlinkmini'>"+err.message+"</p>");console.log(err);},
-		strings: {
-			title: "Visa var jag är",  // title of the locate control
-			popup: "Du är inom ca {distance} {unit} från denna punkt.",  // text to appear if user clicks on circle
-		},
-		locateOptions: {
-			maxZoom: 14,
-			enableHighAccuracy: true,
-			watch:true,
-		},
-		// range circle
-		circleStyle: {
-			color: '#F9B8D2',
-			fillColor: '#F9B8D2',
-			fillOpacity: 0.40,
-			opacity: 0.7
-        },
-		// inner marker
-		markerStyle: {
-			color: '#CC0000',
-			fillColor: '#CC0000',
-		},
-	}).addTo(map);
-
 	map.on('startfollowing', function() {
 		map.on('dragstart', lc.stopFollowing);
 	}).on('stopfollowing', function() {
@@ -441,7 +333,11 @@ $(document).ready(function() {
 		updateMapHash();
 		dispalyMarkers();
 	});
+	map.on('popupopen', function() {
+		$('body').addClass('popup-open');
+	});
 	map.on('popupclose', function(e) {
+		$('body').removeClass('popup-open');
 		updateMapHash(); 
 	});
 
@@ -475,7 +371,8 @@ $(document).ready(function() {
 		var layer = "";
 		if (baseLayer) var layer = "/" + baseLayer
 		
-		newHash("#!map/" + zoom + "/" + lat + "/" + lng + layer)
+		// The map can be moved beside the open menu; keep the link to what is open
+		if (!$(".info").is(":visible")) newHash("#!map/" + zoom + "/" + lat + "/" + lng + layer)
 
 		if(new Date().getTime() > timeout) {
 			timeout = new Date().getTime() + 1*60*1000; //add 15 minutes;
@@ -535,8 +432,7 @@ $(document).ready(function() {
 		var updatetime = data.updatetime;
 		var latlng = data.latlng;
 		var comments = data.comments;
-		var maxPopupWidth = 280;
-		if ($(window).width() < 480) maxPopupWidth = 200;
+		var popupWidth = Math.min(300, $(window).width() - 56);
 		var hedline = "Skapad"
 		if (updatetime) {	// if marker is change
 			hedline = "Ändrad"
@@ -553,16 +449,6 @@ $(document).ready(function() {
 			loadMarkerPanel(id);
 			return false;
 			});
-		container.on('click', '.cancelLink', function() {
-			map.removeLayer(popup);
-			document.title = "Skoterleder.org - Snöskoterkarta!"
-			updateMapHash();
-			return false;
-		});
-		container.on('click', '.linkThis', function() {
-			newHash("#!marker/"+id); 
-			return false;
-		});		
 		container.on('click', '.linkZoom', function() {
 			map.setView(latlng,11)
 			newHash("#!marker/"+id); 
@@ -576,40 +462,28 @@ $(document).ready(function() {
 		
 		description = zParse.BBCodeToHtml(description);
 		
-		container.html( inactivText + " \
-			<h2>"+title+"</h2><p>"+description.replace(/\r?\n/g, '<br>')+"</p> \
-			<div class='pupupdivider'></div> \
-			<p class='textlink created'>" + hedline + " av: "+ name + " </p>\
-			<p class='textlink'>" + created + "&nbsp;&nbsp; <img src='images/icons/comment.png' \
-			 title='Kommentarer' class='iconImg' width='14' height='12'> " + comments + " \
-			 &nbsp;&nbsp; \
-			 <img src='images/icons/open.png' title='Visad " + data.count + " ggr' \
-			 width='16' height='12' class='iconImg'> \
-			" + data.count + " \
-			</p> \
-			<a href='#!marker/"+id+"' class='linkThis textlink floatRight'>Länk hit</a> \
-			<a href='#!marker/"+id+"' class='linkZoom textlink floatRight'>Zoom</a> \
-			</p> \
-			<div class=''> \
-			<p id='popupLinks' class='floatRight'><a href='#' class='okLink linkButton'> \
-			Mer information</a> <a href='#' class='cancelLink linkButton'>Stäng</a></p> \
-			</div><div class='clearboth'></div> \
+		var when = hedline + " " + created;
+		if ( data.name == "Import" ) when = "Importerad från OSM" + (updatetime ? ", ändrad " + created : "");
+
+		container.addClass("markerPopup").html( inactivText + " \
+			<h2>"+title+"</h2> \
+			<p>"+description.replace(/\r?\n/g, '<br>')+"</p> \
+			<p class='meta'>" + when + "</p> \
+			<p class='meta'><span>" + svgIcon('comment') + countText(comments, "kommentar", "kommentarer") + "</span> \
+			<span>" + svgIcon('eye') + "Visad " + countText(data.count, "gång", "gånger") + "</span></p> \
+			<div class='popupButtons'> \
+			<a href='#!marker/"+id+"/show' class='okLink btn primary'>Mer information</a> \
+			<a href='#!marker/"+id+"' class='linkZoom btn secondary'>" + svgIcon('zoom') + "Zooma</a> \
+			</div> \
 			");
 		
 		var y=-27;
 		if (data.type > 499 ) y=0;
 		
-		popup = L.popup( {offset: new L.Point(0, y),maxWidth: maxPopupWidth,})
+		popup = L.popup( {offset: new L.Point(0, y),minWidth: popupWidth, maxWidth: popupWidth})
 		.setLatLng(latlng)
 		.setContent(container[0])
 		.openOn(map);		
-
-		if ( data.name == "Import" ) {
-			$(".created").html("Importerad från OSM");
-			if ( updatetime ) $(".created").append(", ändrad");
-		}
-
-		
 
 		if (linkin) map.setView(latlng,11);
 
@@ -623,9 +497,8 @@ $(document).ready(function() {
 	}
 
 	function loadMarkerPanel(id){
-		$("#showMarkerBox").empty();
-		
-		$("<p>").text("Laddar...").appendTo("#showMarkerBox");
+		hideContentBox();
+		$("#showMarkerBox").html(panelHeader("Markör")).append("<div class='panelBody'><p>Laddar...</p></div>");
 		
 		var loadtime = 0;
 		if (typeof dataCache[id] != 'undefined') loadtime = dataCache[id].loadtime;
@@ -650,25 +523,17 @@ $(document).ready(function() {
 	}
 
 	function dispalyMarkerPanel(id,data) {
-		var avatarlink  = "<img src='https://www.gravatar.com/avatar/" + data.md5 + "?d=retro&s=50.jpg' class='floatLeft'>";
-		var changeHTMLtext = "";
-		var commentsHTMLtext = "";
+		var changeMarkerLink = "";
 		var shareUrl = serverUrl + "marker/?id=" + id;
-		if (data.updatetime) changeHTMLtext = "<p class='narrow'>Ändrad: " + data.updatetime + "</p>";
-		if (data.commenttime) commentsHTMLtext = "<p class='narrow'>Senaste kommentar: " + data.commenttime + "</p>";  // Not in use!
-		
 		newHash("#!marker/"+ id + "/show","new");
 		document.title = "Skoterleder.org - " + data.title;
 		trackPageview(window.location.hash);
 
-		$("#showMarkerBox").empty();
-		$('#showMarkerBox').css('overflow','auto');
+		$("#showMarkerBox").html(panelHeader("Markör"));
 
-		var div = $("<div>").addClass("markerContent").appendTo("#showMarkerBox");
+		var div = $("<div>").addClass("panelBody").appendTo("#showMarkerBox");
 		
-		div.on('click', '.closeMarkerBox', function() {
-			closeMarkerBox();
-		});
+		$("#showMarkerBox .panelClose").click(closeMarkerBox);
 		
 		function closeMarkerBox() {
 			hidebox('#showMarkerBox');
@@ -683,15 +548,15 @@ $(document).ready(function() {
 			showUserPage(id);
 			return false;
 		});
-		div.on('click', '.adminFlag', function() {
+		div.on('click', '.markerFlag', function() {
 			$("#displayInfo").empty();
 			$("#displayInfo").append(" \
 			<h3>Flagga denna markör som olämplig</h3> \
 			<p>Använd denna funktion bara när inehållet är kränkande eller på annat sätt olämpligt.</p> \
 			<form action='#' id='flagMarker'> \
 			<p><textarea id='flagDesc' name='description' rows='5'>Kort motivering</textarea></p> \
-			<p><input type='submit' value='Skicka' class='inputbutton'> \
-			<input type='button' value='Avbryt' class='close inputbutton'></p> \
+			<p class='boxButtons'><input type='button' value='Avbryt' class='close inputbutton'> \
+			<input type='submit' value='Skicka' class='inputbutton'></p> \
 			<input type='hidden' name='hash' value='" + data.hash + "'> \
 			<input type='hidden' name='id' value='" + id + "'></form> \
 			");
@@ -740,59 +605,51 @@ $(document).ready(function() {
 			if ($("#flagDesc").val() === "Kort motivering") $("#flagDesc").val("");
 		});
 		div.on('click', '.showShareLink', function() {
-			if (!$('.shareLinkText').length ) {
-				$( ".showShareLink" ).after( "<p><input type='text' value='" + shareUrl +
-					"' class='shareLinkText'></p>" );
-			}
-			newHash("#!marker/"+ id + "/show");
+			$(".shareLink").toggle().find("input").select();
 			return false;
-		});		
+		});
+		div.on('click', '.zoomMarker', function() {
+			map.setView(data.latlng, 13);
+			// The panel covers the map on a phone
+			if ($(window).width() < PANEL_BREAKPOINT) closeMarkerBox();
+			return false;
+		});
 		
 		data.description = zParse.BBCodeToHtml(data.description); 
 
 		if (data.status != "1") {
 			$("<p>").addClass("alerttext").html("Denna markör är inte aktiv och syns inte på kartan").appendTo(div);
 		}
-		$("<h3>").html(data.title).appendTo(div);
+		var type = icon[data.type] ? data.type : 1;
+		$(div).append("<div class='markerTitle'><img src='" + icon[type] + "' alt=''><div><h2>" + data.title + "</h2> \
+			<p class='meta'>" + markerTypes[type] + "</p></div></div>");
 		$("<p>").html(data.description.replace(/\r?\n/g, '<br>')).appendTo(div);
+		if ( data.description == "" && data.type > 499 ) {
+			$("<p>").addClass("gray").text("Denna markör är importerad från OSM, komplettera gärna med mer information. Alla kan ändra denna markör/text.").appendTo(div);
+		}
 
-		if ( data.isUsers == 2 ) {
-			changeMarkerLink = "<a href='#' class='changeMarkerLink textlink'>Administrera</a>"
-		}
-		if ( data.isUsers == 1 ) {
-			changeMarkerLink = "<a href='#' class='changeMarkerLink textlink'>Ändra denna markör</a>"
-		}
-		if ( data.isUsers == -1 ) {
-			changeMarkerLink = "<a href='#' class='changeMarkerLink textlink'>Du är ej inloggad</a>"
-		}
-		if ( data.isUsers == 0 ) {
-			changeMarkerLink = "<span class='textlink'>Ej din markör</span>"
-		}
-		if ( data.changeable ) {
-			changeMarkerLink = "<a href='#' class='changeLink textlink'>Ändra denna markör</a>"
-		}
+		// Who may change it: 2 moderator, 1 owner, 0 somebody else, -1 not logged in
+		if ( data.isUsers == 2 ) changeMarkerLink = "<a href='#' class='changeMarkerLink btn secondary'>" + svgIcon('edit') + "Administrera</a>";
+		if ( data.isUsers == 1 ) changeMarkerLink = "<a href='#' class='changeMarkerLink btn secondary'>" + svgIcon('edit') + "Ändra markören</a>";
+		if ( data.changeable ) changeMarkerLink = "<a href='#' class='changeLink btn secondary'>" + svgIcon('edit') + "Ändra markören</a>";
 
 		$(div).append(" \
-		<table><tr><td>\
-		<div class='submitterAvatar'>" + avatarlink + " </div> \
-		</td><td class='textlink'>\
-		<p class='narrow created'>Skapad av: " + data.name + " </p> \
-		<p class='narrow'>Skapad: " + data.createtime + " </p> " + changeHTMLtext + " \
-		</td></tr></table> \
-		<p class='narrow'>" + changeMarkerLink + " \
-		<a href='#' class='adminFlag textlink'>Flagga som olämpligt</a></p> \
-		<p class='narrow' style='padding-top: 7px;'><a href='#!marker/"+id+"/show' class='textlink showShareLink'>Visa dela-länk</a></p> \
-		<p class='nodinfo narrow'></p> \
+		<p class='meta created'>" + (data.name == "Import" ? "Importerad från OSM" : "Skapad av " + data.name) + ", " + data.createtime.substr(0, 10) +
+			(data.updatetime ? "<br>Ändrad " + data.updatetime.substr(0, 10) : "") + "</p> \
+		<div class='buttonRow'> \
+			<a href='#' class='zoomMarker btn secondary'>" + svgIcon('zoom') + "Zooma</a> \
+			<a href='#' class='showShareLink btn secondary'>" + svgIcon('share') + "Dela</a> \
+		</div> \
+		<p class='shareLink' style='display: none'><label>Länk till markören \
+			<input type='text' readonly value='" + shareUrl + "' class='shareLinkText'></label></p> \
+		" + changeMarkerLink + " \
+		<p class='nodinfo'></p> \
+		<a href='#' class='markerFlag textLink'>" + svgIcon('flag') + "Flagga som olämplig</a> \
 		<div id='displayInfo'></div> \
 		"
 		); 
-		if ( data.name == "Import" ) $(".created").html("Importerad från OSM");
-		if ( data.description == "" && data.type > 499 ) {
-			$(".markerContent h3").after("<p class='textlink'>Denna markör är importerad från OSM, komplettera gärna med mer information. Alla kan ändra denna markör/text.</p>");
-		}
 		if ( data.node ) {
-			$(".nodinfo").append("<a class='textlink' href='http://www.openstreetmap.org/node/"+data.node+"' target='_blank'>Visa nod "+data.node+" på OSM</a>");			
-			$(".nodinfo").css('padding-top',7);
+			$(".nodinfo").append("<a href='https://www.openstreetmap.org/node/"+data.node+"' target='_blank'>Visa nod "+data.node+" på OSM</a>");			
 		}
 		
 		div.on('click', '.changeLink', function() {
@@ -802,50 +659,37 @@ $(document).ready(function() {
 
 		$("<div>").attr("id","disqus_thread").appendTo(div);
 
-		$("<p>").addClass("linkButtonLong closeMarkerBox").html("<a href='#' class='closeMarkerBox'>Stäng</a>").appendTo(div);
-		
 		$( "#showMarkerBox" ).data( "markerid", id);
 		$( "#showMarkerBox" ).data( "hash", data.hash);
 	
 		loadDisqus(id,data.title,'marker');
-		setTimeout(check_showMarkerBox_Width, 3000);
 	}
 
-	function check_showMarkerBox_Width() { // Then using facebook the overflow must be visible
-		var divWidth = $('#showMarkerBox')[0].scrollWidth;
-
-		if (divWidth > 400) {
-			$('#showMarkerBox').css('overflow','visible');
-		}
-
-		if ($('#showMarkerBox').css('margin-left') === '0px' ) setTimeout(check_showMarkerBox_Width, 1000);
-	}	
-	
 	function changeMarker(id, hash) { 
 		if (!hash) hash = "";
 		saveButtonText = "Spara";
 		var message = "";
 		
-		$("#showMarkerBox").empty();
-		$("<p>").text("Laddar...").appendTo("#showMarkerBox");
+		hideContentBox();
+		$("#showMarkerBox").html(panelHeader("Ändra markör")).append("<div class='panelBody'><p>Laddar...</p></div>");
 		
 		trackPageview('#changeMarker/'+id);
 		
 		$.getJSON('inc/getmarker.php?id='+id, function(data) { 
 
-			$("#showMarkerBox").empty();
+			$("#showMarkerBox").html(panelHeader("Ändra markör"));
+			$("#showMarkerBox .panelClose").click(function() {
+				hidebox('#showMarkerBox');
+				updateMapHash();
+			});
 		
 			// console.log(data);
 			map.setView(data.latlng,11);
 			// data.description = data.description.replace(/<br ?\/?>/g, "");
-			var avatarlink  = "<img src='https://www.gravatar.com/avatar/" + data.md5 + "?d=retro&s=50.jpg' class='floatLeft'>";
-			
 			document.title = "Skoterleder.org - Ändra - " + data.title;
 			newHash("#!marker/"+ id + "/change/" + hash,"new"); 
 			
-			var div = $("<div>").addClass("markerContent").appendTo("#showMarkerBox");
-
-			$("<h3>").html("Ändring av markör").appendTo(div);
+			var div = $("<div>").addClass("panelBody").appendTo("#showMarkerBox");
 			
 			if (data.status === "0") {
 				saveButtonText = "Spara och aktivera";
@@ -879,9 +723,6 @@ $(document).ready(function() {
 			
 			$("<div>").addClass("clearboth").appendTo(div);
 			$("<p>").addClass("error").appendTo(div);
-			$("<h4>").html("Skapad av:").appendTo(div);
-			$("<div>").addClass("submitterAvatar").html(avatarlink).appendTo(div);
-			
 			$("<p>").addClass("narrow").html("Skapad av: " + data.name).appendTo(div);
 			$("<p>").addClass("narrow").html("Skapad den: " + data.createtime).appendTo(div);
 			
@@ -893,7 +734,7 @@ $(document).ready(function() {
 			
 			if (data.status === "1" && !data.changeable) $("<p>").addClass("linkButtonLong removeMarkerButton").text("Inaktivera markör").appendTo(div);
 			
-			$("<p>").addClass("linkButtonLong showCommentsButton").text("Visa kommentarer").appendTo(div);
+			$("<p>").addClass("linkButtonLong showCommentsButton").text(commentLinkText(data.comments)).appendTo(div);
 			
 			$('<div>', {id: 'disqus_thread'}).appendTo(div);
 			
@@ -1034,6 +875,9 @@ $(document).ready(function() {
 	}
 	
 	window.addNewMarker = function addNewMarker() {
+		Measure.stop();
+		hideContentBox();
+		hidebox('#showMarkerBox');
 		if (typeof addMarker != 'undefined') {
 			if (addMarker._icon) { // There is already a icon on screen, move it to new center of map
 				addMarker.setLatLng(map.getCenter());
@@ -1058,12 +902,12 @@ $(document).ready(function() {
 						container.html("\
 							<p>Flytta markören till rätt plats och klicka sedan på ok för att fylla på med mera information.</p>\
 							<p>Tänk på att alla kan se markörer som du skapar och det ska vara av allmänt intresse.\
-							<p><a href='#' class='okLink inputbutton'>OK</a> <a href='#' class='cancelLink inputbutton'>Avbryt</a></p>\
+							<div class='popupButtons'><a href='#' class='okLink btn primary'>OK</a> <a href='#' class='cancelLink btn secondary'>Avbryt</a></div>\
 						");
 					} else {
 						container.html("\
 							<p>För att kunna skapa markörer behöver du vara inloggad på sidan.</p>\
-							<p><a href='#' class='loginLink inputbutton'>Logga in</a> <a href='#' class='cancelLink inputbutton'>Avbryt</a></p>\
+							<div class='popupButtons'><a href='#' class='loginLink btn primary'>Logga in</a> <a href='#' class='cancelLink btn secondary'>Avbryt</a></div>\
 						");
 					}
 					return;
@@ -1098,7 +942,7 @@ $(document).ready(function() {
 		addMarker = L.marker(map.getCenter(), {
 			draggable:true,
 			opacity: 0.8,
-			}).addTo(map).bindPopup(container[0],{maxWidth:200,}).setIcon(iconType[0]);
+			}).addTo(map).bindPopup(container[0],{minWidth: 240, maxWidth: 240}).setIcon(iconType[0]);
 			
 		coordinate = addMarker.getLatLng();
 		$("#lat").val(coordinate.lat);
@@ -1116,11 +960,6 @@ $(document).ready(function() {
 	}
 
 	function myMarkers(ehash) {
-		var windowWidth = $(window).width()
-		if (windowWidth < 600) {
-			$("#listBox").width( windowWidth )
-		}
-		
 		$("#listBox").empty();
 		$("#listBox").show();
 		
@@ -1132,17 +971,14 @@ $(document).ready(function() {
 			
 			document.title = "Skoterleder.org - Mina markörer";
 			
-			$("#listBox").empty();
-			$('#listBox').css('overflow','auto');
-
-			var div = $("<div>").addClass("markerContent").appendTo("#listBox");
-			
-			div.on('click', '.closeMarkerBox', function() {
+			$("#listBox").html(panelHeader("Mina markörer"));
+			$("#listBox .panelClose").click(function() {
 				$("#listBox").empty();
 				$("#listBox").hide();
-				return false;
 			});
-				
+
+			var div = $("<div>").addClass("panelBody").appendTo("#listBox");
+			
 			div.on('click', '.zoomToClick', function() {
 				var latlng = [];
 				latlng[0] = $(this).data('lat');
@@ -1160,8 +996,6 @@ $(document).ready(function() {
 			});
 			
 
-			$("<h2>").html("Mina markörer:").appendTo(div);
-			
 			for(var i=0;i<data.marker.length;i++){
 				var point = data.marker[i];
 			
@@ -1191,9 +1025,6 @@ $(document).ready(function() {
 			$("<p>").addClass("narrow").html("<a href='#mymarkers/" + ehash + "'>Länk</a> till denna lista. " + 
 			"Den som har länken kan se listan, men för att ändra måste du vara inloggad.").appendTo(div);
 	
-			$("<p>").addClass("linkButtonLong closeMarkerBox").html("<a href='#' class='closeMarkerBox'>Stäng</a>").appendTo(div);
-			
-
 			
 		})
 		.fail(function(jqXHR, textStatus, errorThrown){ /* assign handler */
@@ -1323,6 +1154,9 @@ $(document).ready(function() {
 	});
 
 	function initSelectBox(type){
+		Measure.stop();
+		hideContentBox();
+		hidebox('#showMarkerBox');
 		// console.log($("#shareBox").has( "div" ).length);
 		if ($("#shareBox").has( "div" ).length) return // menu already there.
 		
@@ -1742,7 +1576,7 @@ $(document).ready(function() {
 	}
 
 	function hideInfo() {
-		$('.content-box').slideUp(400);
+		$('.content-box').hide();
 		$('#grayout').hide(10);
 		$('.info').hide();
 		document.title = "Skoterleder.org - Snöskoterkarta!"
@@ -1751,7 +1585,6 @@ $(document).ready(function() {
 	}
 	
 	$(window).resize(function(){
-		moveInfo();
 		moveAlertbox();
 	});
 
@@ -1766,6 +1599,7 @@ $(document).ready(function() {
 
 	$('.addMarker').click(function(){
 		addNewMarker();
+		return false;
 	});
 
 	$('.close').click(function() {
@@ -1810,25 +1644,42 @@ $(document).ready(function() {
 		if ($('#disqus_thread').length) $('#disqus_thread').remove();
 	});	
 
-	$(".infoClose").click(function() {
+	$(document).on('click', '.infoClose', hideInfo);
+	// On a phone the map is seen beside the menu; a tap there only closes the menu
+	document.addEventListener('click', function(e) {
+		if ($(window).width() >= PANEL_BREAKPOINT || !$('.menu').is(':visible') || $(e.target).closest('#main-info, #alert, #alertMap').length) return;
+		// Not the click that opened the menu, or one made by a script
+		if (!e.isTrusted) return;
+		e.preventDefault();
+		e.stopPropagation();
 		hideInfo();
-	});	
+	}, true);
+	$(".menuBack").click(function() {
+		openSection();
+	});
+	$(".menu a[data-section]").click(function() {
+		openSection($(this).data("section"));
+		return false;
+	});
 
-	$('.collapsible').click(function() {
-		var div = $(this).data("collaps");
-		var title = $(this).text();
-		
-		if ($("." + div).css("display") === "none") {
-			$(".hidden").slideUp(200);
-			$("." + div).slideDown();
-			newHash("#!info/" + div);
-			document.title = "Skoterleder.org - " + title;
-			trackPageview('#info/' + div);
-		} else {
-			$("." + div).slideUp(200);
-			newHash("#!info");
-		}
-	});	
+	$(".showTrailAreas").click(function() {
+		hideInfo();
+		TrailArea.show();
+		return false;
+	});
+	$(".measureMap").click(function() {
+		hideInfo();
+		Measure.start();
+		return false;
+	});
+	$(".openOsm, .editOsm").click(function() {
+		var edit = $(this).hasClass("editOsm");
+		var center = map.getCenter();
+		var zoom = map.getZoom();
+		if (edit && zoom < 13) zoom = 13;
+		window.open("https://www.openstreetmap.org/" + (edit ? "edit" : "") + "#map=" + zoom + "/" + center.lat.toFixed(5) + "/" + center.lng.toFixed(5), "_blank");
+		return false;
+	});
 
 	$('.showComments').click(function() {
 		var id = $(this).data( "id");
@@ -1848,7 +1699,7 @@ $(document).ready(function() {
 		trackPageview('#New-markers');
 	});
 	$('#removeAllMarkers').click(function() {
-		map.removeLayer(markers);
+		if (markers) map.removeLayer(markers);
 		trackPageview('#Remove-markers');
 	});
 	$('#showAllMarkers').click(function() {
@@ -1856,15 +1707,6 @@ $(document).ready(function() {
 		trackPageview('#All-markers');
 	});
 	 
-	$(".queryLink").click( function() {
-		$(".queryList").toggle(100);
-		return false;
-	});
-	
-	$(".markerQuery").mouseleave( function() {
-		$(".queryList").slideUp(100);
-	});
-
 	$(".printMap").click( function() {
 		initSelectBox("print");
 		return false;
@@ -1874,10 +1716,6 @@ $(document).ready(function() {
 		return false;
 	});
 	
-	$(".googlePlayBtn").click( function() {
-		showInfo("improve");
-	});
-
     $(window).focus(function() {
 		if ((lastVersionCheckTime + 30*60*1000) < new Date().getTime()) {
 			// Limit version check to 30 minut
@@ -1890,7 +1728,11 @@ $(document).ready(function() {
 function newHash(hash){
 	lastHash = hash;
 	lastActiveTime = new Date().getTime();
-	location.replace(lastHash); 
+	try {
+		// Keeps the state that js/back-button.js has saved in the entry
+		history.replaceState(history.state, '', lastHash);
+	} catch (e) { // Safari allows a limited number of these in a short time
+	}
 }
 
 function checkForUppdates(){
@@ -1945,40 +1787,67 @@ function checkForReload(){
 	}
 }
 
-function showbox(div) {
+// ---- Panels: the menu (#main-info), a marker (#showMarkerBox) and a new marker (#newMarkerBox) ----
+//
+// Beside the map on a computer and over the whole screen on a phone, see css/map.css.
 
+var PANEL_BREAKPOINT = 760; // same width as in css/map.css
+
+// Same as the titles of the marker types in the form for a new marker
+var markerTypes = {1: 'Information om skoterled', 2: 'Allmän information', 3: 'Blockerad skoterled', 4: 'Varning, fara!',
+	5: 'Rapportera kartfel', 6: 'Skoterparkering', 7: 'Servering för skoteråkare', 500: 'Bensinstation tillgänglig med skoter',
+	501: 'Vindskydd eller liknande', 502: 'Stuga tillgänglig med skoter'};
+
+// An icon from the list at the top of index.html
+function svgIcon(name) {
+	return '<svg class="icon" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+}
+
+function countText(count, one, many) {
+	return count + " " + (count == 1 ? one : many);
+}
+
+function panelHeader(title) {
+	return "<div class='header'><h2 class='panelTitle'>" + title + "</h2> \
+		<button type='button' class='panelClose' aria-label='Stäng'>" + svgIcon('x') + "</button></div>";
+}
+
+function showbox(div) {
 	if (div === "#newMarkerBox")  hidebox("#showMarkerBox");
 	if (div === "#showMarkerBox") hidebox("#newMarkerBox");
-	
-	var windowWidth = $(window).width()
-	if (windowWidth < 600) {
-			$( div ).width( windowWidth )
-	}
-	
-	var width = $(div).outerWidth();
-	
-	if ($(div).css( "marginLeft" ) != "0px") {
-		
-		$(div).animate({
-			marginLeft: 0}, 500 );
-	
-		$(".leaflet-control-zoom").animate({ 
-			marginLeft: "+=" + width + "px"}, 500 );	
-	}
+	$(div).addClass("open");
+	panelsChanged();
 }
+
 function hidebox(div) {
-	var width = $(div).outerWidth();
-	
-	if ($(div).css( "marginLeft" ) === "0px") {
-		$(".leaflet-control-zoom").animate({ 
-			marginLeft: "-=" + width + "px",
-			}, 500, function() {
-				$(".leaflet-control-zoom").css({marginLeft:'10px'});
-			});
-		$(div).animate({
-			marginLeft: "-=" + width + "px",
-			}, 500 );
-	}
+	$(div).removeClass("open");
+	panelsChanged();
+}
+
+// Close the menu without changing the address
+function hideContentBox() {
+	$('.content-box, .info, .dynamic-text, #grayout').hide();
+	if ($('.info').has('#disqus_thread').length) $('#disqus_thread').remove();
+}
+
+// Moves the buttons on the map beside an open panel, and tells the popups which part of the map is free:
+// a popup must not open under the buttons or the panel
+function panelsChanged() {
+	var open = $('#main-info').is(':visible') || $('#showMarkerBox, #newMarkerBox').hasClass('open');
+	var phone = $(window).width() < PANEL_BREAKPOINT;
+	$('body').toggleClass('panel-open', open);
+	TrailArea.fitBoxes();
+	L.Popup.mergeOptions({
+		autoPanPaddingTopLeft: [open && !phone ? 408 : 12, 72],
+		autoPanPaddingBottomRight: phone ? [12, 322] : [76, 12]
+	});
+}
+
+function watchPanels() {
+	// The menu is shown and hidden in many places, so watch the box itself
+	if (window.ResizeObserver) new ResizeObserver(panelsChanged).observe(document.getElementById('main-info'));
+	$(window).on('resize', panelsChanged);
+	panelsChanged();
 }
 
 function showAlert(text) {
@@ -1992,80 +1861,58 @@ function showAlertMap(text) {
 	$('#alertMap').show(500);
 }
 
+// Opens the menu, or one of its sections. #!info/<section> comes here; an unknown section opens the menu.
 function showInfo(div,extra) {
 	
 	hidebox('#showMarkerBox');
-	var hash = "#!info";
-	var title = "Skoterleder.org - Mer Information"
-	var extrahash = "";
-	if (typeof div === 'undefined') {
-		newHash(hash);
-	} else {
-		$("." + div).slideDown();
-		if (typeof extra != 'undefined') extrahash = '/' + extra;
-		newHash("#!info/" + div + extrahash);
-		// To do, update title!
-	}
+	hidebox('#newMarkerBox');
 
 	updateGPXareaTbl();
-	// Refresh the nearest trail areas for the current map position, also when the section was left open
-	if (div === 'about-trail-areas' || $('.about-trail-areas').css('display') !== 'none') TrailArea.list();
+	loadCommentCounts();
 
-	document.title = title
 	$(".dynamic-text").empty();
 	
-	moveInfo();
-	$('#grayout').show();
+	// The map can be used beside the menu, so it isn't dimmed
+	$('#grayout').hide();
 	$('.info').show();
-	$('.showComments').show();
-	$('.content-box').slideDown(500);
-	$("#grayout").attr("close","content-box");
+	openSection(div, extra);
+	$('.content-box').show();
 
 	// Load all images
 	$('.replaceImage').each(function () {
 		$(this).attr('src',$(this).data('load'));
 	});
 
-	if ($('#disqus_thread').length) $('#disqus_thread').remove();  // Remove old div
-	$("<div id='disqus_thread'>").appendTo('.infoDisqus');
-	loadDisqus('info','Information','info');
-	$('.infoComments').hide();
-
-	if ($('.version').length) $('.version').remove();
-	var reloadPage = ""
-	if (typeof newVersionFlag != 'undefined') reloadPage = " Reloadpage"
-	var showVersion = "<p class='version gray'>Version: "+version+reloadPage+"</p>";
-	$(showVersion).appendTo('.info');
+	$(".info .version").text("Version: " + version + (typeof newVersionFlag != 'undefined' ? " Reloadpage" : ""));
 
 	trackPageview(window.location.hash);
 }
 
-function moveInfo() {
-	var maxWidth=570;
-	var screenWidth = $(window).width();
-	// var divheight = $(window).height()-40;
-	var top = ($(window).height() - $('.content-box').outerHeight()) /2;
-	var left = 0;
-	var top = 0;
+// Shows one section in the open menu, or the menu itself when there is no such section
+function openSection(name, extra) {
+	if (name === "about-download-gpx") name = "about-download"; // the name used in links to its comments
+	var section = $(".info section").hide().filter(function() { return $(this).data("section") === name; });
+	var found = section.length > 0;
 
-	if ( maxWidth > screenWidth ) maxWidth = screenWidth-20;
-	
-	if (screenWidth < 600 ){
-		divWidth = screenWidth-20;
-		// divheight = $(window).height()-20;
-	} else {
-		// divheight = $(window).height()-40;
-		divWidth = maxWidth;
-		left = (screenWidth - (divWidth+20)) /2 ;
-		top = 15;
-	}
-		
-	$('.content-box').css({
-		position:'absolute',
-		top: top,
-		left: left,
-		width: divWidth,
-	});   // height: divheight,
+	if ($('#disqus_thread').length) $('#disqus_thread').remove();  // Remove old div
+	$('.showComments').show();
+	$(".menu").toggle(!found);
+	$(".menuBack").toggle(found);
+	$(".info").toggleClass("inSection", found);
+	$(".info .panelTitle").text(found ? section.data("title") : "Skoterleder.org");
+	section.show();
+	$('.content-box').scrollTop(0);
+
+	newHash("#!info" + (found ? "/" + name + (extra ? "/" + extra : "") : ""));
+	document.title = "Skoterleder.org - " + (found ? section.data("title") : "Meny");
+	if (found && $('.content-box').is(':visible')) trackPageview('#info/' + name);
+
+	// The nearest trail areas for the current map position
+	if (name === 'about-trail-areas') TrailArea.list();
+}
+
+// The panel is placed by css/map.css. Called by the scripts that also run on pages with a centered box.
+function moveInfo() {
 }
 
 function moveAlertbox () {

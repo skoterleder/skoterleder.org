@@ -1,66 +1,99 @@
-/* Simple static info pages (ios.html, create.html), no jQuery needed */
+/* The pages around the map: kommun, trail area and marker pages, and the static information pages.
+   Loaded after skoterleder.css, which has the colors, font and buttons. */
 html, body {
 	height: auto;
 }
 body {
-	background: #e9ebec;
-	color: #222;
-	line-height: 1.45;
+	background: var(--mist);
+}
+.siteBar {
+	background: #fff;
+	border-bottom: 1px solid var(--line);
+}
+.siteBarInner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	box-sizing: border-box;
+	max-width: 760px;
+	min-height: 64px;
+	margin: 0 auto;
+	padding: 8px 20px;
+}
+.siteBar .btn {
+	margin: 0;
+}
+.siteName {
+	color: var(--ink);
+	font-size: 21px;
+	font-weight: 700;
+	text-decoration: none;
 }
 .infopage {
-	max-width: 635px;
-	margin: 15px auto;
-	padding: 10px 15px 20px 15px;
+	box-sizing: border-box;
+	max-width: 760px;
+	margin: 20px auto;
+	padding: 24px 32px 32px;
 	background: #fff;
 	border-radius: 8px;
-	box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+	overflow-wrap: break-word;
 }
-.infopage header {
-	background: #2f3e46;
-	color: #fff;
-	border-radius: 6px;
-	padding: 8px 10px;
-	text-align: center;
+.infopage h1 {
+	margin: 0 0 12px;
+	font-size: 30px;
 }
-.infopage header h1 {
-	color: #fff;
+.infopage h2 {
+	margin: 32px 0 8px;
+	font-size: 22px;
 }
-.infopage header p {
-	text-align: center;
+.infopage h3 {
+	margin: 28px 0 6px;
+	font-size: 19px;
 }
-.infopage h2.pagetitle {
-	text-align: center;
-	background: #dfe3e5;
-	border-radius: 6px;
-	padding: 8px;
-	margin: 15px 0;
+.infopage .collapsdata, .infopage.trailinfo {
+	padding: 0;
+}
+.infopage.trailinfo {
+	padding: 24px 32px 32px;
 }
 .infopage img {
 	max-width: 100%;
 	height: auto;
 }
+.infopage .centerImg {
+	margin: 4px 0;
+}
+.infopage .leaflet-container img {
+	max-width: none;
+}
 .infopage img.right {
 	float: right;
 	max-width: 33%;
-	margin: 0 0 10px 10px;
+	margin: 0 0 10px 16px;
 }
 .infopage .clear {
 	clear: both;
 }
+.infopage #map {
+	height: 340px;
+	margin: 12px 0;
+	border-radius: 8px;
+	z-index: 0;
+}
 .infopage details {
-	border: 1px solid #ccc;
-	border-radius: 6px;
+	border: 1px solid var(--line);
+	border-radius: 8px;
 	margin: 8px 0;
-	padding: 0 10px;
+	padding: 0 14px;
 }
 .infopage details[open] {
 	padding-bottom: 10px;
 }
 .infopage summary {
-	font-family: Helvetica, Arial, sans-serif;
-	font-weight: bold;
+	font-weight: 600;
 	font-size: 1.1em;
-	padding: 8px 0;
+	padding: 12px 0;
 	cursor: pointer;
 }
 .infopage .video {
@@ -80,8 +113,55 @@ body {
 .infopage th, .infopage td {
 	text-align: left;
 	vertical-align: top;
-	padding: 4px 8px 4px 0;
+	padding: 6px 10px 6px 0;
 }
-.infopage .biglink {
-	margin-top: 20px;
+.infopage th {
+	padding-left: 10px;
+}
+.infopage button[type="submit"], .infopage form > button {
+	min-height: 48px;
+	padding: 8px 20px;
+	border: 1px solid var(--blue);
+	border-radius: 8px;
+	background: var(--blue);
+	color: #fff;
+	font: 600 17px/1.2 var(--font);
+	cursor: pointer;
+}
+.infopage button[type="submit"]:hover, .infopage form > button:hover {
+	background: var(--blue-dark);
+}
+.infopage button.deleteButton[type="submit"] {
+	border-color: var(--red);
+	background: var(--red);
+}
+.infopage button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+.siteFooter {
+	max-width: 760px;
+	margin: 0 auto;
+	padding: 0 20px 32px;
+	box-sizing: border-box;
+	font-size: 15px;
+}
+.siteFooter nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 20px;
+}
+.siteFooter a {
+	display: inline-block;
+	padding: 8px 0;
+}
+@media (max-width: 799px) {
+	.infopage, .infopage.trailinfo {
+		margin: 0 0 16px;
+		padding: 20px 20px 28px;
+		border-radius: 0;
+	}
+	.infopage h1 {
+		font-size: 26px;
+	}
 }

@@ -21,7 +21,8 @@
 			Sidan fungerar bra på mobila enheter!" />
 
 		<link rel="stylesheet" href="plugins/leaflet.1.7.1/leaflet.css" />
-		<link rel="stylesheet" href="css/skoterleder.css?v=20261227" />
+		<link rel="stylesheet" href="css/skoterleder.css?v=20261230c" />
+		<link rel="stylesheet" href="css/map.css?v=20261230g" />
 		<script src="plugins/leaflet.1.7.1/leaflet.js"></script> 
 		<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script> 
 		<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAhZKthLofIzNiK_3UkUHODKjmb6gDr2No" async defer></script>
@@ -33,8 +34,6 @@
 		<link rel="stylesheet" href="plugins/markercluser/MarkerCluster.css" />
 		<link rel="stylesheet" href="plugins/markercluser/MarkerCluster.Default.css" />
 		<script src="plugins/markercluser/leaflet.markercluster.js"></script>
-		<link rel="stylesheet" href="plugins/leaflet.measure.css" />
-		<script src="plugins/leaflet.measure.js"></script>
 		<script src="plugins/zParse.js?v=20261126"></script>
 		
 		<script src="plugins/L.Control.Locate.min.js"></script>
@@ -51,334 +50,408 @@
 		</script>
 
 		
+		<!-- Icons, used as <svg class="icon"><use href="#i-name"/></svg> -->
+		<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+			<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+			<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+			<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+			<symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+			<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></symbol>
+			<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></symbol>
+			<symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l3 3M13 6l2 2"/></symbol>
+			<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></symbol>
+			<symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3"/><path d="M7 14h10v7H7z"/></symbol>
+			<symbol id="i-addmarker" viewBox="0 0 24 24"><path d="M12 21c5-6 7-9 7-12a7 7 0 0 0-14 0c0 3 2 6 7 12z"/><path d="M12 6.5v5M9.5 9h5"/></symbol>
+			<symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 3.5L22 20H2z"/><path d="M12 10v5M12 17.5v.5"/></symbol>
+			<symbol id="i-legend" viewBox="0 0 24 24"><path d="M4 6h5M4 12h5M4 18h5M13 6h7M13 12h7M13 18h7"/></symbol>
+			<symbol id="i-area" viewBox="0 0 24 24"><path d="M5 7l8-3 6 6-2 9-10 1z"/></symbol>
+			<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+			<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z"/></symbol>
+			<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+			<symbol id="i-news" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 16h4"/></symbol>
+			<symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 2.5h10v19H7z"/><path d="M11 18.5h2"/></symbol>
+			<symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 6h18v12H3z"/><path d="M3 7l9 7 9-7"/></symbol>
+			<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20C5 15 3 12 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 12 19 15 12 20z"/></symbol>
+			<symbol id="i-external" viewBox="0 0 24 24"><path d="M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9"/></symbol>
+			<symbol id="i-marker" viewBox="0 0 24 24"><path d="M12 21c5-6 7-9 7-12a7 7 0 0 0-14 0c0 3 2 6 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+			<symbol id="i-comment" viewBox="0 0 24 24"><path d="M4 4h16v12H10l-5 4v-4H4z"/></symbol>
+			<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+			<symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></symbol>
+			<symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+			<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h13l-3 4.5L18 13H5"/></symbol>
+		</svg>
+
 		<div data-role="page" id="mapPage">
 			<div data-role="content" id="map"></div>
 		</div>
 		<div id="main-info" class="content-box">
 			<div class="dynamic-text">
 			</div>
-		<div class="info">	
-			<div class="header">
-				<p class="infoClose infoCloseRight">X</p>
-				<h1>Skoterleder.org</h1>
-				<p>Kartan för skoteråkare, av skoteråkare!</p>
-			</div>
-			<h2 class="collapsible" data-collaps="about">Om skoterleder.org</h2>
-			<div class="hidden collapsdata about">
-				<p>Skoterleder.org är en öppen och fri karta där alla kan bidra med skoterleder.</p>
-				<p>En karta som förts och främst är till för de som åker skoter!  Kartan kan även användas på bl.a. Skoterklubbens, Kommunens eller varför inte Din hemsida för att visa skoterleder i ditt område.</p>
-				<p>Kartan hämtar  data ifrån <a href="http://www.openstreetmap.org/">OpenStreetMap</a> och vi behöver din hjälp med att göra den komplett!</p>
-				<p>Skoterleder.org består av öppen källkod och finns i sin helhet på github:
-				<a href="https://github.com/skoterleder/skoterleder.org">
-				https://github.com/skoterleder/skoterleder.org</a></p>
-				<p><b>All hjälp med sidan är välkommen!</b></p> 
-				<a href="privacy.html"  class="biglink">Offentlighet och kakor</a>
-			</div>
+			<div class="info">
+				<div class="header">
+					<button type="button" class="menuBack" aria-label="Tillbaka till menyn"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+					<h1 class="panelTitle">Skoterleder.org</h1>
+					<button type="button" class="infoClose" aria-label="Stäng och visa kartan"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+				</div>
 
-			<h2 class="collapsible" data-collaps="blog">Nyheter</h2>
+				<!-- The menu. Every row opens the section with the same data-section, and #!info/<section> links to it -->
+				<nav class="menu" aria-label="Meny">
+					<h2>Kartan</h2>
+					<ul>
+						<li><a href="#!info/symbols" data-section="symbols"><svg class="icon" aria-hidden="true"><use href="#i-legend"/></svg><span>Teckenförklaring</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a></li>
+						<li><a href="#!info/about-trail-areas" data-section="about-trail-areas"><svg class="icon" aria-hidden="true"><use href="#i-area"/></svg><span>Ledområden</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a></li>
+						<li><a href="#!info/about-download" data-section="about-download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Ladda ner GPX</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a></li>
+						<li><a href="#!info/tools" data-section="tools"><svg class="icon" aria-hidden="true"><use href="#i-ruler"/></svg><span>Mät, dela och skriv ut</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a></li>
+					</ul>
+					<h2>Hjälp till</h2>
+					<ul>
+						<li><a href="#!info/report" data-section="report"><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg><span>Rapportera felaktig led</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a></li>
+						<li><a href="#!info/improve" data-section="improve"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg><span>Förbättra kartan</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a></li>
+						<li><a href="#!info/about-markers" data-section="about-markers"><svg class="icon" aria-hidden="true"><use href="#i-marker"/></svg><span>Markörer och regler</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a></li>
+					</ul>
+					<h2>Om</h2>
+					<ul>
+						<li><a href="#!info/blog" data-section="blog"><svg class="icon" aria-hidden="true"><use href="#i-news"/></svg><span>Nyheter</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a></li>
+						<li><a href="#!info/phone-app" data-section="phone-app"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span>Mobilappar</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a></li>
+						<li><a href="#!info/about" data-section="about"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span>Om skoterleder.org</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a></li>
+						<li><a href="#!info/contact-info" data-section="contact-info"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><span>Kontakt</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a></li>
+						<li><a href="#!info/donation-info" data-section="donation-info"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span>Stöd oss</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a></li>
+					</ul>
+					<div class="menuFooter">
+						<p>Kartan är uppdaterad med OSM-data från <span id="db-date">Datum</span>.
+						Se <a href="osmchanges.html">förändringar av kartan</a> sedan dess.</p>
+						<p>Följ oss på <a href="https://www.facebook.com/skoterleder">Facebook</a> för uppdateringar och nyheter.</p>
+						<a href="#" class="showComments" data-id="info" data-title="Information">Visa kommentarer</a>
+						<p class="version gray"></p>
+					</div>
+				</nav>
 
-			<div class="hidden collapsdata blog">
+				<section class="collapsdata symbols" data-section="symbols" data-title="Teckenförklaring">
+					<ul class="legend">
+						<li><svg viewBox="0 0 72 24" fill="none" aria-hidden="true"><path d="M2 12H70" stroke="#4040ff" stroke-width="7"/></svg>Officiell skoterled</li>
+						<li><svg viewBox="0 0 72 24" fill="none" aria-hidden="true"><path d="M2 12H70" stroke="#fe2e2e" stroke-width="9"/><path d="M2 12H70" stroke="#4040ff" stroke-width="4"/></svg>Avgiftsbelagd skoterled</li>
+						<li><svg viewBox="0 0 72 24" fill="none" aria-hidden="true"><path d="M2 12H70" stroke="#555" stroke-width="7"/></svg>Odefinierad led</li>
+						<li><svg viewBox="0 0 72 24" fill="none" aria-hidden="true"><path d="M2 12H70" stroke="#ee82ee" stroke-width="7"/></svg>Led utan avgift</li>
+						<li><svg viewBox="0 0 72 24" fill="none" aria-hidden="true"><path d="M2 12H70" stroke="#fe2e2e" stroke-width="7"/></svg>Privat led</li>
+						<li><svg viewBox="0 0 72 24" fill="none" aria-hidden="true"><path d="M2 12H70" stroke="#555" stroke-width="5" stroke-dasharray="14 5 4 5"/></svg>Led över vatten</li>
+						<li><svg viewBox="0 0 72 24" fill="none" aria-hidden="true"><path d="M6 7l9 10M15 7l-9 10M22 7l9 10M31 7l-9 10M38 7l9 10M47 7l-9 10M54 7l9 10M63 7l-9 10" stroke="#cc4365" stroke-width="3"/></svg>Skoterförbud</li>
+						<li><svg viewBox="0 0 72 24" fill="none" aria-hidden="true"><path d="M3 2h66v20H3z" fill="#fbe3df" stroke="#e5484d" stroke-width="2" stroke-dasharray="5 3"/><path d="M12 22L32 2M28 22L48 2M44 22L64 2M8 2l20 20M24 2l20 20M40 2l20 20" stroke="#e5484d"/></svg>Förbjudet område för terrängfordon</li>
+						<li><svg viewBox="0 0 72 24" fill="none" aria-hidden="true"><path d="M3 2h66v20H3z" fill="#ddefd9" stroke="#7fa97a" stroke-width="2" stroke-dasharray="5 3"/></svg>Naturreservat</li>
+						<li><svg viewBox="0 0 72 24" fill="none" aria-hidden="true"><path d="M3 2h66v20H3z" fill="#f6e3dc" stroke="#d98c8c" stroke-width="2" stroke-dasharray="5 3"/><path d="M12 22L32 2M28 22L48 2M44 22L64 2" stroke="#d98c8c"/></svg>Militärt område</li>
+					</ul>
+				</section>
 
-				<h3>Ledområden på Skoterleder.org</h3>
-				<p class="gray">Henrik 2026-12-19</p>
-				<p>Nu kan du se ledområden på kartan. Där hittar du bland annat information om området, ledavgifter,
-				länkar och en GPX-fil med lederna.</p>
-				<p>Slå på <b>Visa ledområden</b> i lagerväljaren och klicka på ett område för att läsa mer.</p>
-				<p>Informationen byggs upp av er användare. Alla inloggade kan lägga till nya områden och rätta uppgifterna,
-				och alla ändringar sparas i en historik. Sköter ni lederna i ett område kan ni ta över det med
-				<b>Är detta ert område?</b> på områdets sida, så att bara era konton kan ändra uppgifterna.</p>
-				<p>Områdesgränserna är ungefärliga, och lederna är inritade av frivilliga i OpenStreetMap. Hittar du något
-				som är fel får du gärna rätta det!</p>
-				<a href="#" class="showComments" data-id="blog/2026-12-19" 
-					data-title="Ledområden på Skoterleder.org">Visa kommentarer</a>
-				<div class='divider-share'></div>
-
-
-				<h3>Uppdatering av kommentarsfunktionen</h3>
-				<p class="gray">Henrik 2024-01-04</p>
-				<p>Vi har nu ersatt Disqus kommentarsfunktionen med en ny intern kommentarsfunktion som bara kräver inloggning på denna sida
-				för att lämna kommentarer.</p>
-				<p>Eftersom det fanns få gamla och relevanta kommentarer har vi valt att inte flytta över dem till den nya plattformen.</p>
-				<p>Vi välkomnar dig att börja använda den nya funktionen för att bidra med dina åsikter och kommentarer.</p>
-				<a href="#" class="showComments" data-id="blog/2024-01-04" 
-					data-title="Uppdatering av kommentarsfunktionen">Visa kommentarer</a>
-				<div class='divider-share'></div>
-
-				<h3>Ladda ner GPX spår</h3>
-				<p class="gray">Henrik 2022-03-19</p>
-				<p>Många har efterfrågat möjligheten att ladda ner skoterspåren som GPX-filer för att lägga in i t.ex. GPSer.
-				Nu finns den möjligheten här:</p>
-				<p><a href="#" class="saveGPX">Välj område på kartan</a></p>
-				<p>Uppdatering 2026-12-28: Sidan med färdiga rutor är borttagen. Nu markerar du själv det område du vill ladda ner.
-				Filen hittar du sedan under "Ladda ner GPX spår" här i informationen.</p>
-				<a href="#" class="showComments" data-id="blog/2022-03-19" 
-					data-title="Ladda ner GPX spår">Visa kommentarer</a>
-				<div class='divider-share'></div>
-
-				<h3>Inloggning på Skoterleder.org</h3>
-				<p class="gray">Henrik 2019-01-30</p>
-				<p>
-				Nu kan du skapa konto på skoterleder.org sidan för att enklare skap och ändra markörer.
-				Om du sedan tidigare skapat markörer kommer de att synas under "Min sida", om du registrerar dig med samma e-postadress.
-				</p>
-				<a href="#" class="showComments" data-id="blog/2019-01-30" 
-					data-title="Inloggning på Skoterleder.org">Visa kommentarer</a>
-				<div class='divider-share'></div>
-
-				<h3>Visa OSM förändringar av kartan och aktiva besökare</h3>
-				<p class="gray">Henrik 2015-01-31</p>
-				<p>Nu finns det en sida där gjorda <a href="http://skoterleder.org/osmchanges.html">Förändringar av kartdata</a> 
-				sedan senaste uppdatering visas. Det är ändringar som har nyckel snowmobile som syns.</p>
-				<p>Även en sida för att visa <a href="http://skoterleder.org/activity.html">Aktiva besökare</a> 
-				av kartan. Sidan visar inom vilka områden besökarna är intresserade av och hur många besökare det är på sidan
-				nu och det senaste dygnet. Bara mycket grov position av besökarnas visning av kartan sparas.</p>
-				<p>Dessa två sidor kanske mest är intressant för de som ritar och förändrar kartan, att ändringarna komme in på
-				kartan och att sidan har besökare.<p>
-				<a href="#" class="showComments" data-id="blog/2015-01-31" 
-					data-title="Visa OSM förändringar av kartan och aktiva besökare">Visa kommentarer</a>
-				
-				<div class='divider-share'></div>
-				
-				<h3>Mäta på kartan</h3>
-				<p class="gray">Henrik 2014-04-14</p>
-				<img src="images/ajax-loader.gif" data-load="images/3newicons.png" 
-					class="floatRight replaceImage"
-					alt="Mäta, Dela och Skruv ut knppar" />
+				<section class="collapsdata about-trail-areas" data-section="about-trail-areas" data-title="Ledområden">
+					<p>Här hittar du information om de närmaste ledområdena, till exempel kontaktinformation och eventuella
+					medlems- och ledavgifter.</p>
+					<a href="#" class="btn primary showTrailAreas"><svg class="icon" aria-hidden="true"><use href="#i-area"/></svg>Visa ledområden på kartan</a>
+					<span class="trailareaslist"></span>
+					<p>Ett ledområde är ett geografiskt område där en eller flera aktörer ansvarar för skoterlederna.
+					Det kan till exempel vara en skoterklubb, förening, kommun eller länsstyrelse.</p>
+					<p>Områdesgränserna är ungefärliga och kan överlappa. De visar var en aktör är verksam, inte var det
+					är tillåtet att köra skoter. Lederna ritas in på kartan av frivilliga i OpenStreetMap. Därför finns
+					kanske inte alla leder med, och de är inte alltid helt korrekta.</p>
+					<a href="#" class="btn secondary newTrailArea" style="display: none;">Lägg till nytt ledområde</a>
+					<p class="newTrailAreaLogin" style="display: none;">Logga in för att lägga till ledområden.</p>
+					<p>Alla inloggade kan lägga till ledområden och rätta uppgifterna. Förvaltar ni ett område kan ni
+					ta över det, så att bara era konton kan ändra det: välj området och sedan <b>Är detta ert område?</b></p>
 					
-				<p>Kartan har fått tre stycken nya knappar. Det är mätverktyg, dela kartbild och
-				skriv ut kartan.</p>
-				<p>Mer om delning och att visa kartan som en bild i forum m.m. kommer så 
-				småningom.</p>
-				<a href="#" class="showComments" data-id="blog/2014-04-14" 
-					data-title="Mäta på kartan!">Visa kommentarer</a>
+					<a href="#" class="showComments" data-id="about-trail-areas" data-title="Ledområden">Visa kommentarer</a>
+				</section>
+
+				<section class="collapsdata about-download" data-section="about-download" data-title="Ladda ner GPX">
+					<p>Ladda ner skoterleder som GPX spår från kartan.</p>
+					<a href="#" class="btn primary saveGPX"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Välj område på kartan</a>
+					<p>När du markerat ett område på kartan och valt spara ner kommer området in i konverteringskön. Beroende på storlek
+					på områden och antalet leder i området kan det ta några minuter att skapa filen.</p>
+					<p>Uppdatering 240222, GPX filens format är något justerat så det fungerar i Garmin BaseCamp nu.</p>
+					<h3>Konverteringskö</h3>
+					<span class="gpxarea"></span>
+					<p>GPX filen kan importeras i t.ex. GPS eller telefon för offline visning.</p>
+					<p>Olika GPS:er stöder dessa filer olika bra. Områdena kan vara för stora för GPS:en.</p>
+					<p>Meddela gärna mig på <a href="mailto:henrik@skoterleder.org">henrik@skoterleder.org</a> om du har problem med filerna. Meddela då gärna filnamnet.</p>
+					<a href="#" class="showComments" data-id="about-download-gpx" data-title="Ladda ner GPX spår">Visa kommentarer</a>
+				</section>
+
+				<section class="collapsdata tools" data-section="tools" data-title="Mät, dela och skriv ut">
+					<a href="#" class="btn primary measureMap"><svg class="icon" aria-hidden="true"><use href="#i-ruler"/></svg>Mät på kartan</a>
+					<p>Välj en del av kartan att dela, spara som bild eller skriva ut.</p>
+					<a href="#" class="btn secondary shareMap"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>Dela eller spara kartbild</a>
+					<a href="#" class="btn secondary printMap"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>Skriv ut kartan</a>
+					<p>Kartan bygger på OpenStreetMap. Öppna samma plats där för att se mer eller ändra.</p>
+					<a href="#" class="btn quiet openOsm"><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg>Öppna i OpenStreetMap</a>
+					<a href="#" class="btn quiet editOsm"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>Redigera i OpenStreetMap</a>
+				</section>
+
+				<section class="collapsdata report" data-section="report" data-title="Rapportera felaktig led">
+					<p>Lederna ritas in av frivilliga, och ibland hamnar en led där det inte ska vara någon, till exempel över en tomt.
+					Markera leden på kartan så kontrollerar vi den. Du behöver inget konto.</p>
+					<a href="#" class="btn primary trailReport"><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg>Markera leden på kartan</a>
+					<p>Vet du var leden ska gå i stället? Då kan du även rita in den nya sträckningen på en flygbild.</p>
+				</section>
+
+				<section class="collapsdata improve" data-section="improve" data-title="Förbättra kartan">
+					<h3>Går en led fel?</h3>
+					<p>Lederna ritas in av frivilliga, och ibland hamnar en led där det inte ska vara någon, till exempel över en tomt.
+					Markera leden på kartan så kontrollerar vi den. Du behöver inget konto.</p>
+					<p>Vet du var leden ska gå i stället? Då kan du även rita in den nya sträckningen på en flygbild.</p>
+					<a href="#" class="btn primary trailReport"><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg>Rapportera en led som är fel</a>
+					<h3>Saknas det leder?</h3>
+					<p>
+						Tycker du att kartan är tom i ditt område? Fördjupa dig lite i
+						<a href="http://www.openstreetmap.org/">OpenStreetMap</a>
+						och rita in sjöar via satelitbilder, GPX tracka skoterleder
+						och vägar, ta dig ut i naturen!
+					</p>
+					<p><i>Tillsammans kan vi göra en bra karta!</i></p>
+					<p>
+						Skoterleder.org hämtar kart information ifrån OpenStreetMap.
+					</p>
+					<p>
+						Nu finns det två sätt att hjälpa till med att uppdatera kartan.
+						Enbart ladda upp spår till <a href="http://skoterleder.org/gpx">
+						skoterleder.org/gpx</a>. 
+						Eller att fördjupa sig i OpenStreetMap och rita in lederna själv.
+					</p>
+					<h3>Uppdatera kartan via OpenStreetMap</h3>
+					<p>
+						Använd t.ex. en smartphone med lämplig app för att göra GPX spår.
+					</p>
+					<p>
+						Rita in leder på kartan, det krävs lite datorvana, men det är
+						inte supersvårt. Det går grovt till på detta vis:
+					</p>
+					<ol>
+						<li>Skapa GPX spår över skoterleden.</li>
+						<li>Ladda upp GPX spåret till <a href="http://openstreetmap.org">OpenStreetMap.org</a></li>
+						<li>Rita av GPX spåret i OpenStreetMap och tagga sträckan med information om skoterleden.
+						<a href="create.html">Läs mer om hur du uppdaterar kartan.</a>
+						</li>
+						<li>Vänta på att skoterleder.org uppdateras, kan ta någon dag innan din nyinritade skoterled syns. (Oftast uppdateras kartan varje natt).</li>
+					</ol>
+					<p>OBS! Det enda man inte får göra är att rita av kopieringsskyddat material!</p>
+					<p>Här kan du se gjorda <a href="http://skoterleder.org/osmchanges.html">förändringarna av kartan</a> 
+					sedan senaste uppdatering.</p>
+					<a href="#" class="showComments" data-id="improve" data-title="Förbättra kartan">Visa kommentarer</a>
+					<a href="create.html" class="btn secondary">
+						Läs mer om hur du uppdaterar kartan
+					</a>
+				</section>
+
+				<section class="collapsdata about-markers" data-section="about-markers" data-title="Markörer och regler">
+					<p>På kartan kan alla placera ut markörer. Använd knappen ”Ny markör” och följ instruktionerna.</p>
+					<a href="#" class="btn primary addMarker"><svg class="icon" aria-hidden="true"><use href="#i-addmarker"/></svg>Ny markör</a>
+					<p>Det är viktigt att rätt e-postadress används så att du kan aktivera och t.ex. ändra på din markör.
+					Din e-postadress kommer inte att visas på sidan.</p>
+					<p>Du kommer också få e-post när någon kommenterar din markör. </p>
+					<h3>Regler:</h3>
+					<p>Tjänsten är i första hand till för att informera andra skoteråkare.</p>
+					<p>Använd ”Flagga som olämplig” för att rapportera olämpligt innehåll.</p>
+					<p>Använd kommentarsfältet för att uppmana markörskaparen om att ändra eller ta
+					bort markören vid t.ex. ändrade förutsättningar.</p>
+					<p>Genom att skapa markör godkänner du också våra användning av personuppgifter,
+					lär mer här: <a href="privacy.html">Offentlighet och kakor</a></p>
+					<a href="#" class="showComments" data-id="about-markers" data-title="Om Markörer och regler">Visa kommentarer</a>
+				</section>
+
+				<section class="collapsdata blog" data-section="blog" data-title="Nyheter">
+
+					<h3>Ledområden på Skoterleder.org</h3>
+					<p class="gray">Henrik 2026-12-19</p>
+					<p>Nu kan du se ledområden på kartan. Där hittar du bland annat information om området, ledavgifter,
+					länkar och en GPX-fil med lederna.</p>
+					<p>Slå på <b>Visa ledområden</b> under Kartlager och klicka på ett område för att läsa mer.</p>
+					<p>Informationen byggs upp av er användare. Alla inloggade kan lägga till nya områden och rätta uppgifterna,
+					och alla ändringar sparas i en historik. Sköter ni lederna i ett område kan ni ta över det med
+					<b>Är detta ert område?</b> på områdets sida, så att bara era konton kan ändra uppgifterna.</p>
+					<p>Områdesgränserna är ungefärliga, och lederna är inritade av frivilliga i OpenStreetMap. Hittar du något
+					som är fel får du gärna rätta det!</p>
+					<a href="#" class="showComments" data-id="blog/2026-12-19" 
+						data-title="Ledområden på Skoterleder.org">Visa kommentarer</a>
+					<div class='divider-share'></div>
+
+
+					<h3>Uppdatering av kommentarsfunktionen</h3>
+					<p class="gray">Henrik 2024-01-04</p>
+					<p>Vi har nu ersatt Disqus kommentarsfunktionen med en ny intern kommentarsfunktion som bara kräver inloggning på denna sida
+					för att lämna kommentarer.</p>
+					<p>Eftersom det fanns få gamla och relevanta kommentarer har vi valt att inte flytta över dem till den nya plattformen.</p>
+					<p>Vi välkomnar dig att börja använda den nya funktionen för att bidra med dina åsikter och kommentarer.</p>
+					<a href="#" class="showComments" data-id="blog/2024-01-04" 
+						data-title="Uppdatering av kommentarsfunktionen">Visa kommentarer</a>
+					<div class='divider-share'></div>
+
+					<h3>Ladda ner GPX spår</h3>
+					<p class="gray">Henrik 2022-03-19</p>
+					<p>Många har efterfrågat möjligheten att ladda ner skoterspåren som GPX-filer för att lägga in i t.ex. GPSer.
+					Nu finns den möjligheten här:</p>
+					<p><a href="#" class="saveGPX">Välj område på kartan</a></p>
+					<p>Uppdatering 2026-12-28: Sidan med färdiga rutor är borttagen. Nu markerar du själv det område du vill ladda ner.
+					Filen hittar du sedan under "Ladda ner GPX" i menyn.</p>
+					<a href="#" class="showComments" data-id="blog/2022-03-19" 
+						data-title="Ladda ner GPX spår">Visa kommentarer</a>
+					<div class='divider-share'></div>
+
+					<h3>Inloggning på Skoterleder.org</h3>
+					<p class="gray">Henrik 2019-01-30</p>
+					<p>
+					Nu kan du skapa konto på skoterleder.org sidan för att enklare skap och ändra markörer.
+					Om du sedan tidigare skapat markörer kommer de att synas under "Min sida", om du registrerar dig med samma e-postadress.
+					</p>
+					<a href="#" class="showComments" data-id="blog/2019-01-30" 
+						data-title="Inloggning på Skoterleder.org">Visa kommentarer</a>
+					<div class='divider-share'></div>
+
+					<h3>Visa OSM förändringar av kartan och aktiva besökare</h3>
+					<p class="gray">Henrik 2015-01-31</p>
+					<p>Nu finns det en sida där gjorda <a href="http://skoterleder.org/osmchanges.html">Förändringar av kartdata</a> 
+					sedan senaste uppdatering visas. Det är ändringar som har nyckel snowmobile som syns.</p>
+					<p>Även en sida för att visa <a href="http://skoterleder.org/activity.html">Aktiva besökare</a> 
+					av kartan. Sidan visar inom vilka områden besökarna är intresserade av och hur många besökare det är på sidan
+					nu och det senaste dygnet. Bara mycket grov position av besökarnas visning av kartan sparas.</p>
+					<p>Dessa två sidor kanske mest är intressant för de som ritar och förändrar kartan, att ändringarna komme in på
+					kartan och att sidan har besökare.<p>
+					<a href="#" class="showComments" data-id="blog/2015-01-31" 
+						data-title="Visa OSM förändringar av kartan och aktiva besökare">Visa kommentarer</a>
+					
+					<div class='divider-share'></div>
+					
+					<h3>Mäta på kartan</h3>
+					<p class="gray">Henrik 2014-04-14</p>
+					<img src="images/ajax-loader.gif" data-load="images/3newicons.png" 
+						class="floatRight replaceImage"
+						alt="Mäta, Dela och Skruv ut knppar" />
+						
+					<p>Kartan har fått tre stycken nya knappar. Det är mätverktyg, dela kartbild och
+					skriv ut kartan.</p>
+					<p>Mer om delning och att visa kartan som en bild i forum m.m. kommer så 
+					småningom.</p>
+					<a href="#" class="showComments" data-id="blog/2014-04-14" 
+						data-title="Mäta på kartan!">Visa kommentarer</a>
+					
+					<div class='divider-share'></div>
 				
-				<div class='divider-share'></div>
-			
-				<h3>Skriv ut kartan!</h3>
-				<p class="gray">Henrik 2014-03-29</p>
-				<p>
-					Nu kan man skriva ut kartan, <del>under knappen Mer! finner du utskrifts länken.</del>
-					(Egen knapp nu!)
-					Du får välja vilket område du vill skriva ut och om det är liggande eller
-					stående utskrift.
-				</p>
-				<p>
-					Tyvärr blir texten lite liten om det är stort område.
-					Prova olika zoom nivåer så att det passar er bra!
-				</p>
-				<a href="#" class="showComments" data-id="blog/2014-03-29" data-title="Skriv ut kartan!">Visa kommentarer</a>
-				
-				<div class='divider-share'></div>
+					<h3>Skriv ut kartan!</h3>
+					<p class="gray">Henrik 2014-03-29</p>
+					<p>
+						Nu kan man skriva ut kartan, <del>under knappen Mer! finner du utskrifts länken.</del>
+						(Egen knapp nu!)
+						Du får välja vilket område du vill skriva ut och om det är liggande eller
+						stående utskrift.
+					</p>
+					<p>
+						Tyvärr blir texten lite liten om det är stort område.
+						Prova olika zoom nivåer så att det passar er bra!
+					</p>
+					<a href="#" class="showComments" data-id="blog/2014-03-29" data-title="Skriv ut kartan!">Visa kommentarer</a>
+					
+					<div class='divider-share'></div>
 
-				<h3>Nu  kan man dela markörer på Facebook enkelt</h3>
-				<p class="gray">Henrik 2014-03-22</p>
-				<a href="images/like.jpg">
-					<img src="images/ajax-loader.gif" data-load="images/like.jpg" 
-					class="floatRight replaceImage" style="max-width:40%;"
-					alt="Exempel på ett gilla inlägg på Facebook">
-				</a>
-				<p>
-					Nu kan man enkelt gilla och dela markörer på Facebook.
-				</p>
-				<p>
-					Ett utmärkt sett att sprida informationen!
-				</p>
-				<p>
-					Använder man Dela knappen på markören så kommer det med en kartbild
-					över området där markören är. Man kan välja bland 3 olika bilder
-					beroende på hur inzoomad man vill att kartan ska var.
-				</p>
-				<p class="clearboth"></p>
-				<a href="#" class="showComments" data-id="blog/2014-03-22" data-title="Nu  kan man dela markörer på Facebook enkelt">Visa kommentarer</a>
+					<h3>Nu  kan man dela markörer på Facebook enkelt</h3>
+					<p class="gray">Henrik 2014-03-22</p>
+					<a href="images/like.jpg">
+						<img src="images/ajax-loader.gif" data-load="images/like.jpg" 
+						class="floatRight replaceImage" style="max-width:40%;"
+						alt="Exempel på ett gilla inlägg på Facebook">
+					</a>
+					<p>
+						Nu kan man enkelt gilla och dela markörer på Facebook.
+					</p>
+					<p>
+						Ett utmärkt sett att sprida informationen!
+					</p>
+					<p>
+						Använder man Dela knappen på markören så kommer det med en kartbild
+						över området där markören är. Man kan välja bland 3 olika bilder
+						beroende på hur inzoomad man vill att kartan ska var.
+					</p>
+					<p class="clearboth"></p>
+					<a href="#" class="showComments" data-id="blog/2014-03-22" data-title="Nu  kan man dela markörer på Facebook enkelt">Visa kommentarer</a>
 
-				<div class='divider-share'></div>
+					<div class='divider-share'></div>
 
-				<h3>Nya funktioner på Skoterleder.org sidan!</h3>
-				<p class="gray">Henrik 2014-03-15</p>
-				<p>Nu kan alla skapa markörer på kartan!</p>
-				<p>Adressfältet uppdateras med information om kartans position vilket gör det lätt
-				att skicka kartlänkar till t.ex. andra skoteråkare.</p>
-				<p>Stora ändringar i underliggande struktur är också gjord.</p>
-				<a href="#" class="showComments" data-id="blog/2014-03-15" data-title="Nya funktioner på Skoterleder.org sidan!">Visa kommentarer</a>
+					<h3>Nya funktioner på Skoterleder.org sidan!</h3>
+					<p class="gray">Henrik 2014-03-15</p>
+					<p>Nu kan alla skapa markörer på kartan!</p>
+					<p>Adressfältet uppdateras med information om kartans position vilket gör det lätt
+					att skicka kartlänkar till t.ex. andra skoteråkare.</p>
+					<p>Stora ändringar i underliggande struktur är också gjord.</p>
+					<a href="#" class="showComments" data-id="blog/2014-03-15" data-title="Nya funktioner på Skoterleder.org sidan!">Visa kommentarer</a>
 
-				<div class='divider-share'></div>
+					<div class='divider-share'></div>
 
-				<h3>Sidan är nu mobilanpassad</h3>
-				<p class="gray">Henrik 2013-01-24</p>
-				<p>Sidan är nu anpassade för att visa kartan på mobila enheter som smarta telefoner
-				och surfplattor.</p>
-				<a href="#" class="showComments" data-id="blog/2013-01-24" data-title="Sidan är nu mobilanpassad">Visa kommentarer</a>
+					<h3>Sidan är nu mobilanpassad</h3>
+					<p class="gray">Henrik 2013-01-24</p>
+					<p>Sidan är nu anpassade för att visa kartan på mobila enheter som smarta telefoner
+					och surfplattor.</p>
+					<a href="#" class="showComments" data-id="blog/2013-01-24" data-title="Sidan är nu mobilanpassad">Visa kommentarer</a>
+				</section>
+
+				<section class="collapsdata phone-app" data-section="phone-app" data-title="Mobilappar">
+					<h3>Android</h3>
+					<a href="https://play.google.com/store/apps/details?id=org.skoterleder.app&amp;hl=sv"><img src="images/skoterleder-app.jpg" width="150" height="150" loading="lazy" class="floatRight" style="border-radius:12px;" alt="Skoterleder.org-appen i en mobiltelefon" /></a>
+					<p>
+						Nu finns Skoterleder.org som egen app! Den är gratis och utan reklam.
+					</p>
+					<p>Med appen kan du:</p>
+					<ul>
+						<li>Se skoterlederna och din position på kartan.</li>
+						<li>Byta till Lantmäteriets topografiska karta med lederna ovanpå.</li>
+						<li>Se vilket ledområde du är i.</li>
+						<li>Spela in GPX spår över hur du åkt, även med skärmen släckt.</li>
+						<li>Dela spåren, eller logga in och ladda upp dem till skoterleder.org så att kartan blir bättre.</li>
+					</ul>
+					<a href="https://play.google.com/store/apps/details?id=org.skoterleder.app&amp;hl=sv" class="btn primary" style="clear:both;"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Hämta appen på Google Play</a>
+					<p>
+						Kartan du tittat på sparas i telefonen. Titta därför på området du ska besöka
+						i olika zoomlägen innan du åker, så syns kartan även utan internet.
+					</p>
+					<h3>iPhone</h3>
+					<p>Appen finns inte till iPhone ännu, men du kan visa kartan i en annan app.</p>
+					<a href="ios.html" class="btn secondary">iOS appar</a>
+					<a href="#" class="showComments" data-id="phone-app" data-title="Mobilappar">Visa kommentarer</a>
+				</section>
+
+				<section class="collapsdata about" data-section="about" data-title="Om skoterleder.org">
+					<p>Skoterleder.org är en öppen och fri karta där alla kan bidra med skoterleder.</p>
+					<p>En karta som förts och främst är till för de som åker skoter!  Kartan kan även användas på bl.a. Skoterklubbens, Kommunens eller varför inte Din hemsida för att visa skoterleder i ditt område.</p>
+					<p>Kartan hämtar  data ifrån <a href="http://www.openstreetmap.org/">OpenStreetMap</a> och vi behöver din hjälp med att göra den komplett!</p>
+					<p>Skoterleder.org består av öppen källkod och finns i sin helhet på github:
+					<a href="https://github.com/skoterleder/skoterleder.org">
+					https://github.com/skoterleder/skoterleder.org</a></p>
+					<p><b>All hjälp med sidan är välkommen!</b></p> 
+					<a href="privacy.html"  class="btn secondary">Offentlighet och kakor</a>
+				</section>
+
+				<section class="collapsdata contact-info" data-section="contact-info" data-title="Kontakt">
+					<img src="images/ajax-loader.gif" data-load="images/henrik.jpg" class="floatRight replaceImage" alt="Bild på Henrik" />
+					<p>Jag heter Henrik Rosvall och är skapare av denna sida.</p>
+					<p>Ni når mig lättast på mail: <a href="mailto:henrik@skoterleder.org">henrik@skoterleder.org</a></p>
+					<p>Eller via telefon 076-8084274.</p>
+					<p>Skoterleder.org finns också <a href="http://www.facebook.com/skoterleder">Facebook</a></p>
+					<div style="clear:both;"></div>
+					<a href="#" class="showComments" data-id="contact-info" data-title="Kontaktinformation">Visa kommentarer</a>
+				</section>
+
+				<section class="collapsdata donation-info" data-section="donation-info" data-title="Stöd oss">
+					<img src="images/ajax-loader.gif" data-load="images/qr-skoterleder.gif" width="190" sstyle="max-width:80%;margin:auto;display:block;" 
+						class="replaceImage floatRight" alt="Donera via Swish" />
+					<p>För att kunna driva denna sida behöver jag hjälp med donationer.</p>
+					<p>Pengarna går bl.a. till mail och domänavgifter.</p>
+					<p>Donera gärna en mindre summa via Swish till 076-8084274.</p>
+					<p>Skriv skoterleder som meddelande.</p>
+					<div style="clear:both;"></div>
+					<a href="#" class="showComments" data-id="donation-info" data-title="Stöd skoterleder.org">Visa kommentarer</a>
+				</section>
+
 			</div>
-
-			<h2 class="collapsible gettrailarea" data-collaps="about-trail-areas">Ledområden</h2>
-			<div class="hidden collapsdata about-trail-areas">
-				<p>Här hittar du information om de närmaste ledområdena, till exempel kontaktinformation och eventuella
-				medlems- och ledavgifter.</p>
-				<p>Ett ledområde är ett geografiskt område där en eller flera aktörer ansvarar för skoterlederna.
-				Det kan till exempel vara en skoterklubb, förening, kommun eller länsstyrelse.</p>
-				<p>Områdesgränserna är ungefärliga och kan överlappa. De visar var en aktör är verksam, inte var det
-				är tillåtet att köra skoter. Lederna ritas in på kartan av frivilliga i OpenStreetMap. Därför finns
-				kanske inte alla leder med, och de är inte alltid helt korrekta.</p>
-				<span class="trailareaslist"></span>
-				<a href="#" class="biglink newTrailArea" style="display: none;">Lägg till nytt ledområde</a>
-				<p class="newTrailAreaLogin" style="display: none;">Logga in för att lägga till ledområden.</p>
-				<p>Alla inloggade kan lägga till ledområden och rätta uppgifterna. Förvaltar ni ett område kan ni
-				ta över det, så att bara era konton kan ändra det: välj området och sedan <b>Är detta ert område?</b></p>
-				<p>Visa områdena på kartan med <b>Visa ledområden</b> i lagerväljaren.</p>
-
-				<a href="#" class="showComments" data-id="about-trail-areas" data-title="Ledområden">Visa kommentarer</a>
-			</div>
-
-			<h2 class="collapsible" data-collaps="about-markers">Om Markörer och regler</h2>
-			<div class="hidden collapsdata about-markers">
-				<p>På kartan kan alla placera ut markörer. Använd ”Ny Markör” knappen och följ instruktionerna. </p>
-				<p>Det är viktigt att rätt e-postadress används så att du kan aktivera och t.ex. ändra på din markör.
-				Din e-postadress kommer inte att visas på sidan.</p>
-				<p>Du kommer också få e-post när någon kommenterar din markör. </p>
-				<h3>Regler:</h3>
-				<p>Tjänsten är i första hand till för att informera andra skoteråkare.</p>
-				<p>Använd knappen ”rapportera” för att rapportera olämpligt innehåll.</p>
-				<p>Använd kommentarsfältet för att uppmana markörskaparen om att ändra eller ta
-				bort markören vid t.ex. ändrade förutsättningar.</p>
-				<p>Genom att skapa markör godkänner du också våra användning av personuppgifter,
-				lär mer här: <a href="privacy.html">Offentlighet och kakor</a></p>
-				<a href="#" class="showComments" data-id="about-markers" data-title="Om Markörer och regler">Visa kommentarer</a>
-			</div>
-
-			<h2 class="collapsible" data-collaps="improve">Förbättra kartan</h2>
-			<div class="hidden collapsdata improve">
-				<h3>Går en led fel?</h3>
-				<p>Lederna ritas in av frivilliga, och ibland hamnar en led där det inte ska vara någon, till exempel över en tomt.
-				Markera leden på kartan så kontrollerar vi den. Du behöver inget konto.</p>
-				<p>Vet du var leden ska gå i stället? Då kan du även rita in den nya sträckningen på en flygbild.</p>
-				<a href="#" class="biglink trailReport">Rapportera en led som är fel</a>
-				<h3>Saknas det leder?</h3>
-				<p>
-					Tycker du att kartan är tom i ditt område? Fördjupa dig lite i
-					<a href="http://www.openstreetmap.org/">OpenStreetMap</a>
-					och rita in sjöar via satelitbilder, GPX tracka skoterleder
-					och vägar, ta dig ut i naturen!
-				</p>
-				<p><i>Tillsammans kan vi göra en bra karta!</i></p>
-				<p>
-					Skoterleder.org hämtar kart information ifrån OpenStreetMap.
-				</p>
-				<p>
-					Nu finns det två sätt att hjälpa till med att uppdatera kartan.
-					Enbart ladda upp spår till <a href="http://skoterleder.org/gpx">
-					skoterleder.org/gpx</a>. 
-					Eller att fördjupa sig i OpenStreetMap och rita in lederna själv.
-				</p>
-				<h2>Uppdatera kartan via OpenStreetMap</h2>
-				<p>
-					Använd t.ex. en smartphone med lämplig app för att göra GPX spår.
-				</p>
-				<p>
-					Rita in leder på kartan, det krävs lite datorvana, men det är
-					inte supersvårt. Det går grovt till på detta vis:
-				</p>
-				<ol>
-					<li>Skapa GPX spår över skoterleden.</li>
-					<li>Ladda upp GPX spåret till <a href="http://openstreetmap.org">OpenStreetMap.org</a></li>
-					<li>Rita av GPX spåret i OpenStreetMap och tagga sträckan med information om skoterleden.
-					<a href="create.html">Läs mer om hur du uppdaterar kartan.</a>
-					</li>
-					<li>Vänta på att skoterleder.org uppdateras, kan ta någon dag innan din nyinritade skoterled syns. (Oftast uppdateras kartan varje natt).</li>
-				</ol>
-				<p>OBS! Det enda man inte får göra är att rita av kopieringsskyddat material!</p>
-				<p>Här kan du se gjorda <a href="http://skoterleder.org/osmchanges.html">förändringarna av kartan</a> 
-				sedan senaste uppdatering.</p>
-				<a href="#" class="showComments" data-id="improve" data-title="Förbättra kartan">Visa kommentarer</a>
-				<a href="create.html" class="biglink">
-					Läs mer om hur du uppdaterar kartan
-				</a>
-			</div>
-
-			<h2 class="collapsible getgpxarea" data-collaps="about-download">Ladda ner GPX spår</h2>
-			<div class="hidden collapsdata about-download">
-				<p>Ladda ner skoterleder som GPX spår från kartan.</p>
-				<a href="#" class="biglink saveGPX">Välj område på kartan</a>
-				<p>När du markerat ett område på kartan och valt spara ner kommer området in i konverteringskön. Beroende på storlek
-				på områden och antalet leder i området kan det ta några minuter att skapa filen.</p>
-				<p>Uppdatering 240222, GPX filens format är något justerat så det fungerar i Garmin BaseCamp nu.</p>
-				<h3>Konverteringskö</h3>
-				<span class="gpxarea"></span>
-				<p>GPX filen kan importeras i t.ex. GPS eller telefon för offline visning.</p>
-				<p>Olika GPS:er stöder dessa filer olika bra. Områdena kan vara för stora för GPS:en.</p>
-				<p>Meddela gärna mig på <a href="mailto:henrik@skoterleder.org">henrik@skoterleder.org</a> om du har problem med filerna. Meddela då gärna filnamnet.</p>
-				<a href="#" class="showComments" data-id="about-download-gpx" data-title="Ladda ner GPX spår">Visa kommentarer</a>
-			</div>
-
-
-			<h2 class="collapsible" data-collaps="phone-app">Mobilappar</h2>
-			<div class="hidden collapsdata phone-app">
-				<h3>Android</h3>
-				<a href="https://play.google.com/store/apps/details?id=org.skoterleder.app&amp;hl=sv"><img src="images/skoterleder-app.jpg" width="150" height="150" loading="lazy" class="floatRight" style="border-radius:12px;" alt="Skoterleder.org-appen i en mobiltelefon" /></a>
-				<p>
-					Nu finns Skoterleder.org som egen app! Den är gratis och utan reklam.
-				</p>
-				<p>Med appen kan du:</p>
-				<ul>
-					<li>Se skoterlederna och din position på kartan.</li>
-					<li>Byta till Lantmäteriets topografiska karta med lederna ovanpå.</li>
-					<li>Se vilket ledområde du är i.</li>
-					<li>Spela in GPX spår över hur du åkt, även med skärmen släckt.</li>
-					<li>Dela spåren, eller logga in och ladda upp dem till skoterleder.org så att kartan blir bättre.</li>
-				</ul>
-				<a href="https://play.google.com/store/apps/details?id=org.skoterleder.app&amp;hl=sv" class="biglink" style="clear:both;">Hämta appen på Google Play</a>
-				<p>
-					Kartan du tittat på sparas i telefonen. Titta därför på området du ska besöka
-					i olika zoomlägen innan du åker, så syns kartan även utan internet.
-				</p>
-				<h3>iPhone</h3>
-				<p>Appen finns inte till iPhone ännu, men du kan visa kartan i en annan app.</p>
-				<a href="ios.html" class="biglink">iOS appar</a>
-				<a href="#" class="showComments" data-id="phone-app" data-title="Mobilappar">Visa kommentarer</a>
-			</div>
-			<h2 class="collapsible" data-collaps="contact-info">Kontaktinformation</h2>
-			<div class="hidden collapsdata contact-info">
-				<img src="images/ajax-loader.gif" data-load="images/henrik.jpg" class="floatRight replaceImage" alt="Bild på Henrik" />
-				<p>Jag heter Henrik Rosvall och är skapare av denna sida.</p>
-				<p>Ni når mig lättas på mail: <a href="mailto:henrik@skoterleder.org">henrik@skoterleder.org</a></p>
-				<p>Eller via telefon 076-8084274.</p>
-				<p>Skoterleder.org finns också <a href="http://www.facebook.com/skoterleder">Facebook</a></p>
-				<div style="clear:both;"></div>
-				<a href="#" class="showComments" data-id="contact-info" data-title="Kontaktinformation">Visa kommentarer</a>
-			</div>
-			<h2 class="collapsible" data-collaps="donation-info">Stöd skoterleder.org</h2>
-			<div class="hidden collapsdata donation-info">
-				<img src="images/ajax-loader.gif" data-load="images/qr-skoterleder.gif" width="190" sstyle="max-width:80%;margin:auto;display:block;" 
-					class="replaceImage floatRight" alt="Donera via Swish" />
-				<p>För att kunna driva denna sida behöver jag hjälp med donationer.</p>
-				<p>Pengarna går bl.a. till mail och domänavgifter.</p>
-				<p>Donera gärna en mindre summa via Swish till 076-8084274.</p>
-				<p>Skriv skoterleder som meddelande.</p>
-				<div style="clear:both;"></div>
-				<a href="#" class="showComments" data-id="donation-info" data-title="Stöd skoterleder.org">Visa kommentarer</a>
-			</div>
-			<h2 class="collapsible" data-collaps="symbols">Teckenförklaring</h2>
-			<div class="hidden collapsdata symbols">
-				<img src="https://skoterleder.org/images/leder.png" alt="Teckenförklaring">
-			</div>
-
-			<p>Följ oss gärna på <a href="https://www.facebook.com/skoterleder">Facebook</a> för att få uppdateringar och nyheter!</p>
-			<p>
-				<i style="font-size:0.8em;">
-					Kartan uppdaterad med OSM data från: <span id="db-date">Datum</span>
-				</i>
-			</p>
-			<p>
-				Här kan du se gjorda <a href="http://skoterleder.org/osmchanges.html">förändringar av kartan</a> 
-				sedan senaste uppdatering.
-			</p>
-			<p class="infoClose biglink">Åter till kartan</p>
-			<a href="#" class="showComments infoComments" data-id="info" data-title="Information">Visa kommentarer</a>
-			<p class="infoDisqus"></p>
-		</div>
 		</div>
 
 		<div id="newMarkerBox">
-			<h3>Skapa ny markör</h3>
+			<div class="header">
+				<h2 class="panelTitle">Ny markör</h2>
+				<button type="button" class="close" aria-label="Stäng"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+			</div>
 			<form action="#" id="addMarkerForm">
 				<label for="title">Rubrik</label>
 				<input id='title' type='text' name='title' value=''>
@@ -398,7 +471,7 @@
 				<img src="images/icons/shelter.png" class="selectIconType poiIcons" type="501" title="Vindskydd eller liknande">
 				<img src="images/icons/wildernesshut.png" class="selectIconType poiIcons" type="502" title="Stuga tillgänglig med skoter">
 				
-				<div >Vald markör: <div class="iconText">Information om skoterled</div></div>
+				<div>Vald markör: <div class="iconText">Information om skoterled</div></div>
 				<input id='type' type='hidden' name='type' value='1'>
 				
 				<h3>Om dig</h3>
@@ -408,9 +481,9 @@
 				<input id='lat' type='hidden' name='lat' value=''>
 				<input id='lng' type='hidden' name='lng' value=''>
 				
-				<div>
+				<div class="boxButtons">
+					<input type="button" value="Avbryt" class="close inputbutton"/>
 					<input type='submit' value='Spara' class='inputbutton'>
-					<input type="button" value="Stäng" onclick=";" class="close inputbutton"/>
 				</div>
 				
 				<div class="error"></div>
@@ -421,16 +494,19 @@
 		<div id="listBox"></div>
 		<div id="shareBox"></div>
 
-		<div id="alert"><p class="alertText"></p><p class="alertOk">OK</p></div>
-		<div id="alertMap"><p class="alertMapText"></p></div>
+		<div id="alert"><p class="alertText"></p><button type="button" class="alertOk btn primary">OK</button></div>
+		<div id="alertMap"><p class="alertMapText"></p><button type="button" class="btn primary">Godkänn</button></div>
 		<div id="grayout"></div>
 
 		<script src="js/area-editor.js?v=20261215"></script>
-		<script src="js/trailarea.js?v=20261219c"></script>
-		<script src="js/trail-report.js?v=20261226"></script>
-		<script src="js/skoterleder-ux.js?v=20261215"></script>
-		<script src="js/skoterleder.js?v=20261227"></script>
-		<script src="js/comments.js?v=20261213"></script>
+		<script src="js/line-draw.js?v=20261230b"></script>
+		<script src="js/measure.js?v=20261230b"></script>
+		<script src="js/back-button.js?v=20261230"></script>
+		<script src="js/trailarea.js?v=20261230d"></script>
+		<script src="js/trail-report.js?v=20261230b"></script>
+		<script src="js/skoterleder-ux.js?v=20261230d"></script>
+		<script src="js/skoterleder.js?v=20261230g"></script>
+		<script src="js/comments.js?v=20261230b"></script>
 		<script src="js/db-date.js"></script>
 		<script src="js/visit.js?v=20261214"></script>
 	</body>

@@ -617,28 +617,47 @@ class List {
 	}
 }
 
+// Scrolls to a part of the page, after pressing one of its buttons if given
+function jumpTo(target, button) {
+	if (button) document.querySelector(button).click();
+	document.querySelector(target).scrollIntoView({ block: 'start' });
+}
+
+// Shows a section's list with the given filter and an empty search, so it matches the number in the overview
+function jumpToList(section, filter) {
+	const root = document.querySelector(section);
+	const input = root.querySelector('input[type=search]');
+	input.value = '';
+	for (const list of lists) if (root.contains(list.root)) list.q = '';
+	jumpTo(section, `${section} button[data-filter="${filter}"]`);
+}
+
 async function loadOverview() {
 	const data = await apiGet({ do: 'overview' });
 	const c = data.counts;
 	const tiles = [
-		['Aktiva just nu', c.activeNow],
-		['Besökare idag', c.visitorsToday],
-		['Sidvisningar idag', c.viewsToday],
-		['Aktiva markörer', c.markers],
-		['Nya markörer 7 dagar', c.markersNew],
-		['Nya kommentarer 7 dagar', c.commentsNew],
-		['Nya konton 7 dagar', c.usersNew],
-		['Appanvändare 30 dagar', c.appUsers],
-		['Flaggade markörer', c.markersFlagged, c.markersFlagged > 0],
-		['Flaggade kommentarer', c.commentsFlagged, c.commentsFlagged > 0],
-		['GPX att granska', c.gpxNew, c.gpxNew > 0],
-		['Fel leder att granska', c.trailReports, c.trailReports > 0]
+		['Aktiva just nu', c.activeNow, () => jumpTo('#besokare', '#locdays [data-days="1"]')],
+		['Besökare idag', c.visitorsToday, () => jumpTo('#besok', '#visitperiod [data-period=day]')],
+		['Sidvisningar idag', c.viewsToday, () => jumpTo('.toplist[data-kind=pages]', '.toplist[data-kind=pages] [data-days="1"]')],
+		['Besökare 30 dagar', c.visitors30, () => jumpTo('#besok', '#visitperiod [data-period=day]')],
+		['Aktiva markörer', c.markers, () => jumpToList('#markorer', 'active')],
+		['Nya markörer 7 dagar', c.markersNew, () => jumpToList('#markorer', 'new')],
+		['Nya kommentarer 7 dagar', c.commentsNew, () => jumpToList('#kommentarer', 'new')],
+		['Nya konton 7 dagar', c.usersNew, () => jumpToList('#konton', 'new')],
+		['Inloggade i appen 30 dagar', c.appUsers, () => jumpToList('#konton', 'app')],
+		['Flaggade markörer', c.markersFlagged, () => jumpTo('#hantera [data-do=markers]'), true],
+		['Flaggade kommentarer', c.commentsFlagged, () => jumpTo('#hantera [data-do=comments]'), true],
+		['GPX att granska', c.gpxNew, () => jumpTo('#hantera [data-do=gpx]'), true],
+		['Fel leder att granska', c.trailReports, () => jumpTo('#hantera [data-do=trailreports]'), true]
 	];
-	document.getElementById('kpis').replaceChildren(...tiles.map(([label, value, alert]) =>
-		el('div', { class: 'tile' + (alert ? ' alert' : '') }, el('div', { class: 'value' }, value === null ? '–' : value.toLocaleString('sv-SE')), el('div', { class: 'label' }, label))));
+	document.getElementById('kpis').replaceChildren(...tiles.map(([label, value, open, todo]) =>
+		el('button', { class: 'tile' + (todo && value > 0 ? ' alert' : ''), onclick: open }, el('div', { class: 'value' }, value === null ? '–' : value.toLocaleString('sv-SE')), el('div', { class: 'label' }, label))));
 
 }
 
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+const number = (n) => Number(n).toLocaleString('sv-SE');
+const percent = (n, of) => (of ? Math.round((100 * n) / of) : 0) + ' %';
 const PERIOD_TITLES = { day: 'Besökare per dag, 30 dagar', week: 'Besökare per vecka, 26 veckor', month: 'Besökare per månad, 24 månader' };
 
 async function loadVisits(period) {
@@ -653,26 +672,51 @@ async function loadVisits(period) {
 		table.replaceChildren();
 		return;
 	}
-	const rows = data.rows.map((r) => ({ period: r.period, visitors: Number(r.visitors), views: Number(r.views), mobile: Number(r.mobile) }));
-	const max = Math.max(1, ...rows.map((r) => r.visitors));
-	const short = (p) => period === 'day' ? p.slice(8) : period === 'week' ? p.slice(6) : p.slice(5);
-	bars.replaceChildren(...rows.map((r) =>
-		el('div', { class: 'bar', title: `${r.period}: ${r.visitors} besökare, ${r.views} sidvisningar` },
-			el('div', { class: 'fill', style: `height:${(r.visitors / max) * 100}%` }),
-			el('span', {}, short(r.period)))));
-	if (!rows.length) bars.replaceChildren(el('p', { class: 'empty' }, 'Inga besök räknade än.'));
+	const rows = data.rows.map((r) => {
+		const row = { period: r.period };
+		for (const key of ['visitors', 'views', 'mobile', 'android', 'ios', 'other']) row[key] = Number(r[key]);
+		return row;
+	});
+	const short = (p) => period === 'day' ? Number(p.slice(8)) + '/' + Number(p.slice(5, 7)) : period === 'week' ? p.slice(5) : MONTHS[Number(p.slice(5)) - 1];
+	if (rows.length) barChart(bars, rows, short);
+	else bars.replaceChildren(el('p', { class: 'empty' }, 'Inga besök räknade än.'));
 
 	table.replaceChildren(
-		el('tr', {}, el('th', {}, 'Period'), el('th', {}, 'Besökare'), el('th', {}, 'Sidvisningar'), el('th', {}, 'Mobil')),
-		...rows.slice().reverse().slice(0, 7).map((r) => el('tr', {},
-			el('td', {}, r.period),
-			el('td', {}, r.visitors.toLocaleString('sv-SE')),
-			el('td', {}, r.views.toLocaleString('sv-SE')),
-			el('td', {}, r.mobile + ' %'))));
+		el('tr', {}, el('th', { colspan: 5 }), el('th', { colspan: 2, class: 'group' }, 'Av mobilerna')),
+		el('tr', {}, [period === 'day' ? 'Dag' : 'Period', 'Besökare', 'Visningar', 'Dator', 'Mobil', 'iPhone', 'Android'].map((h) => el('th', {}, h))),
+		...rows.slice().reverse().slice(0, 7).map((r) => {
+			// Visits from before the type of phone was stored have no such share
+			const phones = r.android + r.ios + r.other;
+			const share = (n) => phones ? percent(n, phones) : '–';
+			return el('tr', {}, [period === 'day' ? short(r.period) : r.period, number(r.visitors), number(r.views),
+				percent(r.visitors - r.mobile, r.visitors), percent(r.mobile, r.visitors), share(r.ios), share(r.android)].map((v) => el('td', {}, v)));
+		}));
+	showDevices(data.devices);
 }
 
-const LAYER_COLORS = { tiles: '#3a6ea5', overlay: '#d9822b', info: '#2e9e5b', topo: '#8e5ad1' };
-const EXTRA_COLORS = ['#8e5ad1', '#c0392b', '#16a2b8', '#7f8c8d'];
+// Last 30 days: computer or mobile as shares of all visitors, then iPhone and Android as shares of the mobiles
+function showDevices(d) {
+	const box = document.getElementById('devices');
+	const group = (title, items) => {
+		const sum = items.reduce((a, [, n]) => a + n, 0);
+		return [el('h4', {}, title), ...(sum ? items.map(([label, n]) =>
+			el('div', { class: 'hbar' }, el('span', {}, label),
+				el('div', {}, el('div', { class: 'fill', style: `width:${(100 * n) / sum}%` })),
+				el('span', { class: 'meta' }, el('strong', {}, percent(n, sum)), ' ' + number(n))))
+			: [el('p', { class: 'empty' }, 'Inget räknat än.')])];
+	};
+	const mobile = Number(d.mobile), other = Number(d.other);
+	const phones = [['iPhone/iPad', Number(d.ios)], ['Android', Number(d.android)]];
+	if (other) phones.push(['Annan mobil', other]);
+	box.replaceChildren(
+		el('div', {}, group('Alla besökare', [['Dator', Number(d.visitors) - mobile], ['Mobil', mobile]])),
+		el('div', {}, group('Av mobilerna', phones),
+			d.since && el('p', { class: 'meta' }, 'iPhone och Android räknas sedan ' + d.since + '.')));
+}
+
+// Checked for contrast between neighbours with colour-blind vision
+const LAYER_COLORS = { tiles: '#2a78d6', overlay: '#eb6834', info: '#1baf7a', topo: '#4a3aa7' };
+const EXTRA_COLORS = ['#c0392b', '#16a2b8', '#7f8c8d'];
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 function svg(tag, attrs, ...children) {
@@ -682,40 +726,136 @@ function svg(tag, attrs, ...children) {
 	return node;
 }
 
+// Draws a chart in real pixels for the container's width, and again when the width changes, so text is never stretched
+const chartDraw = new WeakMap();
+const chartResize = new ResizeObserver((entries) => {
+	for (const { target } of entries) {
+		const chart = chartDraw.get(target);
+		if (chart && Math.round(target.clientWidth) !== chart.width) renderChart(target);
+	}
+});
+function renderChart(container) {
+	const chart = chartDraw.get(container);
+	chart.width = Math.round(container.clientWidth);
+	if (chart.width > 0) chart.draw(chart.width);
+}
+function setChart(container, draw) {
+	chartDraw.set(container, { draw, width: 0 });
+	renderChart(container);
+	chartResize.observe(container);
+}
+
+// Round axis values (1, 2 or 5 times a power of ten), about four steps
+function axisSteps(max) {
+	const raw = Math.max(1, max) / 4;
+	const power = 10 ** Math.floor(Math.log10(raw));
+	const step = Math.max(1, [1, 2, 5, 10].map((f) => f * power).find((s) => s >= raw));
+	const values = [];
+	for (let v = 0; v < max + step; v += step) values.push(v);
+	return values;
+}
+
+// The frame both charts share: y axis, x labels that fit, and a tooltip that follows the mouse or finger.
+// labels: [[index, text]], x: index -> pixel, tip: index -> content. Returns the svg and the y scale.
+function chartFrame(container, { width, max, count, area, labels, tip }) {
+	const H = 220, B = 24, T = 10;
+	const steps = axisSteps(max);
+	const top = steps[steps.length - 1];
+	const L = 12 + 7 * number(top).length;
+	const { x, indexAt } = area(L, width - 8);
+	const y = (v) => T + (H - T - B) * (1 - v / top);
+	const chart = svg('svg', { viewBox: `0 0 ${width} ${H}`, width, height: H, class: 'chartsvg' });
+	for (const v of steps) {
+		chart.append(svg('line', { x1: L, x2: width, y1: y(v), y2: y(v), class: v ? 'grid' : 'base' }),
+			svg('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, number(v)));
+	}
+	// Leave out labels evenly when they don't fit
+	const longest = Math.max(1, ...labels.map(([, text]) => String(text).length));
+	const gap = labels.length > 1 ? Math.abs(x(labels[1][0]) - x(labels[0][0])) : width;
+	const every = Math.max(1, Math.ceil((longest * 6.5 + 10) / gap));
+	labels.forEach(([i, text], n) => {
+		// Counted from the end, so the latest period always has a label
+		if ((labels.length - 1 - n) % every) return;
+		const half = longest * 3.3;
+		chart.append(svg('text', { x: Math.min(width - half, Math.max(L + half - 6, x(i))), y: H - 6, 'text-anchor': 'middle' }, text));
+	});
+
+	const marker = svg('line', { y1: T, y2: H - B, class: 'cursor', visibility: 'hidden' });
+	chart.append(marker);
+	const tooltip = el('div', { class: 'charttip', hidden: 'hidden' });
+	const show = (event) => {
+		const i = Math.min(count - 1, Math.max(0, indexAt(event.clientX - chart.getBoundingClientRect().left)));
+		marker.setAttribute('x1', x(i));
+		marker.setAttribute('x2', x(i));
+		marker.setAttribute('visibility', 'visible');
+		tooltip.replaceChildren(...tip(i));
+		tooltip.hidden = false;
+		tooltip.style.left = Math.min(width - tooltip.offsetWidth, Math.max(0, x(i) + (x(i) > width / 2 ? -tooltip.offsetWidth - 10 : 10))) + 'px';
+	};
+	const hide = () => { tooltip.hidden = true; marker.setAttribute('visibility', 'hidden'); };
+	chart.addEventListener('pointermove', show);
+	chart.addEventListener('pointerdown', show);
+	chart.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') hide(); });
+	// After a tap the tooltip stays until something else is tapped
+	chart.addEventListener('pointercancel', hide);
+	document.addEventListener('pointerdown', (event) => { if (!chart.contains(event.target)) hide(); });
+	return { chart, marker, tooltip, x, y };
+}
+
+// Visitors per period
+function barChart(container, rows, labelOf) {
+	setChart(container, (width) => {
+		let slot;
+		const { chart, marker, tooltip, x, y } = chartFrame(container, {
+			width, max: Math.max(1, ...rows.map((r) => r.visitors)), count: rows.length,
+			area: (from, to) => {
+				slot = (to - from) / rows.length;
+				return { x: (i) => from + slot * (i + 0.5), indexAt: (px) => Math.floor((px - from) / slot) };
+			},
+			labels: rows.map((r, i) => [i, labelOf(r.period)]),
+			tip: (i) => [el('strong', {}, rows[i].period), el('div', {}, number(rows[i].visitors) + ' besökare'), el('div', {}, number(rows[i].views) + ' sidvisningar')]
+		});
+		const w = Math.min(36, Math.max(2, slot - 2));
+		rows.forEach((r, i) => {
+			const h = y(0) - y(r.visitors);
+			const c = Math.min(4, w / 2, h);
+			chart.insertBefore(svg('path', { class: 'bar', d: `M${x(i) - w / 2} ${y(0)}v${-(h - c)}q0 ${-c} ${c} ${-c}h${w - 2 * c}q${c} 0 ${c} ${c}v${h - c}z` }), marker);
+		});
+		container.replaceChildren(chart, tooltip);
+	});
+}
+
 // Line chart, one line per layer. rows: [{t, layer, requests}], times: the full list of x values in order
-function lineChart(container, rows, times, labelEvery, labelOf) {
+function lineChart(container, rows, times, isLabel, labelOf) {
 	const layers = [...new Set(rows.map((r) => r.layer))].sort((a, b) => (a in LAYER_COLORS ? 0 : 1) - (b in LAYER_COLORS ? 0 : 1) || a.localeCompare(b));
+	if (!rows.length) {
+		setChart(container, () => container.replaceChildren(el('p', { class: 'empty' }, 'Ingen data än.')));
+		return;
+	}
 	const index = Object.fromEntries(times.map((t, i) => [t, i]));
 	const series = Object.fromEntries(layers.map((l) => [l, new Array(times.length).fill(0)]));
 	for (const r of rows) if (r.t in index) series[r.layer][index[r.t]] = Number(r.requests);
+	const extra = layers.filter((l) => !(l in LAYER_COLORS));
+	const color = (layer) => LAYER_COLORS[layer] || EXTRA_COLORS[extra.indexOf(layer) % EXTRA_COLORS.length];
+	const key = (layer, value) => el('span', {}, el('i', { style: 'background:' + color(layer) }), layer + ' ', el('strong', {}, number(value)));
 
-	const W = 1000, H = 220, L = 50, B = 22, T = 8;
-	const max = Math.max(1, ...layers.flatMap((l) => series[l]));
-	const x = (i) => L + (W - L - 4) * (times.length > 1 ? i / (times.length - 1) : 0);
-	const y = (v) => T + (H - T - B) * (1 - v / max);
-	const chart = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'linechart', preserveAspectRatio: 'none' });
-
-	for (let k = 0; k <= 4; k++) {
-		const v = (max * k) / 4;
-		chart.append(svg('line', { x1: L, x2: W, y1: y(v), y2: y(v), class: 'grid' }),
-			svg('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end' }, Math.round(v).toLocaleString('sv-SE')));
-	}
-	times.forEach((t, i) => {
-		if (i % labelEvery === 0) chart.append(svg('text', { x: x(i), y: H - 6, 'text-anchor': 'middle' }, labelOf(t)));
+	setChart(container, (width) => {
+		const { chart, marker, tooltip, x, y } = chartFrame(container, {
+			width, max: Math.max(1, ...layers.flatMap((l) => series[l])), count: times.length,
+			area: (from, to) => {
+				const slot = (to - from) / Math.max(1, times.length - 1);
+				return { x: (i) => from + slot * i, indexAt: (px) => Math.round((px - from) / slot) };
+			},
+			labels: times.map((t, i) => [i, t]).filter(([, t]) => isLabel(t)).map(([i, t]) => [i, labelOf(t)]),
+			tip: (i) => [el('strong', {}, times[i]), ...layers.map((l) => el('div', {}, key(l, series[l][i])))]
+		});
+		for (const layer of layers) {
+			const points = series[layer].map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+			chart.insertBefore(svg('polyline', { points, stroke: color(layer) }), marker);
+		}
+		container.replaceChildren(chart, tooltip,
+			el('div', { class: 'legend' }, layers.map((l) => key(l, series[l].reduce((a, b) => a + b, 0)))));
 	});
-	layers.forEach((layer, n) => {
-		const color = LAYER_COLORS[layer] || EXTRA_COLORS[n % EXTRA_COLORS.length];
-		const points = series[layer].map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-		chart.append(svg('polyline', { points, fill: 'none', stroke: color, 'stroke-width': 1.6 },
-			svg('title', {}, layer)));
-	});
-
-	const legend = el('div', { class: 'legend' }, layers.map((layer, n) => {
-		const total = series[layer].reduce((a, b) => a + b, 0);
-		return el('span', {}, el('i', { style: 'background:' + (LAYER_COLORS[layer] || EXTRA_COLORS[n % EXTRA_COLORS.length]) }),
-			`${layer} (${total.toLocaleString('sv-SE')})`);
-	}));
-	container.replaceChildren(rows.length ? chart : el('p', { class: 'empty' }, 'Ingen data än.'), legend);
 }
 
 function pad(n) { return String(n).padStart(2, '0'); }
@@ -749,7 +889,7 @@ async function loadTiles() {
 		const d = new Date(now.getTime() - i * 3600e3);
 		hours.push(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:00`);
 	}
-	lineChart(document.getElementById('tilehour'), data.perHour, hours, 24,
+	lineChart(document.getElementById('tilehour'), data.perHour, hours, (t) => t.endsWith(' 00:00'),
 		(t) => ['sön', 'mån', 'tis', 'ons', 'tor', 'fre', 'lör'][new Date(t.slice(0, 10)).getDay()] + ' ' + t.slice(8, 10));
 
 	const minutes = [];
@@ -757,7 +897,7 @@ async function loadTiles() {
 		const d = new Date(now.getTime() - i * 60e3);
 		minutes.push(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`);
 	}
-	lineChart(document.getElementById('tileminute'), data.perMinute, minutes, 30, (t) => t.slice(11));
+	lineChart(document.getElementById('tileminute'), data.perMinute, minutes, (t) => /:[03]0$/.test(t), (t) => t.slice(11));
 
 	const zmax = Math.max(1, ...data.zoom.map((z) => Number(z.requests)));
 	document.getElementById('tilezoom').replaceChildren(...data.zoom.map((z) =>

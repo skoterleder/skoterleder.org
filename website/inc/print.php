@@ -31,16 +31,17 @@ $printZoomOut = htmlspecialchars($printZoomOut, ENT_QUOTES, 'UTF-8');
 		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2.0, user-scalable=yes" />
 		<meta name="robots" content="noindex, nofollow" />
 		<title>Förhandsgranska utskrift</title>
+		<link rel="stylesheet" href="/css/skoterleder.css?v=20261230" />
 		<style type="text/css">
 			body {padding: 0;	margin: 0; height: 100%;
-				font-family: Georgia, Times New Roman, times-roman, georgia, serif;}
+				background: #fff;}
 			html { height: 100%;}
 			.wrap { display: inline-block; width: 100%;	height: 100%;}
-			.button { color: black;	background-color: #D8D8D8; border-radius: 4px;
-				text-decoration: none; margin: 0 7px; padding: 3px 14px; font-size: 1.1em; }
+			.menu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+			.menu .btn { margin: 0; }
 			@media screen {
 				body {margin: 10px;}
-				img { margin:8px 0 0 4px; padding:4px; border: solid #D0D0EE 1px;
+				img { margin:8px 0 0 4px; border: 1px solid var(--line);
 					max-height:92%; max-width:95%; }
 			}
 			@media print {
@@ -54,10 +55,11 @@ $printZoomOut = htmlspecialchars($printZoomOut, ENT_QUOTES, 'UTF-8');
 	<body>
 		<div class='wrap'>
 			<div class='menu'>
-				Zoom: <?=$zoom?> &nbsp;&nbsp;&nbsp; <?=previewZoomLinks($printZoomIn, $printZoomOut, $zoom, $width, $height)?> &nbsp;&nbsp;&nbsp;
-				(<?=$width?> x <?=$height?> pixel)
-				<a href="javascript:window.close()" class='button'>Stäng</a>
-				<a href="javascript:window.print()" class='button'>Skriv ut</a>
+				<span>Zoom: <?=$zoom?></span>
+				<span><?=previewZoomLinks($printZoomIn, $printZoomOut, $zoom, $width, $height)?></span>
+				<span><?=$width?> x <?=$height?> pixlar</span>
+				<a href="javascript:window.print()" class='btn primary'>Skriv ut</a>
+				<a href="javascript:window.close()" class='btn secondary'>Stäng</a>
 			</div>
 			<img src="<?=$imgUrl1?>" >
 		</div>

@@ -3,7 +3,7 @@ function closeContenBox() {
 	$('#grayout').hide();
 	$('.dynamic-text').hide();
 	document.title = "Skoterleder.org - Snöskoterkarta!"
-	location.replace("#"); 
+	newHash("#");
 }
 
 function showUserPage(openMarker) {
@@ -43,11 +43,9 @@ function showUserPage(openMarker) {
 		}
 	});
 
-	$('.content-box').css('height', '');
-	$('#grayout').show();
+	$('#grayout').hide();
 	$('.dynamic-text').show();
-	$('.content-box').slideDown(500);
-	$("#grayout").attr("close","content-box");
+	$('.content-box').show();
 }
 
 function loadMyPage(openMarker){
@@ -61,9 +59,7 @@ function loadMyPage(openMarker){
 		
 	$(".dynamic-text").empty();
 	$(".dynamic-text").append(" \
-	<div class='header'> \
-		<h1>Skoterleder.org</h1>\
-	</div> \
+	" + panelHeader("Min sida") + " \
 	<h2 class='collapsible yourMarkersList open'>Dina markörer</h2>\
 	<div class='collapsdata'>\
 		<p class='markerList'></p>\
@@ -73,16 +69,14 @@ function loadMyPage(openMarker){
 	<div class='collapsdata hidden administrationForm'>\
 		<h2>Välkommen " + userName + "</h2>\
 		<p>Du är inloggad som <b>" + userEmail + "</b></p>\
-		<p><br><br></p>\
 		<p class='changePassword linkButtonMid '>Ändra lösenord</p>\
 		<p class='logoutLink linkButtonLong '>Logga ut</p>\
 		<p><a href='radera-konto.html'>Radera mitt konto</a></p>\
 		<p class='result'></p> \
 	</div>\
-	<p class='return-login biglink'><a href='#' class='closeMarkerBox'>Åter till kartan</a></p>\
 	");
 
-	$(".return-login").click( function() {
+	$(".dynamic-text .panelClose").click( function() {
 		closeContenBox();
 	});
 
@@ -391,7 +385,7 @@ function expandMarkerListItem(data,index){
 			<div class='vclearboth'>Vald markör: <div class='iconText'>Information om skoterled</div></div> \
 			<h3>Visas under namn</h3> \
 			<input id='name' type='text' name='name' value='" + name + "'> \
-			<p class='floatRight'> \
+			<p class='boxButtons'> \
 			<input type='button' value='Stäng' class='inputbutton closeExpandMarker'> \
 			<input type='submit' value='" + saveButtonText + "' class='savebutton inputbutton ffloatRight'> \
 			</p> \
@@ -399,9 +393,8 @@ function expandMarkerListItem(data,index){
 			<div class='error'></div></form> \
 			<p class='linkButtonLong zoomMarkerButton'>Zooma in kartan till denna markör</p> \
 			<p class='linkButtonLong removeMarkerButton'>Inaktivera markör</p> \
-			<p class='linkButtonLong showCommentsButton'>Visa kommentarer</p> \
+			<p class='linkButtonLong showCommentsButton'>" + commentLinkText(point.properties.comments) + "</p> \
 			<div id='disqus_thread'></div>\
-			<p class='linkButtonLong closeMarkerBox closeExpandMarker'><a href='#' class='closeMarkerBox'>Stäng</a></p> \
 	";
 	$(form).appendTo("#markerContent");
 	$("#ctitle").val(decodeEntities(title));
@@ -420,6 +413,8 @@ function expandMarkerListItem(data,index){
 	});
 	$(".zoomMarkerButton").click( function() {
 		map.setView(point.coordinates,13);
+		// The panel covers the map on a phone
+		if ($(window).width() < PANEL_BREAKPOINT) closeContenBox();
 		return false;
 	});
 	$(".closeExpandMarker").click( function() {
@@ -487,10 +482,7 @@ function expandMarkerListItem(data,index){
 function loadLoginPage(openMarker) {
 	$(".dynamic-text").empty();
 	$(".dynamic-text").append(" \
-	<div class='header'> \
-		<h1>Skoterleder.org</h1> \
-		<p>Kartan för skoteråkare, av skoteråkare!</p> \
-	</div> \
+	" + panelHeader("Logga in") + " \
 	<h2 class='collapsible do-login'>Logga in</h2>\
 	<div class='collapsdata login-form'>\
 		<form action='#' id='loginForm' class='loginForm'>\
@@ -501,7 +493,7 @@ function loadLoginPage(openMarker) {
 			<input id='open' type='hidden' name='open' value='"+openMarker+"'>\
 			<input id='password' type='password' name='password' class='inputText'></p>\
 			<p>Kom ihåg mig: <input type='checkbox' name='remember' value='1'></p>\
-			<p><input type='submit' value='Logga in' class='floatRight inputSubmit'></p>\
+			<p><input type='submit' value='Logga in' class='inputSubmit'></p>\
 			<p class='result'></p> \
 			<p class='textlink forgetLink'>Glömt lösenord?</p>\
 		</div>\
@@ -518,7 +510,7 @@ function loadLoginPage(openMarker) {
 			<input id='dispalyname' type='text' name='name' class='inputText'></p>\
 			<p><label for='newPassword'>Ange ett nytt lösenord: (Min 8 tecken)</label>\
 			<input id='newPassword' type='password' name='password' class='inputText'></p>\
-			<p><input type='submit' value='Skapa konto' class='floatRight inputSubmit'></p>\
+			<p><input type='submit' value='Skapa konto' class='inputSubmit'></p>\
 			<p class='result'></p> \
 			<p></p>\
 			<p>Godkänn att skoterleder kan komma att skicka nyhetsbrev till dig: <input type='checkbox' name='newsletter' value='1' checked></p>\
@@ -526,14 +518,9 @@ function loadLoginPage(openMarker) {
 		</div>\
 		</form>\
 	</div>\
-	<p class='return-login biglink'>Åter till kartan</p>\
 	");
 	
-	if (touchDev) {
-		$('.inputText').css('padding','10px');
-	}
-
-	$(".return-login").click( function() {
+	$(".dynamic-text .panelClose").click( function() {
 		closeContenBox();
 	});
 	$(".create-login").click( function() {
@@ -550,11 +537,11 @@ function loadLoginPage(openMarker) {
 		$('.forgetLink').hide();
 		$("#loginForm").replaceWith("\
 		<form action='#' id='resettPassForm'>\
-		<h3>Äterställ lösenord</h3>\
+		<h3>Återställ lösenord</h3>\
 		<div style='display: grid;'>\
 		<p><label for='loginEmail'>Din e-postadress</label> \
 		<input id='loginEmail' type='text' name='email' class='inputText'></p>\
-		<p><input type='submit' value='Äterställ lösenord' class='floatRight inputSubmit'>\
+		<p><input type='submit' value='Återställ lösenord' class='inputSubmit'>\
 		<input type='hidden' name='action' value='resett'></p>\
 		<p class='result'></p> \
 		</div>\
@@ -693,8 +680,8 @@ function loadLoginPage(openMarker) {
 
 function confirmemail(selector,token) {
 	$(".dynamic-text").empty();
-	$('#grayout').show();
-	$("#grayout").attr("close","content-box");
+	$('#grayout').hide();
+	$('.info').hide();
 	$('.dynamic-text').show();
 	$(".dynamic-text").append("Laddar sidan...");
 	moveInfo();
@@ -709,10 +696,7 @@ function confirmemail(selector,token) {
 			$(".dynamic-text").empty();
 			
 			$(".dynamic-text").append(" \
-				<div class='header'> \
-					<h1>Skoterleder.org</h1> \
-					<p></p> \
-				</div> \
+				" + panelHeader("Ditt konto") + " \
 				<h2 class='collapsible do-login'>Verifiering av e-postadress.</h2>\
 			");
 			
@@ -741,10 +725,10 @@ function confirmemail(selector,token) {
 				");	
 			}
 			
-			$('.content-box').slideDown(500);
+			$('.content-box').show();
 			moveInfo();
 			
-			$(".close").click( function() {
+			$(".dynamic-text .close, .dynamic-text .panelClose").click( function() {
 				closeContenBox();
 			});
 		},
@@ -757,8 +741,8 @@ function confirmemail(selector,token) {
 
 function verifyResetPassword(selector,token) {
 	$(".dynamic-text").empty();
-	$('#grayout').show();
-	$("#grayout").attr("close","content-box");
+	$('#grayout').hide();
+	$('.info').hide();
 	$('.dynamic-text').show();
 	$(".dynamic-text").append("Laddar sidan...");
 	moveInfo();
@@ -773,10 +757,7 @@ function verifyResetPassword(selector,token) {
 			$(".dynamic-text").empty();
 			
 			$(".dynamic-text").append(" \
-				<div class='header'> \
-					<h1>Skoterleder.org</h1> \
-					<p></p> \
-				</div> \
+				" + panelHeader("Ditt konto") + " \
 				<h2 class='collapsible do-login'>Återställning av lösenord</h2>\
 			");
 			
@@ -789,7 +770,7 @@ function verifyResetPassword(selector,token) {
 					<div style='display: grid;'>\
 					<form action='#' id='resetPasswordForm'>\
 					<p><input type='password' name='password' class='inputText'></p>\
-					<p><input type='submit' value='Spara lösenord' class='floatRight inputSubmit'</p>\
+					<p><input type='submit' value='Spara lösenord' class='inputSubmit'</p>\
 					<input type='hidden' name='selector' value='" + selector+ "'>\
 					<input type='hidden' name='token' value='" + token+ "'>\
 					<input type='hidden' name='action' value='resetPassword'>\
@@ -816,10 +797,10 @@ function verifyResetPassword(selector,token) {
 				");	
 			}
 			
-			$('.content-box').slideDown(500);
+			$('.content-box').show();
 			moveInfo();
 			
-			$(".closeMarkerBox").click( function() {
+			$(".dynamic-text .closeMarkerBox, .dynamic-text .panelClose").click( function() {
 				closeContenBox();
 			});
 
@@ -876,8 +857,9 @@ function getUser() {
 var gpxAreaEditor;
 
 function startSaveGPX() {
+	Measure.stop();
 	
-	$('.content-box').slideUp(10);
+	$('.content-box').hide();
 	$('#grayout').hide(10);	
 	$('.info').hide();
 	if ($('#disqus_thread').length) $('#disqus_thread').remove();
@@ -1006,7 +988,7 @@ function updateGPXareaTbl() {
 		
 		srv="https://gpx.skoterleder.org/download/";
 		
-		html  = "<table style='width:100%;font-family: helvetica;' >";
+		html  = "<table class='gpxTable'>";
 		html += "<tr><th>Yta</th><th>Fil / Info</th><th>Storlek</th><th>km</th><th>Skapad</th><tr>";  
 
 		working = false;
@@ -1092,7 +1074,7 @@ function updateGPXareaTbl() {
 				showInfo("about-download","");
 			});	
 
-			$('.content-box').slideUp(10);
+			$('.content-box').hide();
 			$('#grayout').hide(10);	
 			$('.info').hide();
 			if ($('#disqus_thread').length) $('#disqus_thread').remove();

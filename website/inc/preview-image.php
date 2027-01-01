@@ -39,11 +39,11 @@ $HTMLlink = htmlspecialchars($HTMLlink, ENT_QUOTES, 'UTF-8');
 		<meta name="robots" content="noindex, nofollow" />
 		<title>Förhandsgranska bild</title>
 		<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+		<link rel="stylesheet" href="/css/skoterleder.css?v=20261230" />
 		<style type="text/css">
 			body {
 				padding: 0;
-				margin: 10px;
-				font-family: Georgia, Times New Roman, times-roman, georgia, serif;
+				margin: 16px;
 				height: 100%;
 			}
 			html {
@@ -54,22 +54,20 @@ $HTMLlink = htmlspecialchars($HTMLlink, ENT_QUOTES, 'UTF-8');
 				width: 100%;
 				height: 100%;
 			}
-			.button {
-				color: black;
-				background-color: #D8D8D8;
-				border-radius: 4px;
-				text-decoration: none;
-				margin: 0 7px;
-				padding: 3px 14px;
-				font-size: 1.1em;
+			.menu {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 8px 16px;
+			}
+			.menu .btn {
+				margin: 0;
 			}
 			img {
-				margin:8px;
-				padding:4px;
-				border: solid #D0D0EE 1px;
-			}
-			input[type="text"] {
-				width: 95%
+				margin: 12px 0;
+				max-width: 100%;
+				height: auto;
+				border: 1px solid var(--line);
 			}
 		</style>
 		<script>
@@ -85,9 +83,10 @@ $HTMLlink = htmlspecialchars($HTMLlink, ENT_QUOTES, 'UTF-8');
 	<body>
 		<div class='wrap'>
 			<div class='menu'>
-				Zoom:<?=$zoom?> &nbsp;&nbsp;&nbsp; <?=previewZoomLinks($printZoomIn, $printZoomOut, $zoom, $width, $height)?> &nbsp;&nbsp;&nbsp;
-				(<?=$width?> x <?=$height?> pixel)
-				<a href="javascript:window.close()" class='button'>Stäng</a>
+				<span>Zoom: <?=$zoom?></span>
+				<span><?=previewZoomLinks($printZoomIn, $printZoomOut, $zoom, $width, $height)?></span>
+				<span><?=$width?> x <?=$height?> pixlar</span>
+				<a href="javascript:window.close()" class='btn secondary'>Stäng</a>
 			</div>
 			<img src="<?=$imgUrl1?>" height="<?=$height?>" width="<?=$width?>" alt="Skoterledskarta" >
 			<p>

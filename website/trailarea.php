@@ -1,6 +1,7 @@
 <?php
 // Public page for one trail area (Ledområde): /trailarea/<slug>  (nginx: try_files ... /trailarea.php)
 require_once __DIR__ . '/inc/kommun-lib.php';
+require_once __DIR__ . '/inc/page.php';
 
 $parts = explode('/', trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '', '/'));
 $slug = $parts[1] ?? '';
@@ -88,18 +89,18 @@ foreach ($markers as $i => $m) {
 		<link rel="canonical" href="<?= taEsc($pageUrl) ?>" />
 
 		<link rel="stylesheet" href="/plugins/leaflet.1.7.1/leaflet.css" />
-		<link rel="stylesheet" href="/css/skoterleder.css?v=20261221b" />
+		<?= pageStyles() ?>
+
 		<script src="/plugins/leaflet.1.7.1/leaflet.js"></script>
 		<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 		<link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
 	</head>
 	<body>
-		<div id="main-info" class="content-box">
-			<div class="info">
-				<div class="header">
-					<h1><?= taEsc($name) ?></h1>
-				</div>
-				<div class="collapsdata about trailinfo" id="trailarea" data-id="<?= $id ?>" data-slug="<?= taEsc($area['slug']) ?>"
+		<?= pageBar('/#!map/9/' . $lat . '/' . $lng) ?>
+
+		<main class="infopage trailinfo">
+				<h1><?= taEsc($name) ?></h1>
+				<div id="trailarea" data-id="<?= $id ?>" data-slug="<?= taEsc($area['slug']) ?>"
 					data-can-edit="<?= $canEdit ? 1 : 0 ?>" data-logged-in="<?= $user ? 1 : 0 ?>">
 					<p><img class="centerImg" src="<?= taEsc($imgUrl) ?>" alt=""></p>
 
@@ -157,8 +158,7 @@ foreach ($markers as $i => $m) {
 					<?php endif; ?>
 
 					<?php if ($polygon): ?>
-						<p><a href="<?= taEsc(taGpxUrl($id, $area['slug'])) ?>">Ladda ner GPX fil över lederna i området</a><br>
-							</p>
+						<a href="<?= taEsc(taGpxUrl($id, $area['slug'])) ?>" class="btn primary">Ladda ner GPX-fil över lederna i området</a>
 						<h3>Område:</h3>
 					<?php endif; ?>
 					<div id="map" style="height: <?= $polygon ? 400 : 250 ?>px;" data-lat="<?= $lat ?>" data-lng="<?= $lng ?>"
@@ -247,12 +247,11 @@ foreach ($markers as $i => $m) {
 							<?php endif; ?>
 						</div>
 					<?php endif; ?>
-					<a href="#" class="biglink returnLink">Åter till kartan</a>
 				</div>
-			</div>
-		</div>
-		<div id="grayout" class="returnLink"></div>
-		<script src="/js/trail.js?v=20261221b"></script>
+		</main>
+		<?= pageFooter() ?>
+
+		<script src="/js/trail.js?v=<?= PAGE_VERSION ?>"></script>
 		<script src="/js/visit.js?v=20261214"></script>
 	</body>
 </html>

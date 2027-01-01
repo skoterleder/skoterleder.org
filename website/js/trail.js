@@ -3,11 +3,6 @@ var map, areaLayer, versionLayer;
 
 // The history, managers and claim boxes open right under the button that shows them
 $(document).ready(function() {
-	moveInfo();
-	$('#grayout').show();
-	$('.info').show();
-	$('.content-box').slideDown(500);
-
 	var mapDiv = $("#map");
 	if (mapDiv.length) initMap(mapDiv);
 
@@ -372,29 +367,4 @@ function returnToMap() {
 	} else {
 		window.location.href = mapUrl;
 	}
-}
-
-function moveInfo() {
-	var maxWidth = 570;
-	var screenWidth = $(window).width();
-	var left = 0;
-	var top = 0;
-	var divWidth;
-
-	if (maxWidth > screenWidth) maxWidth = screenWidth - 20;
-
-	if (screenWidth < 600) {
-		divWidth = screenWidth - 20;
-	} else {
-		divWidth = maxWidth;
-		left = (screenWidth - (divWidth + 20)) / 2;
-		top = 15;
-	}
-
-	$('.content-box').css({
-		position: 'absolute',
-		top: top,
-		left: left,
-		width: divWidth
-	});
 }

@@ -8,6 +8,7 @@
 // POST confirm=<token>     confirms it. The link is valid for CLAIM_LINK_DAYS days.
 
 require_once __DIR__ . '/trailarea-lib.php';
+require_once __DIR__ . '/page.php';
 
 $token = (string)($_REQUEST['confirm'] ?? '');
 if ($token !== '') {
@@ -149,16 +150,7 @@ function confirmPage(string $token): void {
 			</script>';
 	}
 
-	echo '<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-		<title>Bekräfta ledområde – Skoterleder.org</title>
-		<link rel="stylesheet" href="/plugins/leaflet.1.7.1/leaflet.css">
-		<style>body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px}
-		h2{font-size:1.2em;margin:24px 0 8px}
-		ul{padding-left:20px}
-		.gray{color:#666;font-size:.9em}
-		#map{height:340px;border-radius:6px}
-		button{font:inherit;padding:8px 18px;border-radius:6px;border:1px solid #1d3557;background:#1d3557;color:#fff;cursor:pointer}</style>
-		</head><body><h1>Ledområde på skoterleder.org</h1>' . $text . $mapHtml . $after . '<p><a href="/">Till kartan</a></p></body></html>';
+	echo pageSimple('Bekräfta ledområde – Skoterleder.org', 'Ledområde på skoterleder.org', $text . $mapHtml . $after, true);
 	exit;
 }
 

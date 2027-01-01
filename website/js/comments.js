@@ -24,6 +24,26 @@ function loadDisqus(identifier, title, type) {
 }
 
 
+// The number of comments in the text of a link, for example "Visa kommentarer (2)", and nothing when there are none
+function commentLinkText(count) {
+	return "Visa kommentarer" + (count > 0 ? " (" + count + ")" : "");
+}
+
+// Get the numbers for all "Visa kommentarer" in the menu and its sections, once
+function loadCommentCounts() {
+	if (loadCommentCounts.done) return;
+	loadCommentCounts.done = true;
+	var ids = $(".showComments").map(function() { return $(this).data("id"); }).get();
+	$.getJSON('/inc/comments.php', {counts: ids.join(',')}, function(data) {
+		$(".showComments").each(function() {
+			$(this).text(commentLinkText((data.counts || {})[$(this).data("id")]));
+		});
+	}).fail(function() {
+		loadCommentCounts.done = false; // the links work without the numbers; try again next time
+	});
+}
+
+
 function loadComments(){
 	$.getJSON('/inc/comments.php?identifier='+disqus_identifier, function(comments) {
 		showCommets(comments);
@@ -41,10 +61,14 @@ function showCommets(comments) {
 		commentsCount = comments.comment.length + 1;
 		var div = $("<div>").addClass("").appendTo("#disqus_thread");
 		if ( comments.comment.length == 1 ) {
-			$(div).append("<h3>" +comments.comment.length+" Kommentar</h3>");
+			$(div).append("<h3>" +comments.comment.length+" kommentar</h3>");
 		} else {
-			$(div).append("<h3>" +comments.comment.length+" Kommentarer</h3>");
+			$(div).append("<h3>" +comments.comment.length+" kommentarer</h3>");
 		}
+		// The link that opened them, also after a new comment
+		$(".showComments").filter(function() {
+			return $(this).data("id") === disqus_identifier;
+		}).text(commentLinkText(comments.comment.length));
 		tabel = "";
 		
 		lastSort = 0;
@@ -61,10 +85,10 @@ function showCommets(comments) {
 			if ( lastSort == sort ) indent = 35;
 			
 			if ( lastSort != sort && i !=0 && userEmail ) {
-				tabel += "<p class='floatRight'><a href='#' class='ansverCommentLink textlink' data-id='"+(i-1)+"' data-sort='"+lastSort+"'>Kommentera</a></p>";
+				tabel += "<p class='floatRight'><a href='#' class='ansverCommentLink textlink' data-id='"+(i-1)+"' data-sort='"+lastSort+"'>Svara</a></p>";
 			}
 
-			tabel += "<div style='padding-left:"+indent+"px; clear: both;'><h4 style='margin-top: 2px'>Av " + comments.comment[i].name + "</h4><p class='textlink'>"+	created+"</p>";
+			tabel += "<div style='padding-left:"+indent+"px; clear: both;'><p class='commentHead'><b>" + comments.comment[i].name + "</b> <span class='gray'>" + created + "</span></p>";
 			tabel += "<p class='commettxt'>"+comment+"</p>";
 			if ( filename ) tabel += "<p><a href='/userimg/"+id+"-5000-"+filename+"'><img class='commentImg' src='/userimg/"+id+"-600-"+filename+"' width='100%'></a></p>";
 			tabel += "<span class='ansverComment-"+i+"'></span>";
@@ -73,7 +97,7 @@ function showCommets(comments) {
 			tabel += "<img src='/images/icons/flag.png' title='Flagga som olämplit' class='iconImg' width='10' height='12'>"
 			if ( flag ) tabel += " *";
 			tabel += "</a></p>";
-			if ( i == comments.comment.length-1 && userEmail ) tabel += "<p class='floatRight'><a href='#' class='ansverCommentLink textlink' data-id='"+(i)+"' data-sort='"+(sort)+"'>Kommentera</a></p>";
+			if ( i == comments.comment.length-1 && userEmail ) tabel += "<p class='floatRight'><a href='#' class='ansverCommentLink textlink' data-id='"+(i)+"' data-sort='"+(sort)+"'>Svara</a></p>";
 			tabel += "</div>";
 			lastSort = sort;
 		}
@@ -84,13 +108,13 @@ function showCommets(comments) {
 		if (userEmail) {
 			commentForm(div,sort,"last",commentsCount);
 			$(div).append("\
-				<p class='narrow'>Du kommer få mail när någon annan också kommentera.</p>\
+				<p class='narrow'>Du får e-post när någon annan också kommenterar.</p>\
 			");
 		} else {
 			$(div).append("\
 				<div style='clear: both; padding-top:20px;' > \
-				<p>För att kunna kommentera behöver du vara inloggad på sidan.\
-				 <a href='#' class='loginLink  floatRight'>Logga in</a></p>\
+				<p>Logga in för att skriva en kommentar.</p>\
+				<a href='#' class='loginLink btn secondary'>Logga in</a>\
 				</div> \
 			");
 		}
@@ -128,8 +152,8 @@ function showCommets(comments) {
 			<p>Använd denna funktion bara när inehållet är kränkande eller på annat sätt olämpligt.</p> \
 			<form action='#' id='flagComment'> \
 			<p><textarea id='flagDesc' name='description' rows='5'>Kort motivering</textarea></p> \
-			<p><input type='submit' value='Skicka' class='inputbutton'> \
-			<input type='button' value='Avbryt' class='closeaAminFlag inputbutton'></p> \
+			<p class='boxButtons'><input type='button' value='Avbryt' class='closeaAminFlag inputbutton'> \
+			<input type='submit' value='Skicka' class='inputbutton'></p> \
 			<input type='hidden' name='hash' value='" + hash + "'> \
 			<input type='hidden' name='id' value='" + id + "'></form> \
 			");
@@ -195,8 +219,8 @@ function commentForm(div,sort,child,commentsCount) {
 	$(div).append("\
 	<div "+childComment+" style='clear: both; padding-top:"+paddingtop+"px; padding-left:"+marginleft+"px '>\
 	<form enctype='multipart/form-data' action='#' id ='submitcomment'> \
-	<label for='comment' style='margin-top:"+paddingtop+"px'>" + userName + ", lämna en ny kommentar nu:</label> \
-	<textarea name='comment' id='comment' rows='6' style='width:95%'></textarea> \
+	<label for='comment' style='margin-top:"+paddingtop+"px'>" + userName + ", skriv en kommentar:</label> \
+	<textarea name='comment' id='comment' rows='6'></textarea> \
 	<input type='hidden' name='identifier' value='"+disqus_identifier+"'>\
 	<input type='hidden' name='url' value='"+disqus_url+"'>\
 	<input type='hidden' name='title' value='"+disqus_title+"'>\
@@ -204,7 +228,7 @@ function commentForm(div,sort,child,commentsCount) {
 	<input type='hidden' name='hash' value='"+hash+"'>\
 	<input type='hidden' name='type' value='"+disqus_type+"'>\
 	<input type='hidden' name='commentsCount' value='"+commentsCount+"'>\
-	<input name='file' type='file' >\
+	<label class='commentFile'>Lägg till bild <input name='file' type='file'></label>\
 	<input type='submit' value='Spara' class='inputbutton commentInputB'> \
 	<input type='button' value='Stäng' class='closeComment inputbutton commentInputB'> \
 	</form><p class='error'></p></div> \

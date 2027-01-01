@@ -21,7 +21,7 @@
 			Hjälp då till så kommer snart alla leder in på kartan!"/>
 
 		<link rel="stylesheet" href="plugins/leaflet.1.7.1/leaflet.css" />
-		<link rel="stylesheet" href="css/skoterleder.css" />
+		<link rel="stylesheet" href="css/skoterleder.css?v=20261230" />
 		<script src="plugins/leaflet.1.7.1/leaflet.js"></script> 
 		<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script> 
 		<script src="https://maps.googleapis.com/maps/api/js" async defer></script>
@@ -32,8 +32,6 @@
 		<link rel="stylesheet" href="plugins/markercluser/MarkerCluster.css" />
 		<link rel="stylesheet" href="plugins/markercluser/MarkerCluster.Default.css" />
 		<script src="plugins/markercluser/leaflet.markercluster.js"></script>
-		<link rel="stylesheet" href="plugins/leaflet.measure.css" />
-		<script src="plugins/leaflet.measure.js"></script>
 		<script src="plugins/zParse.js?v=20261126"></script>
 		</head>
 	<body>
@@ -43,9 +41,9 @@
 		<div id="mapPage">
 			<div id="map"></div>
 		</div>
-		<div id="main-info" class="info scrollbox showChanges">
+		<div id="main-info" class="info content-box scrollbox showChanges">
 			<div class="header">
-				<p class="infoClose infoCloseRight">X</p>
+				<p class="infoClose infoCloseRight">&times;</p>
 				<h1>OSM uppdateringar av kartan</h1>
 				<p>Se skoterleder relaterade ändringar på kartan.</p>
 			</div>
@@ -70,7 +68,7 @@
 				<p>Det är också lättare att hitta andra karterare och knyta kontakter!</p>
 			</div>			
 			
-			<p class="infoClose biglink">Stäng</p>
+			<p class="infoClose btn primary">Stäng</p>
 			<a href="#" class="showComments infoComments" data-id="osmchanges" data-title="OSM uppdateringar av kartan">Visa kommentarer</a>
 		</div>
 
@@ -78,10 +76,10 @@
 
 		<div id="showMarkerBox"></div>
 
-		<div id="alert"><p class="alertText"></p><p class="alertOk">OK</p></div>
+		<div id="alert"><p class="alertText"></p><p class="alertOk btn primary">OK</p></div>
 		<div id="grayout"></div>
 
-		<script src="js/osmchanges.js?v=20261214"></script>
+		<script src="js/osmchanges.js?v=20261230"></script>
 		<script src="js/visit.js?v=20261214"></script>
 	</body>
 </html>

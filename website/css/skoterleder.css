@@ -1,7 +1,113 @@
+/* Shared look of all pages. Colors, font and buttons are described here and used everywhere;
+   the map page has its panels and buttons in map.css. */
+
+@font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url(../fonts/barlow/barlow-400.woff2) format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 500; font-display: swap; src: url(../fonts/barlow/barlow-500.woff2) format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url(../fonts/barlow/barlow-600.woff2) format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 700; font-display: swap; src: url(../fonts/barlow/barlow-700.woff2) format("woff2"); }
+
+:root {
+	--blue: #1d4f7c;
+	--blue-dark: #153b5e;
+	--ink: #1b2933;
+	--muted: #526370;
+	--line: #d3dce3;
+	--mist: #edf2f6;
+	--input-border: #7b8b97;
+	--warning: #fff3d6;
+	--success: #dff1e0;
+	--error: #fbe4e1;
+	--red: #b3261e;
+	--focus: #f2a900;
+	--font: Barlow, "Segoe UI", Roboto, Arial, sans-serif;
+	--shadow: 0 1px 4px rgba(27, 41, 51, 0.28);
+}
 body {
 	padding: 0;
 	margin: 0;
-	font-family: Georgia, Times New Roman, times-roman, georgia, serif;
+	font-family: var(--font);
+	font-size: 17px;
+	line-height: 1.45;
+	color: var(--ink);
+}
+a {
+	color: var(--blue);
+}
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+	outline: 3px solid var(--focus);
+	outline-offset: 1px;
+}
+.icon {
+	width: 24px;
+	height: 24px;
+	flex: none;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	vertical-align: middle;
+}
+
+/* ---- Buttons ---- */
+/* One .primary per box. .secondary for the other choices and .quiet for what is seldom used. */
+.btn, .inputbutton, .inputSubmit, .biglink, .showComments, p.linkButtonLong, .linkButtonMid {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	box-sizing: border-box;
+	min-height: 48px;
+	margin: 12px 0;
+	padding: 8px 18px;
+	border: 1px solid var(--blue);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--blue);
+	font: 600 17px/1.2 var(--font);
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	-webkit-appearance: none;
+	appearance: none;
+}
+.btn:hover, .inputbutton:hover, .inputSubmit:hover, .biglink:hover, .showComments:hover, p.linkButtonLong:hover, .linkButtonMid:hover {
+	background: var(--mist);
+	color: var(--blue-dark);
+}
+.btn.quiet, .showComments {
+	border-color: transparent;
+	background: var(--mist);
+}
+.btn.quiet:hover, .showComments:hover {
+	background: var(--line);
+}
+.btn.primary, .inputSubmit, input[type="submit"].inputbutton, .inputbutton.savebutton,
+.inputbutton.taNext, .inputbutton.trNext, .inputbutton.trDone, .inputbutton.measureClose, p.linkButtonLong.preview, p.linkButtonLong.save {
+	background: var(--blue);
+	border-color: var(--blue);
+	color: #fff;
+}
+.btn.primary:hover, .inputSubmit:hover, input[type="submit"].inputbutton:hover, .inputbutton.savebutton:hover,
+.inputbutton.taNext:hover, .inputbutton.trNext:hover, .inputbutton.trDone:hover, .inputbutton.measureClose:hover, p.linkButtonLong.preview:hover, p.linkButtonLong.save:hover {
+	background: var(--blue-dark);
+	color: #fff;
+}
+.btn:disabled, .inputbutton:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+.inputbutton, .inputSubmit {
+	display: inline-flex;
+	margin: 4px 4px 4px 0;
+}
+/* These are paragraphs with a link inside; the whole button is the link */
+.biglink a, p.linkButtonLong a, .linkButtonMid a {
+	flex: 1;
+	margin: -8px -18px;
+	padding: 12px 18px;
+	color: inherit;
+	text-decoration: none;
 }
 html, body, #map {
 	padding: 0;
@@ -24,19 +130,15 @@ html, body, #map {
 	margin: 0; 
 }
 h1 {
-	font-family: Helvetica,Arial,sans-serif;
-	font-size: 2.0em;
+	font-size: 1.75em;
 }
 h2 {
-	font-family: Helvetica,Arial,sans-serif;
 	font-size: 1.3em;
 }
 h3 {
-	font-family: Helvetica,Arial,sans-serif;
-	font-size: 1.1em;
+	font-size: 1.15em;
 }
 h4 {
-	font-family: Helvetica,Arial,sans-serif;
 	margin-bottom: 5px;	
 }
 img {
@@ -59,16 +161,13 @@ td img  {
 }
 
 p {
-	font-size: 1em;
-	text-decoration: none;
-	text-shadow: none ;
-	font-weight: normal;
-	font-family: Georgia, Times New Roman, times-roman, georgia, serif;
-	margin: 6px 0;
+	margin: 8px 0;
 }
-h1,h2,h3,h4 {
-	color: #2f3e46;
-	margin: 6px 0;
+h1, h2, h3, h4 {
+	color: var(--ink);
+	font-weight: 600;
+	line-height: 1.25;
+	margin: 8px 0;
 }
 i {
 	font-size: 1.2em;
@@ -84,92 +183,49 @@ li {
 	clear: both;
 }
 
-#navwrappr {
-	text-align: center;
-	top:10px;
-	width:100%;
-	position:absolute;
-	display:inline-block;
-	z-index: 1001;
-	pointer-events: none;
-
-	background:url('images/transparent.gif');
-	filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(src='images/transparent.gif', sizingMethod='scale');
-	background:none !important;
-	
-	}
-
-#alert {
-	display:none;
-	position:absolute;
-	top:20%;
-	min-width: 200px;
-	max-width: 400px;
+#alert, #alertMap {
+	display: none;
+	position: absolute;
 	z-index: 1070;
-	background-color: rgba(255, 255, 255, 0.95);
-	-moz-border-radius: 3px;
-	border-radius: 5px;
-	cursor: pointer;
-	border: solid #D0D0EE 1px;
-	padding: 0;
+	box-sizing: border-box;
+	max-width: min(400px, calc(100% - 24px));
+	padding: 16px;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: 0 4px 18px rgba(27, 41, 51, 0.35);
+}
+#alert {
+	top: 20%;
+	min-width: 240px;
 	text-align: center;
+	cursor: pointer;
 }
 #alertMap {
-	display:none;
-	position:absolute;
-	bottom: 3%;
-	right: 3%;
-	/* width: 80%; */
-	/* min-width: 100px; */
-	/* max-width: 600px; */
+	right: 12px;
+	bottom: 24px;
 	z-index: 1080;
-	background-color: rgba(255, 255, 255, 0.95);
-	-moz-border-radius: 3px;
-	border-radius: 10px;
-	cursor: pointer;
-	border: solid #D0D0EE 1px;
-	padding: 0 9px;
-	font-size: 1.05em;
 }
-.alertMapText {
-	font-family: Verdana,Avant Garde;
-	color: #1E1EA5;
-	padding:5px;
+.alertText, .alertMapText {
+	margin: 0 0 12px;
 }
-#alertMap:hover {
-	background-color: #e1e1e1;
-}
-
-.alertText {
-	font-size: 1.1em;
-	font-family: Verdana,Avant Garde;
-	color: #1E1EA5;
-	padding:5px;
-}
-.alertOk {
-	background-color: #F5F5F5;
-	font-family: Verdana,Avant Garde;
-	border-top: solid #9898E7 2px;
-	border-color: #9898E7;
+.alertOk, #alertMap .btn {
+	width: 100%;
 	margin: 0;
-	padding: 6px;
-}
-.alertOk:hover {
-	background-color: #e1e1e1;
 }
 
 .content-box {
-	overflow:auto;
-	display:none;
-	position:absolute;
+	overflow: auto;
+	display: none;
+	position: absolute;
 	max-height: 94%;
-	padding:10px;
-	margin:0;
+	box-sizing: border-box;
+	padding: 16px;
+	margin: 0;
 	z-index: 1050;
-	background-color: rgba(255, 255, 255, 0.90);
-	-moz-border-radius: 8px;
+	background: #fff;
 	border-radius: 8px;
-}	
+}
+	
 .dynamic-text {
 	display:none;
 }
@@ -182,133 +238,74 @@ li {
 }
 
 .infoCloseRight {
-	cursor: pointer;
 	float: right;
-width: 18px;
-height: 14px;
-font: 16px/14px Tahoma, Verdana, sans-serif;
-color: #c3c3c3;
-text-decoration: none;
-font-weight: bold;
-background: transparent;
+	margin: 0;
+	padding: 2px 8px;
+	font-size: 28px;
+	line-height: 1;
+	color: inherit;
+	text-decoration: none;
+	cursor: pointer;
 }
 
 .header {
-	margin: 0 0 10px 0;
-	-moz-border-radius: 10px;
-	border-radius: 10px;
+	margin: 0 0 12px;
+	padding: 12px 16px;
+	border-radius: 8px;
+	background: var(--blue);
+	color: #fff;
 	text-align: center;
-	background: #5e87b0;
-	background-image: linear-gradient( #6facd5,#497bae );
-	color: #fff;
-	font-weight: bold;
-	padding:5px;
-	bbackground-color: rgba(44, 22, 255, 0.90);
 }
-.header  h1 {
+.header h1, .header h2 {
+	margin: 0;
 	color: #fff;
+}
+.header p {
+	margin: 4px 0 0;
+}
+.header a {
+	color: inherit;
 }
 
 .markerListItem {
 	cursor: pointer;
 }
 .markerListItem:hover {
-	background: #eee;
+	background: var(--mist);
 }
 
 .markerListSelected {
 	padding-top: 4px;
 	padding-bottom: 4px;
-	background: #eee;
+	background: var(--mist);
 }
 #markerContent {
-    background: #ddd;
-    padding: 8px;
-	border-bottom-right-radius: 10px;
-	border-bottom-left-radius: 10px;
+	padding: 12px;
+	border: 1px solid var(--line);
+	border-top: 0;
+	border-radius: 0 0 8px 8px;
 }
 .markerListHeder {
-	background: #ededed;
-	padding: 9px;
-	border-top-left-radius: 10px;
-	border-top-right-radius: 10px;
+	padding: 4px 12px;
+	border-radius: 8px;
+	background: var(--mist);
 }
 .markerListHeder.red {
-	background: #de9797; 
-}
-
-
-.inputText {
-	#padding: 5px;
-}
-.inputSubmit {
-    padding: 4px 35px;
-    margin: 0px 10px;
-	font-size: 1.1em;
+	background: var(--error);
 }
 
 .collapsible {
-	padding:10px;
-	margin:0;
-	border-top: 1px solid #ccc;
-	border-left: 1px solid #ccc;
-	border-right: 1px solid #ccc;
+	margin: 0;
+	padding: 13px 4px;
+	border-top: 1px solid var(--line);
+	font-size: 1.1em;
 	cursor: pointer;
-	background: #eee;
-	font-weight: bold;
-	color: #222;
-	text-shadow: 0 1px 0 #fff;
-	background-image: -webkit-gradient(linear,left top,left bottom,from( #fff ),to( #E6E6E6 ));
-	background-image: -webkit-linear-gradient( #fff,#E6E6E6 );
-	background-image: -moz-linear-gradient( #fff,#E6E6E6 );
-	background-image: -ms-linear-gradient( #fff,#E6E6E6 );
-	background-image: -o-linear-gradient( #fff,#E6E6E6 );
-	background-image: linear-gradient( #fff,#E6E6E6 );
 }
 .collapsible:hover {
-	background: #eee;
-}
-.collapsible:first-of-type{
-	border-top-right-radius: 7px;
-	border-top-left-radius: 7px;
-}
-.collapsible:last-of-type{
-	border-bottom-right-radius: 7px;
-	border-bottom-left-radius: 7px;
-	border-bottom: 1px solid #ccc;
+	background: var(--mist);
 }
 .collapsdata {
-	border-left: 1px solid #ccc;
-	border-right: 1px solid #ccc;
-	padding: 1px 10px 16px 10px;
-	background-color: #FFF;
-}
-.biglink {
-	margin: 10px 0;
-	border-radius: 18px;
-	-moz-border-radius: 18px;
-	text-align: center;
-	background: #C5C7C9;
-	background-image: linear-gradient( #E0E0E0,#BBBBBB );
-	color: #2E2B2B;
-	font-weight: bold;
-	height: 33px;
-	line-height: 33px;
-	display: block;
-	text-decoration: none;
-	cursor: pointer;
-}
-.showComments  {
-	border: 0px solid #A0A0A0;
-	background: #D8D8D8;
-	padding: 4px;
-	color: black;
-	margin: 10px 0 25px 0;
-	border-radius: 8px;
-	text-decoration: none;
-	font-family: arial;
-	text-align: center;
-	display:block;
+	padding: 0 4px 16px;
 }
 
 .trailinfo {
@@ -317,52 +314,6 @@ background: transparent;
 
 label {
 	display: block;
-	font-family: Helvetica,Arial,sans-serif;
-}
-
-#listBox {
-	width: 333px;
-	height: 100%;
-	top: 0px;
-	left: 0px;
-	position: absolute;
-	overflow: auto;
-	padding: 0;
-	z-index: 1003;
-	display: none;
-}
-
-#showMarkerBox {
-	margin-left:-333px;
-	width: 333px;
-	max-height:100%;
-	top: 0px;
-	position: absolute;
-	overflow:auto;
-	padding:0;
-	z-index: 1005;
-	
-}
-#shareBox {
-	right: 0;
-	top: 0;
-	float: right;
-	display: none;
-	z-index: 1005;
-	margin: 10px;
-	padding: 10px;
-	position: absolute;
-	border: 1px solid black;
-	border-radius: 5px;
-	background: rgba(245, 245, 245, 0.95);
-}
-/* On a phone the box fits between the zoom buttons and the right edge */
-@media (max-width: 600px) {
-	#shareBox {
-		max-width: calc(100% - 86px);
-		box-sizing: border-box;
-		margin-left: 0;
-	}
 }
 
 #fbshare {
@@ -378,32 +329,13 @@ label {
 
 #displayInfo {
 	display: none;
-	margin: 5px;
-	background-color: #EEE;
-	padding: 5px;
-	border-radius: 9px;
-}
-.markerContent{
-	z-index: 1002;
-	border: 1px solid black;
-	background: rgba(245, 245, 245, 0.95);
-	padding: 0.4em;
-	-moz-border-radius: 5px;
-	border-radius: 5px;
-	pointer-events: auto;
-}
-.markerContent p{
-	margin: 0 0 5px 0;
+	margin: 12px 0;
+	padding: 12px;
+	border-radius: 8px;
+	background: var(--mist);
 }
 
-.removeMarkerButton{
-	font-family: arial;
-	text-decoration: none;
-	color: red!important;
-	cursor: pointer;
-}
 .showCommentsButton{
-	font-family: arial;
 	text-decoration: none;
 	cursor: pointer;
 }
@@ -414,21 +346,20 @@ label {
 	padding-bottom: 3px;
 }
 .selectIconType {
-	border:  2px solid transparent;
+	border: 2px solid transparent;
+	border-radius: 8px;
+	cursor: pointer;
 }
 .iconSelected {
-	border: 2px solid #6C8DD3;
-	-moz-border-radius: 2px;
-	border-radius: 2px;
+	border-color: var(--blue);
+	background: var(--mist);
 }
 .iconText {
 	display: inline;
 	font-style: italic; 
 }
-.textlink  {
-	margin: 0 5px;
-	text-decoration: none;
-	color: gray!important;
+.textlink {
+	color: var(--muted);
 	cursor: pointer;
 }
 .textlinkmini  {
@@ -438,11 +369,10 @@ label {
 	text-decoration: none;
 	color: gray!important;
 }
-.gray  {
-	margin: -5px 0 2px 0px;
-	font-size: 0.85em;
-	font-family: arial;
-	color: gray;
+.gray {
+	margin: 0 0 4px;
+	font-size: 0.88em;
+	color: var(--muted);
 }
 a.more-text-link, a.more-text-link:hover {
 	width: auto!important;
@@ -452,7 +382,7 @@ a.more-text-link, a.more-text-link:hover {
 	line-height: 1.3em!important;
 }
 a.textlink:hover {
-	color:black!important;
+	color: var(--ink);
 }
 .maxwidthImg {
     width:100%;
@@ -460,55 +390,40 @@ a.textlink:hover {
 }
 
 hr {
-	height: 2px;
-	color: #444488;
-	background: #444488;
-	font-size: 0;
+	height: 1px;
 	border: 0;
-	margin-bottom: 23px;
+	margin: 0 0 20px;
+	background: var(--line);
 }
 
-#newMarkerBox {
-	margin-left:-290px;
-	width: 270px;
-	top: 1px;
-	position: absolute;
-	z-index: 1003;
-	border: 1px solid black;
-	background: rgb(245, 245, 245);
-	opacity:0.9;
-	padding: 0.4em;
-	-moz-border-radius: 5px;
-	border-radius: 5px;
+input[type="text"], input[type="password"], input[type="email"], input[type="search"], input[type="number"],
+select, textarea {
+	box-sizing: border-box;
+	max-width: 100%;
+	min-height: 44px;
+	padding: 8px 10px;
+	border: 1px solid var(--input-border);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--ink);
+	font: 17px/1.3 var(--font);
 }
-#newMarkerBox p label {
-	font-size: 0.8em;
+input[type="text"], input[type="password"], input[type="email"], textarea {
+	width: 100%;
 }
-
-input[type="text"] {
-	width: 95%;
-	font-family: arial;
-	padding: 3px;
-	font-size: 1em;
-}
-input[type="password"]  {
-	font-family: arial;
-	padding: 3px;
-	font-size: 1em;
-}
-
-textarea#description  , textarea#cdescription, textarea#flagDesc   {
-	width: 95%;
-	font-family: arial;
-	padding: 3px;
-	font-size: 1em;
+input[type="radio"], input[type="checkbox"] {
+	width: 20px;
+	height: 20px;
+	margin: 0 6px 0 0;
+	accent-color: var(--blue);
+	vertical-align: -4px;
 }
 
 .removeMarkerButton {
 	color:red;
 }
 .alerttext {
-	color:red;
+	color: var(--red);
 }
 .dim {
 	filter: alpha(opacity=30);
@@ -523,13 +438,6 @@ textarea#description  , textarea#cdescription, textarea#flagDesc   {
 .iconImg {
 	vertical-align: middle;
 	margin:0;
-}
-.inputbutton {
-	margin: 0.7em;
-	padding-top: 0.3em;
-	padding-bottom: 0.3em;
-	min-width: 6em;
-	width: auto;
 }
 #popupLinks {
 	margin: 8px 0 0px 0;
@@ -556,48 +464,13 @@ a.linkButton {
 }
 .divider-share {
 	height: 1px;
-	background-color: #8B8B8B;
-	margin: 0 -10px;
-}
-
-p.linkButtonLong  {
-	border: 0px solid #A0A0A0;
-	background: #D8D8D8;
-	padding: 0.4em;
-	color: black;
-	margin: 10px 0 0 0;
-	width: auto;
-	border-radius: 4px;
-	clear: both;
-	text-align: center;
-	font-family: arial;
-    cursor: pointer;
-}
-
-.linkButtonMid  {
-	border: 0px solid #A0A0A0;
-	background: #D8D8D8;
-	padding: 0.4em;
-	color: black;
-	margin: 10px 0 0 0;
-	width: 50%;
-	border-radius: 4px;
-	clear: both;
-	text-align: center;
-	font-family: Arial, Helvetica, sans-serif;
-}
-
-.closeMarkerBox{
-	font-family: arial;
-	text-decoration: none;
-	color: black;
-	cursor: pointer;
+	margin: 20px 0;
+	background: var(--line);
 }
 
 .narrow {
 	margin: 2px 0px !important;
 	font-size: 0.9em !important;
-	font-family: arial;
 }
 
 img.floatLeft { 
@@ -616,7 +489,6 @@ img.floatRight {
 	float: left; 
 }
 
-
 .progress-bar {
 	background-color: #e0e0e0;
 	padding: 0px;
@@ -634,10 +506,9 @@ img.floatRight {
 }
 
 .commettxt {
-    background-color: #e6e6e6;
-    padding: 10px;
-    -moz-border-radius: 8px;
-    border-radius: 8px;
+	padding: 10px 12px;
+	border-radius: 8px;
+	background: var(--mist);
 }
 
 .twoChoices {
@@ -673,54 +544,54 @@ img.floatRight {
 
    }
 
-
-
 /* Tabel i create.html */			
 th {
-	border-bottom:1px solid #888;
-	background-color: #bbb;
+	border-bottom: 1px solid var(--line);
+	background: var(--mist);
+	font-weight: 600;
 }
 th:first-child {
-	-moz-border-radius: 8px 0 0 8px;
-	-webkit-border-radius: 8px 0 0 8px;
 	border-radius: 8px 0 0 8px;
 }
 th:last-child {
-	-moz-border-radius: 0 8px 8px 0;
-	-webkit-border-radius: 0 8px 8px 0;
 	border-radius: 0 8px 8px 0;
 }
 
 #infoBox {
-	display:block;
-	position:absolute;
-	top:8px;
+	position: absolute;
+	bottom: 50px;
+	left: 50%;
+	transform: translateX(-50%);
 	z-index: 1010;
-	background-color: rgba(255, 255, 255, 0.95);
-	-moz-border-radius: 3px;
-	border-radius: 5px;
-	border: solid #D0D0EE 1px;
-	padding: 0;
+	box-sizing: border-box;
+	width: max-content;
+	max-width: calc(100% - 24px);
+	padding: 4px 16px;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: var(--shadow);
 	text-align: center;
-}
-#infoBox h4{
-	margin-left: 30px;
-	margin-right: 30px;
 }
 .dateSelected {
 	text-decoration: none;
 	padding: 5px;
 }
-.trailinfo h3 {
-	padding-top: 20px;
-}
 
 .leaflet-container {
 	overflow: hidden!important;
 }			
+.leaflet-container {
+	font-family: var(--font);
+}
+.leaflet-popup-content-wrapper {
+	border-radius: 8px;
+}
+.leaflet-popup-content {
+	font-size: 16px;
+	line-height: 1.4;
+}
 .leaflet-popup-content p {
-	font-family: sans-serif;
-	margin: 4px 0px;
+	margin: 6px 0;
 }
 .leaflet-popup-content h2 {
 	margin: 0 0 5px 0;
@@ -729,66 +600,58 @@ th:last-child {
 	margin: 0 0 5px 0;
 }		   
 
-.leaflet-bar a {
-	width: 40px;
-	height: 40px;
-	line-height: 40px;
+/* ---- Buttons on the maps ---- */
+.leaflet-bar, .leaflet-touch .leaflet-bar, .leaflet-control-layers, .leaflet-touch .leaflet-control-layers {
+	border: 0;
+	border-radius: 8px;
+	box-shadow: var(--shadow);
+	background-clip: border-box;
 }
-.leaflet-bar a:hover{
-	width: 40px;
-	height: 40px;
-	line-height: 40px;
+.leaflet-bar a, .leaflet-bar a:hover, .leaflet-touch .leaflet-bar a {
+	width: 48px;
+	height: 48px;
+	line-height: 48px;
+	color: var(--ink);
+	border-color: var(--line);
 }
-.text-bar-links {
-	width: auto!important;
-	padding: 0 10px;
-	font-family: Georgia, serif;
-	font-style: italic;
-	font-weight: normal;
-	font-size: 1.5em;
+.leaflet-bar a:hover {
+	background-color: var(--mist);
 }
-.leaflet-touch .text-bar-links {
-	height: 30px!important;
-	line-height: 30px!important;
-	padding: 0 5px;
-	font-size: 1.2em;
+.leaflet-bar a:first-child, .leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 8px;
+	border-top-right-radius: 8px;
+}
+.leaflet-bar a:last-child, .leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 8px;
+	border-bottom-right-radius: 8px;
+}
+.leaflet-bar a.text-bar-links {
+	width: auto;
+	padding: 0 14px;
+	font-size: 17px;
+	font-weight: 600;
+}
+.leaflet-bar a.text-bar-links.primary {
+	background: var(--blue);
+	color: #fff;
+}
+.leaflet-bar a.text-bar-links.primary:hover {
+	background: var(--blue-dark);
 }
 .queryList {
 	padding: 5px;
 	display: none;
 }
-
 .leaflet-control-locate a {
-	background-position: 4px 6px!important;
+	background-position: center;
 }
-.leaflet-touch .leaflet-bar a {
-	width: 50px;
-	height: 50px;
-	line-height: 50px;
+.leaflet-container .leaflet-control-layers {
+	font-size: 16px;
+	line-height: 1.4;
+	color: var(--ink);
 }
-.leaflet-touch .leaflet-control-locate a{
-	background-position: 8px 8px!important;
-}
-
-.leaflet-touch .leaflet-control-layers-toggle {
-	width: 45px;
-	height: 45px;
-	background-size: 45px;
-}
-
-.leaflet-touch .leaflet-control-layers label {
-	font-size: 1.6em;
- }
-
-.leaflet-control-links {
-	font-size: 1.1em!important;
-} 
- 
-.leaflet-control-print a {
-	background-image: url(../images/icons/print20.png);
-}
-.leaflet-control-share a {
-	background-image: url(../images/icons/share20.png);
+.leaflet-control-layers label {
+	padding: 3px 0;
 }
 
 /* For marker cluster plugin*/
@@ -880,7 +743,6 @@ th:last-child {
 /* ---- Trail areas (js/trailarea.js, trailarea.php) ---- */
 .trailareaBox {
 	max-width: 300px;
-	font-family: Helvetica, Arial, sans-serif;
 }
 .trailareaBox h3 {
 	margin: 0 0 6px;
@@ -888,20 +750,13 @@ th:last-child {
 .trailareaBox .inputbutton {
 	margin-bottom: 4px;
 }
-.trailareaForm input[type=text], .trailareaForm textarea, .trailarea-claim input[type=text],
-.trailarea-claim input[type=email], .trailarea-claim select, .trailarea-claim textarea, .taComment {
-	width: 95%;
-	padding: 3px;
-	box-sizing: border-box;
-}
 .trailareaPreview {
-	background: aliceblue;
+	background: var(--mist);
 	padding: 10px;
 	border-radius: 10px;
 }
 table.trailareaTable, table.historyTable {
 	width: 100%;
-	font-family: helvetica, arial, sans-serif;
 	border-collapse: collapse;
 }
 table.trailareaTable th, table.historyTable th {
@@ -919,13 +774,13 @@ table.trailareaTable td, table.historyTable td {
 	border-radius: 6px;
 }
 .trailarea-state.verified {
-	background: #e3f4e1;
+	background: var(--success);
 }
 .trailarea-state.open {
-	background: #f4f1e3;
+	background: var(--warning);
 }
 .trailarea-state.locked {
-	background: #f9e0dd;
+	background: var(--error);
 }
 .trailarea-actions .biglink {
 	margin-bottom: 6px;
@@ -955,12 +810,12 @@ table.historyTable tr.historyDetail p.versionNote {
 	transform: translateX(-50%);
 	z-index: 800;
 	box-sizing: border-box;
-	background: rgba(255, 255, 255, 0.8);
-	border: 1px solid rgba(0, 0, 0, 0.2);
-	border-radius: 18px;
-	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-	font: 14px/1.3 Helvetica, Arial, sans-serif;
-	color: #333;
+	background: #fff;
+	border-radius: 8px;
+	box-shadow: var(--shadow);
+	font-size: 15px;
+	line-height: 1.3;
+	color: var(--ink);
 	text-align: center;
 }
 .trailareaIntro {
@@ -984,18 +839,36 @@ table.historyTable tr.historyDetail p.versionNote {
 }
 .trailareaButton {
 	bottom: 28px;
-	padding: 9px 20px;
-	font-size: 17px;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: max-content; /* or it gets at most half the map */
+	min-height: 36px;
+	padding: 4px 8px 4px 10px;
+	background: rgba(255, 255, 255, 0.8);
+	font-weight: 600;
+	font-size: 15px;
 	text-decoration: none;
 }
+.trailareaButton .icon {
+	flex: none;
+	width: 18px;
+	height: 18px;
+}
+/* A larger area to tap than what is seen */
+.trailareaButton::after {
+	content: '';
+	position: absolute;
+	inset: -5px 0;
+}
 .trailareaButton:hover {
-	background: rgba(255, 255, 255, 0.95);
-	color: #000;
+	background: #fff;
+	color: var(--ink);
 }
 .trailarea-warning {
 	padding: 6px 10px;
 	border-radius: 6px;
-	background: #fff4d6;
+	background: var(--warning);
 	font-size: 0.9em;
 }
 .trailareaNote {
@@ -1056,7 +929,7 @@ ul.trailarea-markers .gray {
 	color: #333;
 }
 .markerSort a.selected {
-	background: #4a7fb5;
+	background: var(--blue);
 	color: #fff;
 }
 ul.trailarea-markers li.typeHeading {
@@ -1077,6 +950,20 @@ ul.trailarea-markers .markerSummary {
 .markerToggle input {
 	transform: scale(1.3);
 	margin-right: 6px;
+}
+
+/* Comments (js/comments.js) */
+#disqus_thread p.floatRight {
+	margin: 4px 0 4px 16px;
+}
+.commentHead {
+	margin: 16px 0 4px;
+}
+.commentHead .gray {
+	margin-left: 4px;
+}
+.commentFile {
+	margin: 10px 0;
 }
 
 /* Marker page (inc/marker.php) */
@@ -1127,14 +1014,10 @@ ul.kommun-list li.empty a {
 @media (pointer: coarse) {
 	.trailReportHandle { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
 }
-.trailareaForm input[type=email] {
-	width: 95%;
-	padding: 3px;
-	box-sizing: border-box;
-}
 /* The button that takes you on is to the right */
 .boxButtons {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: flex-end;
 	gap: 8px;
 	margin: 12px 0 0;
@@ -1144,17 +1027,21 @@ ul.kommun-list li.empty a {
 	margin: 0;
 }
 .trDrawButton {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 48px;
 	margin: 6px 6px 0 0;
-	padding: 7px 12px;
-	border: 1px solid #4a7eb0;
-	border-radius: 5px;
-	background: #e3eef9;
-	color: #1d3f61;
-	font: bold 1em Helvetica, Arial, sans-serif;
+	padding: 8px 16px;
+	border: 1px solid var(--blue);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--blue);
+	font: 600 17px/1.2 var(--font);
 	cursor: pointer;
 }
 .trDrawButton:hover {
-	background: #d2e4f5;
+	background: var(--mist);
 }
 .trDrawButton svg {
 	vertical-align: -3px;

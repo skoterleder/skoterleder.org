@@ -28,12 +28,11 @@ var TrailReport = (function() {
 		return (data && data.message) ? data.message : 'Kunde inte ansluta till servern, försök igen senare.';
 	}
 
-	function formatLength(m) {
-		return m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
-	}
+	var formatLength = LineDraw.formatLength, lineLength = LineDraw.lineLength; // js/line-draw.js
 
 	function start() {
 		if (TrailArea.isEditing()) return;
+		Measure.stop();
 		// Another tool (print, GPX area) is using the box on the map
 		if (!state && $('#shareBox').children().length) return;
 		close();
@@ -326,12 +325,6 @@ var TrailReport = (function() {
 	// The vertex a place is on, or null when it is between two
 	function vertexAt(place) {
 		return place.t < 1e-6 ? place.u : place.t > 1 - 1e-6 ? place.v : null;
-	}
-
-	function lineLength(line) {
-		var length = 0;
-		for (var i = 1; i < line.length; i++) length += map.distance(line[i - 1], line[i]);
-		return length;
 	}
 
 	// ---- step 1: mark one or more stretches on the map ----
@@ -699,11 +692,8 @@ var TrailReport = (function() {
 	}
 
 	function stepDraw() {
-		var line = (state.proposal || []).slice();
-		var undo = []; // the line before each change
+		var draw = null;
 		var layers = L.layerGroup();
-		var drawn = L.polyline(line, drawnStyle);
-		var dots = L.layerGroup();
 		var loaded = false;
 
 		if (!map.getPane('trailDrawing')) {
@@ -725,58 +715,13 @@ var TrailReport = (function() {
 			"<input type='button' value='Ångra' class='inputbutton trUndo'> " +
 			"<input type='button' value='Klar' class='inputbutton trDone'></p></div>");
 
-		function show() {
-			drawn.setLatLngs(line);
-			dots.clearLayers();
-			$.each(line, function(i, ll) { dots.addLayer(dot(i, ll)); });
-			buttons();
+		function update(line) {
+			var length = lineLength(line);
+			box.find('.trError').text('');
+			box.find('.trLength').text(line.length > 1 ? formatLength(length) : '');
+			box.find('.trDone').prop('disabled', length < 5);
+			box.find('.trUndo').prop('disabled', !draw || !draw.canUndo());
 		}
-		function buttons() {
-			box.find('.trLength').text(line.length > 1 ? formatLength(lineLength(line)) : '');
-			box.find('.trDone').prop('disabled', lineLength(line) < 5);
-			box.find('.trUndo').prop('disabled', !undo.length);
-		}
-		function change(next) {
-			if (next.length > MAX_DRAWN_POINTS) {
-				box.find('.trError').text('Linjen har för många punkter.');
-				return;
-			}
-			undo.push(line);
-			line = next;
-			show();
-		}
-		function dot(i, ll) {
-			return L.marker(ll, {
-				draggable: true,
-				autoPan: true,
-				zIndexOffset: 3000,
-				icon: L.divIcon({className: 'trailReportHandle trailDrawingDot', iconSize: null})
-			}).on('drag', function() {
-				var moved = line.slice();
-				moved[i] = this.getLatLng();
-				drawn.setLatLngs(moved);
-			}).on('dragend', function() {
-				var moved = line.slice();
-				moved[i] = this.getLatLng();
-				change(moved);
-			});
-		}
-		function add(e) {
-			change(line.concat([e.latlng]));
-		}
-		// A new point in the middle of the line
-		drawn.on('click', function(e) {
-			L.DomEvent.stop(e);
-			var best = 1, bestDistance = Infinity, p = map.latLngToLayerPoint(e.latlng);
-			for (var i = 1; i < line.length; i++) {
-				var d = L.LineUtil.pointToSegmentDistance(p, map.latLngToLayerPoint(line[i - 1]), map.latLngToLayerPoint(line[i]));
-				if (d < bestDistance) {
-					bestDistance = d;
-					best = i;
-				}
-			}
-			change(line.slice(0, best).concat([e.latlng], line.slice(best)));
-		});
 
 		// The trails around it and what was marked, now only to look at
 		$.each(state.graph.segments, function(key, s) {
@@ -786,18 +731,21 @@ var TrailReport = (function() {
 		var wrong = L.featureGroup($.map(marked().lines, function(l) {
 			return L.polyline(l, {color: pickedStyle.color, weight: 5, opacity: 0.8, interactive: false});
 		}));
-		layers.addLayer(imagery).addLayer(wrong).addLayer(drawn).addLayer(dots);
+		layers.addLayer(imagery).addLayer(wrong);
 
 		map.removeLayer(state.trails);
 		map.removeLayer(state.picked);
 		layers.addTo(map);
 		$(map.getContainer()).addClass('trailDrawing');
-		var doubleClick = map.doubleClickZoom.enabled();
-		map.doubleClickZoom.disable();
-		map.on('click', add);
+		draw = new LineDraw(map, {
+			line: state.proposal,
+			style: drawnStyle,
+			max: MAX_DRAWN_POINTS,
+			onChange: update,
+			onMax: function() { box.find('.trError').text('Linjen har för många punkter.'); }
+		});
 		state.stopDrawing = function() {
-			map.off('click', add);
-			if (doubleClick) map.doubleClickZoom.enable();
+			draw.stop();
 			$(map.getContainer()).removeClass('trailDrawing');
 			map.removeLayer(layers);
 		};
@@ -814,29 +762,17 @@ var TrailReport = (function() {
 		$('.dynamic-text').empty();
 		$('#shareBox').empty().append(box).show();
 		box.find('.trDone').click(function() {
-			state.proposal = line;
+			state.proposal = draw.getLatLngs();
 			back();
 		});
 		box.find('.trUndo').click(function() {
-			line = undo.pop();
-			box.find('.trError').text('');
-			show();
+			draw.undo();
 		});
 		box.find('.trBack').click(back);
 		if (map.getZoom() < 14) map.fitBounds(wrong.getBounds(), {maxZoom: 16, padding: [40, 40]});
-		show();
 	}
 
 	function init() {
-		var Button = L.Control.extend({
-			options: {position: 'topright'},
-			onAdd: function() {
-				var container = L.DomUtil.create('div', 'leaflet-bar');
-				container.innerHTML = "<a href='#' class='trailReport text-bar-links' title='Rapportera en led som ska ändras'>Felaktig led</a>";
-				return container;
-			}
-		});
-		map.addControl(new Button());
 		$(document).on('click', '.trailReport', function() {
 			start();
 			return false;

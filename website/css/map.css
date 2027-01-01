@@ -1,0 +1,587 @@
+/* The map page (index.html): buttons on the map, the menu and the other panels.
+   Colors, font and buttons come from skoterleder.css. 760px is also PANEL_BREAKPOINT in js/skoterleder.js. */
+
+html, body {
+	overflow: hidden;
+}
+
+/* ---- Buttons on the map ---- */
+.mapButton, .leaflet-bar a.mapButton, .leaflet-container a.mapButton {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	box-sizing: border-box;
+	width: auto;
+	min-width: 48px;
+	height: 48px;
+	padding: 0 14px;
+	border-radius: 8px;
+	background: #fff;
+	color: var(--ink);
+	font: 600 17px/1 var(--font);
+	text-decoration: none;
+	white-space: nowrap;
+}
+.mapButton:hover, .leaflet-bar a.mapButton:hover, .leaflet-container a.mapButton:hover {
+	background: var(--mist);
+}
+.leaflet-container a.mapButton.primary {
+	background: var(--blue);
+	color: #fff;
+}
+.leaflet-container a.mapButton.primary:hover {
+	background: var(--blue-dark);
+}
+.mapActions {
+	position: absolute;
+	top: 12px;
+	left: 12px;
+	z-index: 1000;
+	display: flex;
+	gap: 10px;
+}
+.mapActionsHelp {
+	display: flex;
+	gap: 10px;
+}
+.mapActions .mapButton {
+	box-shadow: var(--shadow);
+}
+/* The icons are centered in the square buttons */
+.leaflet-bar a:not(.mapButton) .icon {
+	margin-top: -4px;
+}
+#map .leaflet-control-zoom a {
+	font: 400 26px/46px var(--font);
+	text-indent: 0;
+}
+#map .leaflet-top.leaflet-right {
+	top: 12px;
+	right: 12px;
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	z-index: 1001; /* the open list covers the buttons at the bottom */
+}
+#map .leaflet-top.leaflet-right .leaflet-control {
+	margin: 0;
+}
+#map .leaflet-bottom.leaflet-right {
+	right: 12px;
+}
+#map .leaflet-bottom.leaflet-right .leaflet-bar {
+	margin: 0 0 10px;
+}
+#map .leaflet-control-attribution {
+	margin-right: -12px;
+	max-width: calc(100vw - 10px);
+	font-size: 11px;
+}
+/* Measuring (js/measure.js). Clicks on markers and areas go to the map meanwhile. */
+#map .measureControl.active a {
+	background: var(--blue);
+	color: #fff;
+}
+.measuring, .measuring .leaflet-interactive {
+	cursor: crosshair;
+}
+.measuring .leaflet-marker-pane > :not(.trailDrawingDot),
+.measuring .leaflet-overlay-pane path:not(.measureLine) {
+	pointer-events: none;
+}
+#map.measuring .trailDrawingDot {
+	width: 10px;
+	height: 10px;
+	margin: -5px 0 0 -5px;
+	border: 2px solid var(--blue);
+}
+/* A larger area to grab than what is seen */
+.measuring .trailDrawingDot::after {
+	content: '';
+	position: absolute;
+	inset: -8px;
+	border-radius: 50%;
+}
+@media (pointer: coarse) {
+	#map.measuring .trailDrawingDot {
+		width: 14px;
+		height: 14px;
+		margin: -7px 0 0 -7px;
+	}
+}
+.measureBox {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.measureBox .inputbutton {
+	margin: 0;
+}
+.measureLength {
+	flex: 1;
+	font-size: 20px;
+	font-weight: 700;
+}
+.measureLength.measureHint {
+	font-size: 15px;
+	font-weight: 400;
+}
+.leaflet-control-locate.active a {
+	color: var(--blue);
+}
+.leaflet-control-locate.active.following a {
+	color: #c4570a;
+}
+
+#map a.trailareaButton {
+	color: var(--blue);
+}
+
+/* Kartlager: the list opens below the button, which stays where it is */
+#map .leaflet-control-layers {
+	position: relative;
+	padding: 0;
+	background: none;
+}
+#map .leaflet-control-layers .leaflet-control-layers-toggle {
+	display: flex;
+	background-image: none;
+	background-color: #fff;
+}
+#map .leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	background-color: var(--mist);
+}
+#map .leaflet-control-layers-list {
+	position: absolute;
+	top: 56px;
+	right: 0;
+	box-sizing: border-box;
+	width: 290px;
+	height: auto !important;
+	max-height: calc(100vh - 90px);
+	max-height: calc(100dvh - 90px);
+	overflow-y: auto;
+	padding: 6px 16px 12px;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: 0 4px 18px rgba(27, 41, 51, 0.35);
+}
+/* Keeps the list open while the mouse moves from the button down to it */
+#map .leaflet-control-layers-expanded::after {
+	content: "";
+	position: absolute;
+	top: 48px;
+	left: 0;
+	right: 0;
+	height: 8px;
+}
+.leaflet-control-layers-list h3 {
+	margin: 12px 0 2px;
+	font-size: 15px;
+	color: var(--muted);
+}
+.leaflet-control-layers-separator {
+	display: none !important;
+}
+#map .leaflet-control-layers label {
+	display: block;
+	padding: 6px 0;
+	font-size: 17px;
+}
+#map .leaflet-control-layers-selector {
+	top: 0;
+	margin: 0 6px 0 0;
+}
+
+/* The banner about trail areas would cover the top of a popup, and has no room beside a panel */
+.measuring .trailareaIntro, .popup-open .trailareaIntro, .panel-open .trailareaIntro {
+	visibility: hidden;
+}
+
+/* ---- Panels ---- */
+#main-info, #showMarkerBox, #newMarkerBox, #listBox {
+	position: absolute;
+	top: 0;
+	left: 0;
+	bottom: 0;
+	z-index: 1050;
+	box-sizing: border-box;
+	width: 396px;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+	background: #fff;
+	border-radius: 0;
+	box-shadow: 2px 0 12px rgba(27, 41, 51, 0.25);
+}
+#showMarkerBox, #newMarkerBox, #listBox {
+	display: none;
+}
+#showMarkerBox.open, #newMarkerBox.open {
+	display: block;
+}
+#main-info .header, #showMarkerBox .header, #newMarkerBox .header, #listBox .header {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 64px;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 8px 8px 8px 20px;
+	border-bottom: 1px solid var(--line);
+	border-radius: 0;
+	background: #fff;
+	color: var(--ink);
+	text-align: left;
+}
+.header .panelTitle, #main-info .header h2 {
+	flex: 1;
+	margin: 0;
+	font-size: 21px;
+	font-weight: 600;
+	color: var(--ink);
+}
+.header button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 48px;
+	height: 48px;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: var(--ink);
+	cursor: pointer;
+}
+.header button:hover {
+	background: var(--mist);
+}
+.header .menuBack {
+	margin-left: -14px;
+}
+.panelBody, .info > section, .dynamic-text > .collapsdata, #addMarkerForm, #main-info .trailareaForm {
+	padding: 16px 20px 28px;
+}
+#main-info .trailareaForm > .header {
+	margin: -16px -20px 12px;
+}
+.dynamic-text > .header ~ .collapsible {
+	padding: 14px 20px;
+}
+.dynamic-text > .biglink {
+	margin: 20px;
+}
+.info > section > p:first-child, .info > section > h3:first-child {
+	margin-top: 0;
+}
+.info > section h3 {
+	margin-top: 24px;
+}
+.info > section img.floatRight {
+	max-width: 45%;
+	height: auto;
+	margin: 0 0 10px 12px;
+}
+.info > section, .menuBack {
+	display: none;
+}
+
+/* The menu */
+.menu h2 {
+	margin: 0;
+	padding: 18px 20px 4px;
+	font-size: 15px;
+	color: var(--muted);
+}
+.menu ul, .legend {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.menu li {
+	margin: 0;
+}
+.menu li a {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-height: 52px;
+	padding: 0 16px 0 20px;
+	color: var(--ink);
+	font-size: 18px;
+	font-weight: 500;
+	text-decoration: none;
+}
+.menu li a:hover {
+	background: var(--mist);
+}
+.menu li a span {
+	flex: 1;
+}
+.menu li .icon:first-child {
+	color: var(--blue);
+}
+.menu li .icon:last-child {
+	width: 20px;
+	height: 20px;
+	color: var(--muted);
+}
+.menuFooter {
+	margin-top: 16px;
+	padding: 12px 20px 24px;
+	border-top: 1px solid var(--line);
+	font-size: 15px;
+	color: var(--muted);
+}
+.legend li {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	min-height: 44px;
+	margin: 0;
+}
+.legend svg {
+	flex: none;
+	width: 72px;
+	height: 24px;
+}
+
+/* ---- Markers ---- */
+.markerPopup h2 {
+	margin: 0 24px 4px 0;
+	font-size: 19px;
+}
+.markerPopup > p:not(.meta) {
+	max-height: 40vh;
+	overflow: auto;
+}
+.meta {
+	font-size: 15px;
+	color: var(--muted);
+}
+.markerPopup .meta {
+	margin: 4px 0;
+}
+.markerPopup .meta .icon {
+	width: 18px;
+	height: 18px;
+	margin-right: 5px;
+	vertical-align: -4px;
+}
+.markerPopup .meta span + span {
+	margin-left: 14px;
+}
+.popupButtons, .buttonRow {
+	display: flex;
+	gap: 8px;
+	margin-top: 12px;
+}
+.popupButtons .btn, .buttonRow .btn {
+	flex: 1 1 auto;
+	margin: 0;
+	padding: 8px 12px;
+	white-space: nowrap;
+}
+#map .leaflet-popup-content .btn.primary {
+	color: #fff;
+}
+#map .leaflet-popup-content .btn.secondary {
+	color: var(--blue);
+}
+#map .leaflet-popup-content {
+	margin: 16px;
+}
+#map .leaflet-popup-close-button {
+	top: 4px;
+	right: 4px;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	font: 400 26px/40px var(--font);
+	color: var(--ink);
+}
+.markerTitle {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+}
+.markerTitle img {
+	margin: 2px 0 0;
+}
+.markerTitle h2 {
+	margin: 0;
+}
+.markerTitle .meta {
+	margin: 2px 0 0;
+}
+.panelBody {
+	overflow-wrap: anywhere;
+}
+.panelBody img {
+	max-width: 100%;
+}
+.textLink {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	color: var(--muted);
+	font-size: 15px;
+}
+.textLink .icon {
+	width: 18px;
+	height: 18px;
+}
+#newMarkerBox label, #showMarkerBox form label {
+	margin: 12px 0 4px;
+	font-size: 15px;
+	font-weight: 600;
+}
+.selectIconType {
+	margin: 2px;
+	padding: 5px;
+}
+
+/* ---- Boxes for sharing, printing and drawing ---- */
+#shareBox {
+	display: none;
+	position: absolute;
+	top: 12px;
+	right: 12px;
+	z-index: 1005;
+	box-sizing: border-box;
+	width: 330px;
+	max-height: calc(100% - 24px);
+	overflow: auto;
+	padding: 16px;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: 0 4px 18px rgba(27, 41, 51, 0.35);
+}
+#shareBox h2, #shareBox h3 {
+	margin-top: 0;
+	font-size: 19px;
+}
+#shareBox label {
+	padding: 4px 0;
+}
+#shareBox .trailareaBox {
+	max-width: none;
+}
+
+@media (min-width: 760px) {
+	.panel-open .mapActions {
+		left: 408px;
+	}
+	#map .leaflet-top.leaflet-right .openUserPage {
+		padding: 0 14px;
+	}
+}
+/* Between a tablet and a small computer window: only the icons beside an open panel */
+@media (min-width: 760px) and (max-width: 1150px) {
+	.panel-open .mapButton span {
+		display: none;
+	}
+}
+@media (max-width: 759px) {
+	#main-info, #showMarkerBox, #newMarkerBox, #listBox {
+		width: 100%;
+		box-shadow: none;
+	}
+	/* The menu itself is only as wide as it needs to be, with the map dimmed beside it. Its sections and the other
+	   pages in the panel use the whole screen. */
+	#main-info {
+		right: auto;
+		width: auto;
+		max-width: 100%;
+		overflow-x: hidden;
+		box-shadow: 0 0 0 100vmax rgba(27, 41, 51, 0.35);
+	}
+	.info, .dynamic-text:not(:empty) {
+		box-sizing: border-box;
+		width: 100vw;
+		max-width: 100%;
+	}
+	.info:not(.inSection) {
+		width: min(300px, 84vw);
+	}
+	/* All rows of the menu fit on an ordinary phone */
+	.info:not(.inSection) .header {
+		min-height: 52px;
+		padding: 2px 4px 2px 16px;
+	}
+	.menu h2 {
+		padding: 10px 16px 0;
+		font-size: 14px;
+	}
+	.menu li a {
+		min-height: 44px;
+		gap: 12px;
+		padding: 0 12px 0 16px;
+		font-size: 17px;
+	}
+	.menuFooter {
+		margin-top: 10px;
+		padding: 10px 16px 20px;
+	}
+	.leaflet-top.leaflet-right .mapButton span {
+		display: none;
+	}
+	#map .leaflet-top.leaflet-right .mapButton {
+		padding: 0 12px;
+	}
+	/* Menu at the top, the two others at the bottom within reach of the thumb */
+	.mapActionsHelp {
+		position: fixed;
+		left: 12px;
+		right: 12px;
+		bottom: 38px;
+	}
+	.mapActionsHelp .mapButton {
+		flex: 1;
+		padding: 0 8px;
+	}
+	#map .leaflet-bottom.leaflet-right .leaflet-bar.leaflet-control-zoom {
+		margin-bottom: 98px;
+	}
+	/* In the menu instead */
+	#map .leaflet-control-share, #map .leaflet-control-print {
+		display: none;
+	}
+	#map .leaflet-control-attribution {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		width: max-content;
+	}
+	#shareBox {
+		left: 12px;
+		width: auto;
+	}
+	.trailareaIntro {
+		top: 72px;
+	}
+	/* In line with the buttons below */
+	#map .trailareaButton {
+		left: 12px !important; /* js/trailarea.js centers it */
+		transform: none;
+		bottom: 96px;
+		font-size: 14px;
+	}
+	/* The icon says it, and the name gets the room */
+	.trailareaButtonLabel {
+		display: none;
+	}
+	#alertMap {
+		left: 12px;
+		bottom: 98px;
+	}
+}

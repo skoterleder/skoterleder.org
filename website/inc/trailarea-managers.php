@@ -9,6 +9,7 @@
 // POST accept=<token>                        accepts: the logged-in account becomes a manager
 
 require_once __DIR__ . '/trailarea-lib.php';
+require_once __DIR__ . '/page.php';
 
 const INVITE_DAYS = 14;
 const MAX_OPEN_INVITES = 10;      // per area
@@ -169,10 +170,6 @@ function acceptPage(string $token): void {
 			<button type="submit">Tacka ja</button></form>';
 	}
 
-	echo '<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-		<title>Inbjudan till ledområde – Skoterleder.org</title>
-		<style>body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px}
-		button{font:inherit;padding:8px 18px;border-radius:6px;border:1px solid #1d3557;background:#1d3557;color:#fff;cursor:pointer}</style>
-		</head><body><h1>Ledområde på skoterleder.org</h1>' . $text . '<p><a href="/">Till kartan</a></p></body></html>';
+	echo pageSimple('Inbjudan till ledområde – Skoterleder.org', 'Ledområde på skoterleder.org', $text);
 	exit;
 }

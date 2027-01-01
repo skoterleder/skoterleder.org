@@ -3,6 +3,7 @@
 // The same page for visitors, Google and link previews. The map keeps its own marker box (#!marker/<id>/show);
 // this page links there with "Visa på kartan".
 require_once __DIR__ . '/kommun-lib.php';
+require_once __DIR__ . '/page.php';
 
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
@@ -90,17 +91,17 @@ function markerOgImage(int $zoom, float $lat, float $lng, int $height, int $widt
 		<meta property="og:description" content="<?= taEsc($metaDescription) ?>" />
 
 		<link rel="stylesheet" href="/plugins/leaflet.1.7.1/leaflet.css" />
-		<link rel="stylesheet" href="/css/skoterleder.css?v=20261221" />
+		<?= pageStyles() ?>
+
 		<script src="/plugins/leaflet.1.7.1/leaflet.js"></script>
 		<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 	</head>
 	<body>
-		<div id="main-info" class="content-box">
-			<div class="info">
-				<div class="header">
-					<h1><?= taEsc($title) ?></h1>
-				</div>
-				<div class="collapsdata about trailinfo markerinfo">
+		<?= pageBar($mapUrl) ?>
+
+		<main class="infopage trailinfo">
+				<h1><?= taEsc($title) ?></h1>
+				<div class="markerinfo">
 					<p class="markerType"><img src="/images/icons/<?= $typeInfo[0] ?>" alt="" width="20" height="20">
 						<?= taEsc($typeInfo[1]) ?></p>
 
@@ -137,10 +138,10 @@ function markerOgImage(int $zoom, float $lat, float $lng, int $height, int $widt
 					<p class="gray">Markörer skapas av användare på skoterleder.org. Felaktigheter kan förekomma.</p>
 
 				</div>
-			</div>
-		</div>
-		<div id="grayout"></div>
-		<script src="/js/trail.js?v=20261221"></script>
+		</main>
+		<?= pageFooter() ?>
+
+		<script src="/js/trail.js?v=<?= PAGE_VERSION ?>"></script>
 		<script src="/js/visit.js?v=20261214"></script>
 	</body>
 </html>

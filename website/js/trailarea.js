@@ -201,13 +201,14 @@ var TrailArea = (function() {
 		if (!box) return;
 		var mapRect = map.getContainer().getBoundingClientRect();
 		var left = 10, right = mapRect.width - 10;
-		// At the bottom the left side only has the small OSM links below the button, so only the right side counts
-		if (row === 'top') {
-			$(map.getContainer()).find('.leaflet-top.leaflet-left .leaflet-control:visible').each(function() {
+		// On a phone the top row is full, so css/map.css puts the banner below it
+		var phone = mapRect.width < PANEL_BREAKPOINT;
+		if (row === 'top' && !phone) {
+			$(map.getContainer()).find('.mapActions').each(function() {
 				left = Math.max(left, this.getBoundingClientRect().right - mapRect.left + 8);
 			});
 		}
-		$(map.getContainer()).find('.leaflet-' + row + '.leaflet-right .leaflet-control:visible').each(function() {
+		if (row === 'bottom' || !phone) $(map.getContainer()).find('.leaflet-' + row + '.leaflet-right .leaflet-control:visible').each(function() {
 			var rect = this.getBoundingClientRect();
 			// Skip the attribution line and wide notices, which lie below or over everything anyway
 			if ($(this).hasClass('leaflet-control-attribution') || rect.width > mapRect.width / 2) return;
@@ -255,7 +256,8 @@ var TrailArea = (function() {
 				var area = hits[0].area;
 				areaButton.href = areaUrl(area.slug);
 				areaButton.title = 'Information om ledområdet';
-				$(areaButton).text('Ledområde: ' + area.name);
+				$(areaButton).html(svgIcon('area') + "<span><span class='trailareaButtonLabel'>Ledområde: </span>" + esc(area.name) + '</span>' + svgIcon('next'))
+					.attr('aria-label', 'Ledområde: ' + area.name);
 				areaButton.style.display = '';
 				fitBetweenControls(areaButton, 'bottom');
 			});
@@ -352,6 +354,7 @@ var TrailArea = (function() {
 		close();
 		clearHighlight();
 		map.closePopup();
+		Measure.stop();
 		form = {
 			area: area,
 			values: $.extend({}, area),
@@ -642,9 +645,15 @@ var TrailArea = (function() {
 		overlay: overlay,
 		init: init,
 		list: list,
+		fitBoxes: fitBoxes,
+		show: function() {
+			map.addLayer(overlay);
+			hideIntro();
+		},
 		route: route,
 		startCreate: startCreate,
 		startEdit: startEdit,
+		close: close,
 		isEditing: function() { return form !== null; }
 	};
 })();

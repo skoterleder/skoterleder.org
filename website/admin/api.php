@@ -187,8 +187,10 @@ try {
 			try {
 				$counts['visitorsToday'] = (int)scalar($pdo, 'SELECT COUNT(*) FROM visit_visitor WHERE day = CURDATE()');
 				$counts['viewsToday'] = (int)scalar($pdo, 'SELECT IFNULL(SUM(views), 0) FROM visit_visitor WHERE day = CURDATE()');
+				// The visitor codes change every month, so someone seen before and after the 1st counts twice
+				$counts['visitors30'] = (int)scalar($pdo, 'SELECT COUNT(DISTINCT visitor) FROM visit_visitor WHERE day > CURDATE() - INTERVAL 30 DAY');
 			} catch (\PDOException $e) {
-				$counts['visitorsToday'] = $counts['viewsToday'] = null;
+				$counts['visitorsToday'] = $counts['viewsToday'] = $counts['visitors30'] = null;
 			}
 			// Comes with sql/2026-12-25-trail-reports.sql
 			try {
@@ -200,6 +202,7 @@ try {
 
 		case 'markers':
 			if ($filter === 'flagged') $where[] = 'flag = 1 AND status = 1';
+			elseif ($filter === 'new') $where[] = 'status = 1 AND createtime > NOW() - INTERVAL 7 DAY';
 			elseif ($filter === 'removed') $where[] = 'status < 0';
 			elseif ($filter === 'all') $where[] = '1 = 1';
 			else $where[] = 'status = 1';
@@ -217,6 +220,7 @@ try {
 
 		case 'comments':
 			if ($filter === 'flagged') $where[] = 'flag = 1 AND status = 1';
+			elseif ($filter === 'new') $where[] = 'status = 1 AND createtime > NOW() - INTERVAL 7 DAY';
 			elseif ($filter === 'removed') $where[] = 'status <> 1';
 			elseif ($filter === 'all') $where[] = '1 = 1';
 			else $where[] = 'status = 1';
@@ -254,6 +258,8 @@ try {
 			if ($filter === 'content') $where[] = '(m.n > 0 OR c.n > 0 OR g.n > 0)';
 			elseif ($filter === 'empty') $where[] = 'm.n IS NULL AND c.n IS NULL AND g.n IS NULL';
 			elseif ($filter === 'unverified') $where[] = 'u.verified = 0';
+			elseif ($filter === 'new') $where[] = 'u.registered > UNIX_TIMESTAMP() - 7 * 86400';
+			elseif ($filter === 'app') $where[] = 'u.id IN (SELECT user_id FROM app_tokens WHERE last_used > NOW() - INTERVAL 30 DAY)';
 			if ($q !== '') {
 				$where[] = searchWhere($q, ['u.username', 'u.email'], $params);
 			}
@@ -284,10 +290,19 @@ try {
 			];
 			[$label, $since] = $periods[$_GET['period'] ?? 'day'] ?? $periods['day'];
 			try {
+				// The os column comes with sql/2026-12-29-visit-os.sql. Rows from before it have os = NULL and are left out of the
+				// device counts; a visitor code includes the browser, so each visitor has one device.
+				$os = $pdo->query("SHOW COLUMNS FROM visit_visitor LIKE 'os'")->fetch() ? 'os' : 'NULL';
+				$devices = "COUNT(DISTINCT IF($os = 'android', visitor, NULL)) AS android,
+					COUNT(DISTINCT IF($os = 'ios', visitor, NULL)) AS ios,
+					COUNT(DISTINCT IF($os = 'other', visitor, NULL)) AS other";
 				$rows = $pdo->query("SELECT $label AS period, COUNT(DISTINCT visitor) AS visitors, SUM(views) AS views,
-					ROUND(100 * SUM(mobile) / COUNT(*)) AS mobile
+					COUNT(DISTINCT IF(mobile = 1, visitor, NULL)) AS mobile, $devices
 					FROM visit_visitor WHERE day > $since GROUP BY period ORDER BY period")->fetchAll();
-				respond(['status' => 'ok', 'rows' => $rows]);
+				$last30 = $pdo->query("SELECT MIN(IF($os IS NULL, NULL, day)) AS since, COUNT(DISTINCT visitor) AS visitors,
+					COUNT(DISTINCT IF(mobile = 1, visitor, NULL)) AS mobile, $devices
+					FROM visit_visitor WHERE day > CURDATE() - INTERVAL 30 DAY")->fetch();
+				respond(['status' => 'ok', 'rows' => $rows, 'devices' => $last30]);
 			} catch (\PDOException $e) {
 				respond(['status' => 'error', 'message' => 'Besökstabellerna saknas. Kör sql/2026-12-14-visits.sql.'], 500);
 			}

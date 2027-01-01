@@ -6,7 +6,7 @@ if (!adminIsModerator($auth)) {
 	http_response_code(403);
 	?><!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8"><title>Admin – Skoterleder.org</title>
-<link rel="stylesheet" href="admin.css?v=20261226"></head>
+<link rel="stylesheet" href="admin.css?v=20261229c"></head>
 <body><main class="denied">
 	<h1>Ingen behörighet</h1>
 	<p>Sidan är bara för moderatorer. <a href="/">Logga in på skoterleder.org</a> och försök igen.</p>
@@ -22,7 +22,7 @@ if (!adminIsModerator($auth)) {
 	<meta name="robots" content="noindex, nofollow">
 	<title>Admin – Skoterleder.org</title>
 	<link rel="stylesheet" href="../plugins/leaflet.1.7.1/leaflet.css">
-	<link rel="stylesheet" href="admin.css?v=20261226">
+	<link rel="stylesheet" href="admin.css?v=20261229c">
 	<script src="../plugins/leaflet.1.7.1/leaflet.js"></script>
 </head>
 <body data-csrf="<?= htmlspecialchars(adminCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
@@ -59,15 +59,19 @@ if (!adminIsModerator($auth)) {
 		</div>
 		<div class="card">
 			<h3 id="visittitle">Besökare per dag</h3>
-			<div id="visitbars" class="bars"></div>
+			<div id="visitbars" class="chart"></div>
 			<table id="visittable" class="stats"></table>
+		</div>
+		<div class="card devices">
+			<h3>Dator och mobil, senaste 30 dagarna</h3>
+			<div id="devices" class="hbars"></div>
 		</div>
 		<div class="grid3">
 			<div class="card toplist" data-kind="sources" data-title="Varifrån besökarna kommer"></div>
 			<div class="card toplist" data-kind="pages" data-title="Mest visade sidor"></div>
 			<div class="card toplist" data-kind="markers" data-title="Mest visade markörer"></div>
 		</div>
-		<p class="hint">Räknas på servern utan kakor: en besökare är en anonym kod av IP och webbläsare som byts varje månad.</p>
+		<p class="hint">Räknas på servern utan kakor: en besökare är en anonym kod av IP och webbläsare som byts varje månad. Den som besöker sajten både före och efter ett månadsskifte räknas därför två gånger i vecko- och 30-dagarssiffrorna. Appen räknas inte här.</p>
 	</section>
 
 	<section id="hantera">
@@ -82,7 +86,7 @@ if (!adminIsModerator($auth)) {
 	<section id="markorer">
 		<h2>Markörer</h2>
 		<div class="list" data-do="markers" data-filter="active" data-title="Markörer"
-			data-filters="active:Aktiva,flagged:Flaggade,removed:Borttagna,all:Alla"
+			data-filters="active:Aktiva,new:Nya 7 dagar,flagged:Flaggade,removed:Borttagna,all:Alla"
 			data-presets="hem|hemma|bor här|vårt hus|min stuga|villa|tomt|gård"></div>
 	</section>
 
@@ -91,6 +95,7 @@ if (!adminIsModerator($auth)) {
 		<div class="filters" id="commentbar">
 			<input type="search" placeholder="Sök i alla kommentarer… (flera alternativ med |)">
 			<button data-filter="active" class="active">Synliga</button>
+			<button data-filter="new">Nya 7 dagar</button>
 			<button data-filter="flagged">Flaggade</button>
 			<button data-filter="removed">Borttagna</button>
 			<button data-filter="all">Alla</button>
@@ -129,7 +134,7 @@ if (!adminIsModerator($auth)) {
 		<h2>Konton</h2>
 		<p class="hint" id="usersummary"></p>
 		<div class="list" data-do="users" data-filter="" data-title="Konton"
-			data-filters=":Alla,content:Med innehåll,empty:Utan innehåll,unverified:Ej verifierade"
+			data-filters=":Alla,new:Nya 7 dagar,app:Inloggade i appen,content:Med innehåll,empty:Utan innehåll,unverified:Ej verifierade"
 			data-sorts="new:Nyast,markers:Flest markörer,comments:Flest kommentarer,login:Senast inloggad"></div>
 	</section>
 
@@ -169,6 +174,6 @@ if (!adminIsModerator($auth)) {
 	</section>
 </main>
 
-<script src="admin.js?v=20261226b"></script>
+<script src="admin.js?v=20261229c"></script>
 </body>
 </html>

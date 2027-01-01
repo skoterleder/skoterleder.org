@@ -55,7 +55,7 @@ $(document).ready(function() {
 		onAdd: function (map) {
 				// create the control container with a particular class name
 				var container = L.DomUtil.create('div', 'leaflet-bar' );
-				container.innerHTML += '<a href="#" class="returnMap text-bar-links">Åter till kartan</a>';
+				container.innerHTML += '<a href="#" class="returnMap text-bar-links primary">Åter till kartan</a>';
 				
 				return container;
 		}
@@ -254,8 +254,7 @@ $(document).ready(function() {
 			}
 			
 			container.html( html );
-			moveSelectDateBox();
-			
+				
 			loadUpdates(lastDate);
 		})
 		.fail(function(jqXHR, textStatus, errorThrown){ /* assign handler */
@@ -398,11 +397,6 @@ $(document).ready(function() {
 	if ( $( "#main-info" ).hasClass( "showUser" ) ) {
 		loadlocationsUpdate();
 		areaText = false;
-		
-		$('#infoBox').css({
-			position:'absolute',
-			left: (($(window).width() - $('#infoBox').outerWidth()) /2 )
-		});
 	}
 
 	function loadlocationsUpdate() {
@@ -496,7 +490,6 @@ $(document).ready(function() {
 	$(window).resize(function(){
 		moveInfo();
 		moveAlertbox();
-		moveSelectDateBox();
 	});
 
 	$(".returnMap").click(function() {
@@ -701,15 +694,6 @@ function moveAlertbox () {
 	$('#alert').css({
 		position:'absolute',
 		left: (($(window).width() - $('#alert').outerWidth()) /2 )
-	});
-}
-function moveSelectDateBox() {
-	$('#infoBox').css({
-		position:'absolute',
-		maxWidth: ($(window).width()-100),
-	});
-	$('#infoBox').css({
-		left: (($(window).width() - $('#infoBox').outerWidth()) /2 ),
 	});
 }
 			

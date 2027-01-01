@@ -7,6 +7,24 @@ include_once 'functions.php';
 $identifier = "";
 $jsonData = "";
 
+// ?counts=info,phone-app: how many comments each of these pages has, for the links that show them.
+// Pages without comments are left out.
+if (isset($_GET['counts']) && is_string($_GET['counts'])) {
+	$ids = array_slice(array_unique(array_filter(explode(',', convert_UTF8($_GET['counts'])), 'strlen')), 0, 100);
+	$counts = array();
+	if ($ids) {
+		$stmt = $db->prepare('SELECT identifier, COUNT(*) FROM comment WHERE status = 1 AND identifier IN ('
+			. implode(',', array_fill(0, count($ids), '?')) . ') GROUP BY identifier');
+		$stmt->execute(array_values($ids));
+		$stmt->bind_result($id, $count);
+		while ($stmt->fetch()) $counts[$id] = (int) $count;
+		$stmt->close();
+	}
+	header('Content-Type: application/json; charset=utf-8');
+	echo json_encode(array('counts' => (object) $counts));
+	exit;
+}
+
 if(isset($_GET['identifier']))	  $identifier =	   convert_UTF8($_GET["identifier"]);
 
 if ($identifier) {
